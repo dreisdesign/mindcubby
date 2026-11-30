@@ -380,7 +380,7 @@
         import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-overlay.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-modal-card.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=89';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=90';
     </script>
 </head>
 
@@ -417,13 +417,12 @@
                     </h1>
                 </div>
                 <div class="header-controls">
-                    <!-- About Anchor Link -->
-                    <a href="#about" id="header-about-link" class="header-nav-link">
-                        <labs-button variant="secondary" size="small">About</labs-button>
-                    </a>
-
                     <!-- Dynamic Theme & Appearance Controls -->
-                    <labs-appearance-controls align="start"></labs-appearance-controls>
+                    <labs-appearance-controls>
+                        <a slot="before" href="#about" id="header-about-link" class="header-nav-link">
+                            <labs-button variant="secondary" size="small">About</labs-button>
+                        </a>
+                    </labs-appearance-controls>
                 </div>
             </header>
         </labs-container>

@@ -10,6 +10,9 @@
  *
  * Attributes:
  * - `align`: "start" | "center" | "end" (default: "end")
+ *
+ * Slots:
+ * - `before`: Optional leading action kept with the responsive controls
  */
 
 import './labs-theme-button.js';
@@ -82,6 +85,12 @@ template.innerHTML = `
       width: 100%;
     }
 
+    ::slotted([slot="before"]) {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+
     /* Intermediate container: show icon-only buttons inline */
     @container (min-width: 120px) and (max-width: 419px) {
       .overflow-trigger {
@@ -107,6 +116,7 @@ template.innerHTML = `
 
   <div class="controls-container">
     <div class="controls-shell">
+      <slot name="before"></slot>
       <div class="overflow-trigger">
         <labs-button id="menu-btn" variant="icon" size="small" aria-label="Open appearance settings">
           <labs-icon slot="icon-left" name="more_vert"></labs-icon>
