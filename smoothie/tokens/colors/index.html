@@ -838,8 +838,14 @@
         const root = document.documentElement;
 
         if (window.self !== window.top) {
-            root.classList.add('in-iframe');
-        }
+                document.documentElement.classList.add('in-iframe');
+                // Also add to labs-page-layout after DOM ready so its :host(.in-iframe) rules fire
+                document.addEventListener('DOMContentLoaded', function() {
+                    document.querySelectorAll('labs-page-layout').forEach(function(el) {
+                        el.classList.add('in-iframe');
+                    });
+                });
+            }
 
         const savedTheme = localStorage.getItem('smoothie-theme') || 'vanilla';
         const savedAppearance = localStorage.getItem('smoothie-appearance') || 'light';

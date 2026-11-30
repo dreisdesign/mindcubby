@@ -9,6 +9,7 @@
     <link rel="apple-touch-icon" href="favicon.svg" type="image/svg+xml">
     <meta property="og:image" content="favicon.svg">
     <link rel="stylesheet" href="../libs/smoothie-design-system/v3.0/styles/main.css">
+    <link rel="stylesheet" href="./hub.css">
     <!-- Prevent FOUC by applying theme classes synchronously before CSS renders -->
     <script>
         (function () {
@@ -18,936 +19,118 @@
             root.classList.add(`theme-${theme}`, `appearance-${appearance}`);
         })();
     </script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--color-background, #fff);
-            color: var(--color-on-background);
-            transition: background-color 0.3s, color 0.3s;
-            min-height: 100vh;
-        }
-
-        header {
-            background: var(--color-surface, #f5f5f5);
-            border-bottom: 1px solid var(--color-on-surface-variant, #ddd);
-            padding: 1.5rem 2rem;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .header-content {
-            max-width: 1400px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 2rem;
-        }
-
-        h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 0.75rem;
-            color: var(--color-on-background);
-        }
-
-        .tabs {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .tab-link {
-            font-size: 0.875rem;
-            transition: all 0.2s ease;
-        }
-
-        .tab-link:hover {
-            opacity: 0.8;
-        }
-
-        .controls {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-
-        .main {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        section {
-            margin-bottom: 4rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid var(--color-on-surface-variant, #ddd);
-        }
-
-        section:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-            padding-bottom: 0;
-        }
-
-        h2 {
-            font-size: 1.25rem;
-            margin-bottom: 1.5rem;
-            font-weight: 600;
-            color: var(--color-on-background, #333);
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
-            gap: 2rem;
-        }
-
-        .component-card {
-            border: 2px solid var(--color-on-surface-variant, #ccc);
-            border-radius: 12px;
-            overflow: auto;
-            background: var(--color-surface, #f5f5f5);
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            transition: box-shadow 0.2s ease;
-        }
-
-        .component-card:hover {
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-        }
-
-        .component-header {
-            padding: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 1rem;
-            border-bottom: 2px solid var(--color-on-surface-variant, #ccc);
-        }
-
-        .component-preview {
-            flex: 1;
-            background: var(--color-background, #fff);
-        }
-
-        .component-preview iframe {
-            width: 100%;
-            height: 400px;
-            border: none;
-            overflow: hidden;
-        }
-
-        .component-footer {
-            padding: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 1rem;
-        }
-
-        .component-info {
-            flex: 1;
-        }
-
-        .component-name {
-            font-weight: 600;
-            font-size: 1.1rem;
-            color: var(--color-on-background);
-            margin: 0;
-            margin-bottom: 0.5rem;
-        }
-
-        .component-subtitle {
-            font-size: 0.85rem;
-            color: var(--color-on-surface);
-            margin: 0;
-            line-height: 1.4;
-        }
-
-        .component-link {
-            display: inline-block;
-        }
-
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: auto;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border-width: 0;
-        }
-    </style>
-</head>
-
-<body>
-    <!-- Import Components -->
     <script type="module">
         import '../libs/smoothie-design-system/v3.0/src/components/labs-button.js';
         import '../libs/smoothie-design-system/v3.0/src/components/labs-icon.js';
-        import '../libs/smoothie-design-system/v3.0/src/components/labs-theme-button.js';
-        import '../libs/smoothie-design-system/v3.0/src/components/labs-appearance-toggle.js';
+        import '../libs/smoothie-design-system/v3.0/src/components/labs-top-nav.js';
     </script>
+</head>
 
-    <!-- Initialize Theme and Appearance on Page Load -->
-    <script>
-        (function () {
-            const root = document.documentElement;
-
-            // Initialize theme
-            const theme = localStorage.getItem('smoothie-theme') || 'vanilla';
-            root.classList.remove('theme-vanilla', 'theme-blueberry', 'theme-strawberry');
-            root.classList.add(`theme-${theme}`);
-
-            // Initialize appearance
-            const appearance = localStorage.getItem('smoothie-appearance') || 'light';
-            root.classList.remove('appearance-light', 'appearance-dark');
-            root.classList.add(`appearance-${appearance}`);
-
-            // Setup hub-level coordination between theme and appearance
-            document.addEventListener('theme-changed', (event) => {
-                const newTheme = event.detail.theme;
-                const currentAppearance = localStorage.getItem('smoothie-appearance') || 'light';
-
-                // Broadcast to all iframes with both theme and appearance
-                const iframes = document.querySelectorAll('iframe');
-                iframes.forEach(iframe => {
-                    if (iframe.contentWindow) {
-                        iframe.contentWindow.postMessage(
-                            { type: 'smoothie-theme-update', theme: newTheme, appearance: currentAppearance },
-                            '*'
-                        );
-                    }
-                });
-            });
-
-            document.addEventListener('appearance-changed', (event) => {
-                const newAppearance = event.detail.appearance;
-                const currentTheme = Array.from(root.classList)
-                    .find(cls => cls.startsWith('theme-'))
-                    ?.replace('theme-', '') || 'vanilla';
-
-                // Broadcast to all iframes with both appearance and theme
-                const iframes = document.querySelectorAll('iframe');
-                iframes.forEach(iframe => {
-                    if (iframe.contentWindow) {
-                        iframe.contentWindow.postMessage(
-                            { type: 'smoothie-theme-update', appearance: newAppearance, theme: currentTheme },
-                            '*'
-                        );
-                    }
-                });
-            });
-        })();
-    </script>
-
-    <header>
-        <div class="header-content">
-            <div>
-                <h1>Smoothie Design System</h1>
-                <nav class="tabs">
-                    <labs-button class="tab-link active" data-tab="tokens" variant="primary">0. Tokens</labs-button>
-                    <labs-button class="tab-link" data-tab="foundations" variant="secondary">1.
-                        Foundations</labs-button>
-                    <labs-button class="tab-link" data-tab="components" variant="secondary">2. Components</labs-button>
-                    <labs-button class="tab-link" data-tab="patterns" variant="secondary">3. Patterns</labs-button>
-                    <labs-button class="tab-link" data-tab="templates" variant="secondary">4. Templates</labs-button>
-                </nav>
-            </div>
-            <div class="controls">
-                <labs-theme-button id="theme-selector"></labs-theme-button>
-                <labs-appearance-toggle id="appearance-toggle"></labs-appearance-toggle>
-            </div>
-        </div>
-    </header>
+<body>
+    <labs-top-nav title="Smoothie Design System" root-href="./" home></labs-top-nav>
 
     <main class="main">
-        <!-- 0. Tokens Section -->
-        <section id="tokens">
-            <h2 class="sr-only">0. Design Tokens</h2>
-            <div class="grid">
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Colors</h1>
-                            <p class="component-subtitle">All color palettes and semantic colors</p>
-                        </div>
-                        <a href="./tokens/colors/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
+        <h1>Smoothie Design System</h1>
+        <p class="section-intro">Zero-build Web Components, design tokens, and composed patterns for MindCubby.</p>
+        <div class="grid">
+            <!-- 0. Tokens -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">0. Design Tokens</h2>
+                        <p class="component-subtitle">Colors, typography, spacing, and border radius</p>
                     </div>
-                    <div class="component-preview">
-                        <iframe src="./tokens/colors/"></iframe>
-                    </div>
+                    <a href="./tokens/" class="component-link">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
                 </div>
-
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Typography</h1>
-                            <p class="component-subtitle">Font sizes and typography scales</p>
-                        </div>
-                        <a href="./tokens/typography/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./tokens/typography/"></iframe>
-                    </div>
-                </div>
-
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Spacing</h1>
-                            <p class="component-subtitle">Spacing scale</p>
-                        </div>
-                        <a href="./tokens/spacing/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./tokens/spacing/"></iframe>
-                    </div>
-                </div>
-
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Border Radius</h1>
-                            <p class="component-subtitle">All border radius values</p>
-                        </div>
-                        <a href="./tokens/radius/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./tokens/radius/"></iframe>
-                    </div>
+                <div class="component-preview">
+                    <iframe src="./tokens/" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
             </div>
-        </section>
 
-        <!-- 1. Foundations Section -->
-        <section id="foundations">
-            <h2 class="sr-only">1. Foundations</h2>
-            <div class="grid">
-                <!-- Container -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Container</h1>
-                            <p class="component-subtitle">Responsive width container with desktop and mobile padding</p>
-                        </div>
-                        <a href="./foundations/container/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
+            <!-- 1. Foundations -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">1. Foundations</h2>
+                        <p class="component-subtitle">Container, icons, and layout primitives</p>
                     </div>
-                    <div class="component-preview">
-                        <iframe src="./foundations/container/"></iframe>
-                    </div>
+                    <a href="./foundations/" class="component-link">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
                 </div>
-
-                <!-- Icons -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Icons</h1>
-                            <p class="component-subtitle">Complete icon set (66 icons)</p>
-                        </div>
-                        <a href="./foundations/icons/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./foundations/icons/"></iframe>
-                    </div>
+                <div class="component-preview">
+                    <iframe src="./foundations/" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
             </div>
-        </section>
 
-        <!-- 2. Components Section -->
-        <section id="components">
-            <h2 class="sr-only">2. Components</h2>
-            <div class="grid">
-                <!-- Button -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Button</h1>
-                            <p class="component-subtitle">Versatile button with variants, sizes, and icon support</p>
-                        </div>
-                        <a href="./components/button/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
+            <!-- 2. Components -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">2. Components</h2>
+                        <p class="component-subtitle">14 standalone Web Components including buttons, cards, and inputs</p>
                     </div>
-                    <div class="component-preview">
-                        <iframe src="./components/button/"></iframe>
-                    </div>
+                    <a href="./components/" class="component-link">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
                 </div>
-
-                <!-- Card -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Card</h1>
-                            <p class="component-subtitle">Flexible container with slots for header, description, input, and actions</p>
-                        </div>
-                        <a href="./components/card/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./components/card/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Input -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Input</h1>
-                            <p class="component-subtitle">Text input with multiple types and validation states</p>
-                        </div>
-                        <a href="./components/input/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./components/input/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Checkbox -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Checkbox</h1>
-                            <p class="component-subtitle">Checkbox component with states and interactive examples</p>
-                        </div>
-                        <a href="./components/checkbox/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./components/checkbox/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Dropdown -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Dropdown</h1>
-                            <p class="component-subtitle">Dropdown menu with trigger and action items</p>
-                        </div>
-                        <a href="./components/dropdown/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./components/dropdown/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Details -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Details</h1>
-                            <p class="component-subtitle">Collapsible content disclosure with smooth animations</p>
-                        </div>
-                        <a href="./components/details/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./components/details/"></iframe>
-                    </div>
+                <div class="component-preview">
+                    <iframe src="./components/" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
             </div>
-        </section>
 
-        <!-- 3. Patterns Section -->
-        <section id="patterns">
-            <h2 class="sr-only">3. Patterns</h2>
-            <div class="grid">
-                <!-- Row Layout Pattern -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Row Layout</h1>
-                            <p class="component-subtitle">3-column flexible layout (start | center | end)</p>
-                        </div>
-                        <a href="./patterns/row-layout/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
+            <!-- 3. Patterns -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">3. Patterns</h2>
+                        <p class="component-subtitle">Composed UI patterns including Dynamic Appearance &amp; Theme Controls</p>
                     </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/row-layout/"></iframe>
-                    </div>
+                    <a href="./patterns/" class="component-link">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
                 </div>
-
-                <!-- Button Patterns -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Button Patterns</h1>
-                            <p class="component-subtitle">Icon-only, toggles, groups, and filter buttons</p>
-                        </div>
-                        <a href="./patterns/button-patterns/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/button-patterns/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Task List -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Task List</h1>
-                            <p class="component-subtitle">Task management with checkboxes and actions</p>
-                        </div>
-                        <a href="./patterns/task-list/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/task-list/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Toast Undo -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Toast Undo</h1>
-                            <p class="component-subtitle">Reversible actions with undo window</p>
-                        </div>
-                        <a href="./patterns/toast-undo/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/toast-undo/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Modal Dialog -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Modal Dialog</h1>
-                            <p class="component-subtitle">Overlay with confirmation, form, and alert patterns</p>
-                        </div>
-                        <a href="./patterns/modal-dialog/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/modal-dialog/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Form Patterns -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Form Patterns</h1>
-                            <p class="component-subtitle">Field layouts, hints, inline forms, multi-column</p>
-                        </div>
-                        <a href="./patterns/form-patterns/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/form-patterns/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Modal -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Modal</h1>
-                            <p class="component-subtitle">Generic overlay for dialogs and notifications</p>
-                        </div>
-                        <a href="./patterns/modal/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/modal/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Settings Modal -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Settings Modal</h1>
-                            <p class="component-subtitle">Modal with theme selector and appearance toggle</p>
-                        </div>
-                        <a href="./patterns/settings-modal/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/settings-modal/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Footer Pattern -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Footer</h1>
-                            <p class="component-subtitle">Sticky footer with left, center, and right slots</p>
-                        </div>
-                        <a href="./patterns/footer/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/footer/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Theme Selector Pattern -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Theme Selector Pattern</h1>
-                            <p class="component-subtitle">Light/dark mode toggle for theme selection</p>
-                        </div>
-                        <a href="./patterns/theme-selector/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/theme-selector/"></iframe>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- 4. Templates Section -->
-        <section id="templates">
-            <h2 class="sr-only">4. Templates</h2>
-            <div class="grid">
-                <!-- Implementation Guide -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Implementation Guide</h1>
-                            <p class="component-subtitle">Best practices for building with Smoothie components</p>
-                        </div>
-                        <a href="./patterns/implementation-guide/" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="./patterns/implementation-guide/"></iframe>
-                    </div>
-                </div>
-
-                <!-- Boilerplate Template -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Boilerplate Template 1</h1>
-                            <p class="component-subtitle">Header + theme controls. Simple starting point.</p>
-                        </div>
-                        <a href="../../_templates/template-boiler-plate-01.html" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="../../_templates/template-boiler-plate-01.html"></iframe>
-                    </div>
-                </div>
-
-                <!-- Boilerplate Template 2 -->
-                <div class="component-card">
-                    <div class="component-header">
-                        <div class="component-info">
-                            <h1 class="component-name">Boilerplate Template 2</h1>
-                            <p class="component-subtitle">Header + grid cards + sticky footer. Dashboard pattern.</p>
-                        </div>
-                        <a href="../../_templates/template-boiler-plate-02.html" class="component-link">
-                            <labs-button variant="secondary" size="small">
-                                Open
-                                <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
-                            </labs-button>
-                        </a>
-                    </div>
-                    <div class="component-preview">
-                        <iframe src="../../_templates/template-boiler-plate-02.html"></iframe>
-                    </div>
+                <div class="component-preview">
+                    <iframe src="./patterns/" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
                 </div>
             </div>
-        </section>
+
+            <!-- 4. Templates -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">4. Templates</h2>
+                        <p class="component-subtitle">Implementation guide and boilerplate starter templates</p>
+                    </div>
+                    <a href="./templates/" class="component-link">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
+                </div>
+                <div class="component-preview">
+                    <iframe src="./templates/" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+                </div>
+            </div>
+        </div>
     </main>
 
-    <script>
-        // Theme Manager for Hub
-        const themeButton = document.getElementById('theme-selector');
-        const appearanceToggle = document.getElementById('appearance-toggle');
-        const root = document.documentElement;
-        const iframes = document.querySelectorAll('.component-preview iframe');
-
-        // Load saved preferences
-        const savedTheme = localStorage.getItem('smoothie-theme') || 'vanilla';
-        const savedAppearance = localStorage.getItem('smoothie-appearance') || 'light';
-        let currentAppearance = savedAppearance;
-
-        // Apply on load - use CSS classes that match flavors.css selectors
-        root.classList.add(`theme-${savedTheme}`, `appearance-${savedAppearance}`);
-        broadcastToIframes();
-
-        // Theme change handler (labs-theme-button emits theme-changed event)
-        themeButton.addEventListener('theme-changed', (e) => {
-            const theme = e.detail.theme;
-            root.classList.remove('theme-vanilla', 'theme-blueberry', 'theme-strawberry');
-            root.classList.add(`theme-${theme}`);
-            localStorage.setItem('smoothie-theme', theme);
-            broadcastToIframes();
-        });
-
-        // Appearance (light/dark) change handler (labs-appearance-toggle emits appearance-changed event)
-        appearanceToggle.addEventListener('appearance-changed', (e) => {
-            const appearance = e.detail.appearance;
-            currentAppearance = appearance;
-            root.classList.remove('appearance-light', 'appearance-dark');
-            root.classList.add(`appearance-${appearance}`);
-            localStorage.setItem('smoothie-appearance', appearance);
-            broadcastToIframes();
-        });
-
-        // Broadcast theme/appearance to all iframes
-        function broadcastToIframes() {
-            const currentTheme = [...root.classList].find(c => c.startsWith('theme-'))?.replace('theme-', '') || 'vanilla';
-            iframes.forEach((iframe) => {
-                // Use postMessage for reliable cross-iframe communication
-                try {
-                    iframe.contentWindow.postMessage(
-                        {
-                            type: 'smoothie-theme-update',
-                            theme: currentTheme,
-                            appearance: currentAppearance
-                        },
-                        '*'
-                    );
-                } catch (e) {
-                    // iframe not ready yet, will be handled on load
-                }
-
-                // Also try direct class manipulation for same-origin access
-                const updateIframe = () => {
-                    try {
-                        if (!iframe.contentDocument) return;
-                        const iframeRoot = iframe.contentDocument.documentElement;
-                        if (!iframeRoot) return;
-                        // Remove all theme and appearance classes
-                        iframeRoot.classList.remove('theme-vanilla', 'theme-blueberry', 'theme-strawberry', 'appearance-light', 'appearance-dark');
-                        // Add current theme and appearance classes
-                        iframeRoot.classList.add(`theme-${currentTheme}`, `appearance-${currentAppearance}`);
-                    } catch (e) {
-                        // Not accessible, postMessage will handle it
-                    }
-                };
-
-                // Only add listener once
-                if (!iframe._themeListenerAdded) {
-                    iframe.addEventListener('load', updateIframe);
-                    iframe._themeListenerAdded = true;
-                }
-
-                // Try immediately if already loaded
-                setTimeout(updateIframe, 100);
-            });
-        }
-
-        // Tab button click handlers
-        document.querySelectorAll('.tab-link').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const tab = btn.getAttribute('data-tab');
-                const section = document.getElementById(tab);
-                if (section) {
-                    section.scrollIntoView({ behavior: 'smooth' });
-                }
-            });
-        });
-
-        // Update active tab on scroll
-        function updateActiveTab() {
-            const sections = document.querySelectorAll('section');
-            const tabs = document.querySelectorAll('.tab-link');
-            const headerHeight = document.querySelector('header').offsetHeight;
-
-            let currentSection = null;
-            let maxOverlap = 0;
-
-            // Find section with most visibility
-            sections.forEach((section) => {
-                const rect = section.getBoundingClientRect();
-                const overlapStart = Math.max(0, rect.top);
-                const overlapEnd = Math.min(window.innerHeight, rect.bottom);
-                const overlap = Math.max(0, overlapEnd - overlapStart);
-
-                if (overlap > maxOverlap) {
-                    maxOverlap = overlap;
-                    currentSection = section.id;
-                }
-            });
-
-            // If no section is visible, use the first one below viewport
-            if (!currentSection) {
-                sections.forEach((section) => {
-                    const rect = section.getBoundingClientRect();
-                    if (rect.top < window.innerHeight && !currentSection) {
-                        currentSection = section.id;
-                    }
-                });
-            }
-
-            // Update all tabs
-            tabs.forEach((tab) => {
-                const tabId = tab.getAttribute('data-tab');
-                if (tabId === currentSection) {
-                    tab.setAttribute('variant', 'primary');
-                    tab.classList.add('active');
-                } else {
-                    tab.setAttribute('variant', 'secondary');
-                    tab.classList.remove('active');
-                }
-            });
-        }
-
-        window.addEventListener('scroll', updateActiveTab, { passive: true });
-        // Call once on load to set initial state
-        updateActiveTab();
-    </script>
-
-    <!-- Cache-buster and breadcrumb hider for iframes -->
-    <script>
-        // Add cache-busting timestamp to iframe URLs
-        document.querySelectorAll('iframe').forEach(iframe => {
-            const src = iframe.getAttribute('src');
-            if (src) {
-                const separator = src.includes('?') ? '&' : '?';
-                iframe.setAttribute('src', `${src}${separator}cb=${Date.now()}`);
-            }
-
-            // Hide breadcrumbs inside iframes after they load
-            iframe.addEventListener('load', () => {
-                try {
-                    const breadcrumbs = iframe.contentDocument?.querySelectorAll('labs-breadcrumbs');
-                    if (breadcrumbs) {
-                        breadcrumbs.forEach(bc => {
-                            bc.style.display = 'none !important';
-                        });
-                    }
-                } catch (e) {
-                    // Silently fail if we can't access iframe (cross-origin)
-                }
-            });
-        });
-    </script>
-    <footer style="margin-top: 4rem; padding-top: 2rem; padding-bottom: 2rem; border-top: 1px solid var(--color-on-surface-variant); text-align: center;">
-        <p style="margin-bottom: 2rem;"><a href="./sitemap.html" style="color: var(--color-primary); text-decoration: none;">View Sitemap</a></p>
-    </footer>
+    <script src="./hub.js"></script>
 </body>
 
 </html>

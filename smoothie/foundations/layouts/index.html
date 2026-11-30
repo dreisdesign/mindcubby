@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layouts - Smoothie Design System</title>
+    <link rel="icon" href="../../../libs/smoothie-design-system/v3.0/labs_logo--smoothie.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../../libs/smoothie-design-system/v3.0/styles/main.css">
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const theme = localStorage.getItem('smoothie-theme') || 'vanilla';
+            const appearance = localStorage.getItem('smoothie-appearance') || 'light';
+            root.classList.add(`theme-${theme}`, `appearance-${appearance}`);
+            if (window.self !== window.top) {
+                root.classList.add('in-iframe');
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.querySelectorAll('labs-page-layout').forEach(function (el) {
+                        el.classList.add('in-iframe');
+                    });
+                });
+            }
+        })();
+    </script>
+    <script type="module">
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-page-layout.js';
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-breadcrumbs.js';
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-button.js';
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-icon.js';
+    </script>
+    <style>
+        body, h1, h2, h3, p {
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: var(--font-family-base, sans-serif);
+            background-color: var(--color-background, #fff);
+            color: var(--color-on-background, #333);
+            padding: 0;
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+        }
+        html.in-iframe body {
+            overflow: auto;
+        }
+        html.in-iframe .back-link,
+        html.in-iframe labs-breadcrumbs,
+        html.in-iframe labs-page-layout [slot="back"] {
+            display: none !important;
+        }
+        html.in-iframe labs-page-layout {
+            --page-back-display: none;
+        }
+        .layouts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            max-width: 900px;
+        }
+        .layout-card {
+            border: 1.5px solid var(--color-outline, #ccc);
+            border-radius: var(--radius-lg, 12px);
+            overflow: hidden;
+            background: var(--color-surface, #fff);
+        }
+        .layout-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--color-outline, #ccc);
+        }
+        .layout-card-info h2 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .layout-card-info p {
+            font-size: 0.85rem;
+            color: var(--color-on-surface-variant, #666);
+            margin-top: 0.2rem;
+        }
+        .layout-card-preview {
+            padding: 1rem;
+            background: var(--color-surface-variant, #f5f5f5);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .footer-preview {
+            width: 100%;
+            border: 1px solid var(--color-outline, #ccc);
+            border-radius: var(--radius-md, 8px);
+            background: var(--color-background, #fff);
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--color-on-background, #333);
+        }
+    </style>
+</head>
+
+<body>
+    <labs-page-layout title="Layouts" subtitle="Page and row layout foundations" back-href="../">
+        <labs-breadcrumbs slot="breadcrumbs">
+            <labs-breadcrumb-item href="../../">1. Foundations</labs-breadcrumb-item>
+            <labs-breadcrumb-item active>Layouts</labs-breadcrumb-item>
+        </labs-breadcrumbs>
+
+        <div class="layouts-grid">
+            <div class="layout-card">
+                <div class="layout-card-header">
+                    <div class="layout-card-info">
+                        <h2>Page Layout</h2>
+                        <p>Shared top navigation, content container, breadcrumbs, and copyright</p>
+                    </div>
+                    <a href="./page-layout/">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
+                </div>
+                <div class="layout-card-preview">
+                    <div class="footer-preview">
+                        <span>Navigation</span>
+                        <span>Content</span>
+                        <span>Footer</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layout-card">
+                <div class="layout-card-header">
+                    <div class="layout-card-info">
+                        <h2>Row Layout</h2>
+                        <p>Start, center, and end slots for horizontal toolbars and headers</p>
+                    </div>
+                    <a href="./row-layout/">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
+                </div>
+                <div class="layout-card-preview">
+                    <div class="footer-preview">
+                        <span>← Start</span>
+                        <span>Center</span>
+                        <span>End →</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layout-card">
+                <div class="layout-card-header">
+                    <div class="layout-card-info">
+                        <h2>Footer Layout</h2>
+                        <p>Sticky bottom footer with slot-based content areas</p>
+                    </div>
+                    <a href="./footer-layout/">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
+                </div>
+                <div class="layout-card-preview">
+                    <div class="footer-preview">
+                        <span>← Left slot</span>
+                        <span>Center slot</span>
+                        <span>Right slot →</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </labs-page-layout>
+</body>
+
+</html>

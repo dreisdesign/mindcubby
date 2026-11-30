@@ -39,6 +39,15 @@ template.innerHTML = `
       border-color: var(--color-on-surface-variant, #999);
     }
 
+    :host([size="small"]) button {
+      padding: 0.375em 0.75em;
+      font-size: 0.875rem;
+    }
+
+    :host([size="small"]) .theme-label {
+      font-size: inherit;
+    }
+
     button:active {
       background: var(--color-surface-container-highest, #e8e8e8);
     }
@@ -51,15 +60,22 @@ template.innerHTML = `
     .theme-label {
       font-size: 1.125rem;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     :host([icon-only]) button {
-      width: 44px;
-      height: 44px;
-      min-width: 44px;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
       padding: 0;
       border-radius: 50%;
       justify-content: center;
+    }
+
+    :host([size="small"][icon-only]) button {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
     }
 
     :host([icon-only]) .theme-label {

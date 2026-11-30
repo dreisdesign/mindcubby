@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Patterns - Smoothie Design System</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../libs/smoothie-design-system/v3.0/styles/main.css">
+    <link rel="stylesheet" href="../hub.css">
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const theme = localStorage.getItem('smoothie-theme') || 'vanilla';
+            const appearance = localStorage.getItem('smoothie-appearance') || 'light';
+            root.classList.add(`theme-${theme}`, `appearance-${appearance}`);
+        })();
+    </script>
+    <script type="module">
+        import '../../libs/smoothie-design-system/v3.0/src/components/labs-button.js';
+        import '../../libs/smoothie-design-system/v3.0/src/components/labs-icon.js';
+        import '../../libs/smoothie-design-system/v3.0/src/components/labs-top-nav.js';
+    </script>
+</head>
+
+<body>
+    <labs-top-nav title="Patterns" root-href="../" active="patterns"></labs-top-nav>
+
+    <main class="main">
+        <h1>Patterns</h1>
+        <p class="section-intro">Composed UI patterns combining Smoothie components, layouts, and tokens.</p>
+        <div class="grid">
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Top Navigation</h2>
+                        <p class="component-subtitle">Shared responsive section navigation with appearance controls</p>
+                    </div>
+                    <a href="./top-nav/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./top-nav/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Dynamic Appearance &amp; Theme Controls</h2>
+                        <p class="component-subtitle">Container-query progressive disclosure for flavor theme &amp; light/dark mode</p>
+                    </div>
+                    <a href="./appearance-controls/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./appearance-controls/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Theme Selector Pattern</h2>
+                        <p class="component-subtitle">Light/dark mode toggle for appearance selection</p>
+                    </div>
+                    <a href="./theme-selector/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./theme-selector/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Row Layout</h2>
+                        <p class="component-subtitle">Horizontal start/center/end slot layout</p>
+                    </div>
+                    <a href="./row-layout/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./row-layout/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Button Patterns</h2>
+                        <p class="component-subtitle">Common button groupings and actions</p>
+                    </div>
+                    <a href="./button-patterns/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./button-patterns/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Task List</h2>
+                        <p class="component-subtitle">Interactive task list pattern</p>
+                    </div>
+                    <a href="./task-list/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./task-list/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Toast Undo</h2>
+                        <p class="component-subtitle">Destructive action with undo toast</p>
+                    </div>
+                    <a href="./toast-undo/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./toast-undo/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Modal Dialog</h2>
+                        <p class="component-subtitle">Confirmation and dialog pattern</p>
+                    </div>
+                    <a href="./modal-dialog/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./modal-dialog/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Form Patterns</h2>
+                        <p class="component-subtitle">Form field and validation composition</p>
+                    </div>
+                    <a href="./form-patterns/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./form-patterns/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Modal</h2>
+                        <p class="component-subtitle">Standard modal overlay pattern</p>
+                    </div>
+                    <a href="./modal/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./modal/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Settings Modal</h2>
+                        <p class="component-subtitle">Settings overlay with theme and appearance</p>
+                    </div>
+                    <a href="./settings-modal/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./settings-modal/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Footer</h2>
+                        <p class="component-subtitle">Footer layout pattern</p>
+                    </div>
+                    <a href="./footer/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./footer/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Footer with Settings</h2>
+                        <p class="component-subtitle">Footer bar with integrated settings modal</p>
+                    </div>
+                    <a href="./footer-with-settings/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./footer-with-settings/"></iframe></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../hub.js"></script>
+</body>
+
+</html>

@@ -19,12 +19,9 @@
     </script>
 
     <script type="module">
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-header.js?v=74';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-container.js?v=74';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-page-layout.js';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-breadcrumbs.js';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-card.js?v=74';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-row-layout.js?v=74';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-theme-button.js?v=74';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-theme-toggle.js?v=74';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=74';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-icon.js?v=74';
     </script>
@@ -71,23 +68,11 @@
 </head>
 
 <body>
-    <!-- Appearance Controls Bar -->
-    <labs-container full-width>
-        <labs-row-layout>
-            <div slot="start"></div>
-            <div slot="center"></div>
-            <div slot="end" style="display: flex; gap: 1rem;">
-                <labs-theme-button icon-only></labs-theme-button>
-                <labs-theme-toggle icon-only></labs-theme-toggle>
-            </div>
-        </labs-row-layout>
-    </labs-container>
-
-    <!-- Main Content -->
-    <labs-container medium>
-        <labs-header center>
-            <div slot="title">Theme & Appearance System</div>
-        </labs-header>
+    <labs-page-layout title="Theme & Appearance System" subtitle="How Smoothie flavor themes and light/dark appearance work together." nav-root-href="/smoothie/">
+        <labs-breadcrumbs slot="breadcrumbs">
+            <labs-breadcrumb-item href="/smoothie/">Smoothie</labs-breadcrumb-item>
+            <labs-breadcrumb-item active>Theme &amp; Appearance</labs-breadcrumb-item>
+        </labs-breadcrumbs>
 
         <main>
             <!-- System Overview -->
@@ -188,7 +173,7 @@
             </section>
 
         </main>
-    </labs-container>
+    </labs-page-layout>
 </body>
 
 </html>

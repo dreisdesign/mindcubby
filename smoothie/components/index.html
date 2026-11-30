@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. Components - Smoothie Design System</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../libs/smoothie-design-system/v3.0/styles/main.css">
+    <link rel="stylesheet" href="../hub.css">
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const theme = localStorage.getItem('smoothie-theme') || 'vanilla';
+            const appearance = localStorage.getItem('smoothie-appearance') || 'light';
+            root.classList.add(`theme-${theme}`, `appearance-${appearance}`);
+        })();
+    </script>
+    <script type="module">
+        import '../../libs/smoothie-design-system/v3.0/src/components/labs-button.js';
+        import '../../libs/smoothie-design-system/v3.0/src/components/labs-icon.js';
+        import '../../libs/smoothie-design-system/v3.0/src/components/labs-top-nav.js';
+    </script>
+</head>
+
+<body>
+    <labs-top-nav title="Components" root-href="../" active="components"></labs-top-nav>
+
+    <main class="main">
+        <h1>Components</h1>
+        <p class="section-intro">Zero-build Web Components built on Smoothie design tokens.</p>
+        <div class="grid">
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Button</h2>
+                        <p class="component-subtitle">Primary, secondary, destructive, and icon buttons</p>
+                    </div>
+                    <a href="./button/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./button/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Card</h2>
+                        <p class="component-subtitle">Base card container with header, description, and actions</p>
+                    </div>
+                    <a href="./card/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./card/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Input</h2>
+                        <p class="component-subtitle">Text input with validation and states</p>
+                    </div>
+                    <a href="./input/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./input/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Checkbox</h2>
+                        <p class="component-subtitle">Accessible checkbox control</p>
+                    </div>
+                    <a href="./checkbox/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./checkbox/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Dropdown</h2>
+                        <p class="component-subtitle">Select dropdown menu</p>
+                    </div>
+                    <a href="./dropdown/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./dropdown/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Details</h2>
+                        <p class="component-subtitle">Collapsible accordion details</p>
+                    </div>
+                    <a href="./details/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./details/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Badge</h2>
+                        <p class="component-subtitle">Status and category badges</p>
+                    </div>
+                    <a href="./badge/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./badge/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Expandable Card</h2>
+                        <p class="component-subtitle">Interactive expandable card</p>
+                    </div>
+                    <a href="./expandable-card/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./expandable-card/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Header</h2>
+                        <p class="component-subtitle">App header component</p>
+                    </div>
+                    <a href="./header/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./header/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Footer</h2>
+                        <p class="component-subtitle">App footer component</p>
+                    </div>
+                    <a href="./footer/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./footer/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">List Item</h2>
+                        <p class="component-subtitle">Structured list item</p>
+                    </div>
+                    <a href="./list-item/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./list-item/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Metric Card</h2>
+                        <p class="component-subtitle">Metric summary card</p>
+                    </div>
+                    <a href="./metric-card/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./metric-card/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Overlay</h2>
+                        <p class="component-subtitle">Modal overlay backdrop</p>
+                    </div>
+                    <a href="./overlay/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./overlay/"></iframe></div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Toast</h2>
+                        <p class="component-subtitle">Transient notification toast</p>
+                    </div>
+                    <a href="./toast/" class="component-link">
+                        <labs-button variant="secondary" size="small">Open<labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon></labs-button>
+                    </a>
+                </div>
+                <div class="component-preview"><iframe src="./toast/"></iframe></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../hub.js"></script>
+</body>
+
+</html>

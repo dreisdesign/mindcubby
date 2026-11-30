@@ -49,6 +49,15 @@
             overflow: auto;
             padding: 0;
         }
+        html.in-iframe .back-link,
+        html.in-iframe labs-breadcrumbs,
+        html.in-iframe labs-page-layout::part(back-button),
+        html.in-iframe labs-page-layout [slot="back"] {
+            display: none !important;
+        }
+        html.in-iframe labs-page-layout {
+            --page-back-display: none;
+        }
 
         .container {
             max-width: 1000px;

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Navigation - Smoothie Design System</title>
+    <link rel="icon" href="../../../libs/smoothie-design-system/v3.0/labs_logo--smoothie.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../../libs/smoothie-design-system/v3.0/styles/main.css">
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const theme = localStorage.getItem('smoothie-theme') || 'vanilla';
+            const appearance = localStorage.getItem('smoothie-appearance') || 'light';
+            root.classList.add(`theme-${theme}`, `appearance-${appearance}`);
+        })();
+    </script>
+    <script type="module">
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-page-layout.js';
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-breadcrumbs.js';
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-card.js';
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-top-nav.js';
+    </script>
+    <style>
+        body {
+            margin: 0;
+            background: var(--color-background);
+            color: var(--color-on-background);
+            font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .demo {
+            border: 1px dashed var(--color-on-surface-variant);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--color-background);
+        }
+
+        .note {
+            color: var(--color-on-surface);
+            line-height: 1.5;
+        }
+
+        pre {
+            margin: 0;
+            padding: 1rem;
+            overflow-x: auto;
+            border-radius: 8px;
+            background: var(--color-surface-container);
+            color: var(--color-on-surface);
+        }
+    </style>
+</head>
+
+<body>
+    <labs-page-layout title="Top Navigation" subtitle="One responsive pattern for Smoothie documentation navigation" back-href="../">
+        <labs-breadcrumbs slot="breadcrumbs">
+            <labs-breadcrumb-item href="../../">Smoothie</labs-breadcrumb-item>
+            <labs-breadcrumb-item href="../">3. Patterns</labs-breadcrumb-item>
+            <labs-breadcrumb-item active>Top Navigation</labs-breadcrumb-item>
+        </labs-breadcrumbs>
+
+        <div class="stack">
+            <labs-card>
+                <div slot="header">Live Pattern</div>
+                <div slot="description">
+                    <div class="demo">
+                        <labs-top-nav title="Patterns" root-href="../../" active="patterns"></labs-top-nav>
+                    </div>
+                    <p class="note">Desktop navigation uses text-only Smoothie buttons. On narrow screens it switches to the existing mobile menu, while the dynamic appearance controls progressively collapse to icons or the settings menu.</p>
+                </div>
+            </labs-card>
+
+            <labs-card>
+                <div slot="header">Usage</div>
+                <div slot="description">
+                    <pre><code>&lt;script type="module"
+  src="/libs/smoothie-design-system/v3.0/src/components/labs-top-nav.js"&gt;
+&lt;/script&gt;
+
+&lt;labs-top-nav
+  title="Patterns"
+  root-href="/smoothie/"
+  active="patterns"&gt;
+&lt;/labs-top-nav&gt;</code></pre>
+                </div>
+            </labs-card>
+        </div>
+    </labs-page-layout>
+</body>
+
+</html>

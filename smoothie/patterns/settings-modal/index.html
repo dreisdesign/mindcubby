@@ -64,7 +64,29 @@
             position: static;
             margin-left: auto;
         }
+
+        /* Hide nav when embedded in iframe */
+        html.in-iframe .back-link,
+        html.in-iframe labs-breadcrumbs,
+        html.in-iframe labs-page-layout [slot="back"] {
+            display: none !important;
+        }
+        html.in-iframe labs-page-layout {
+            --page-back-display: none;
+        }
     </style>
+    <script>
+        (function () {
+            if (window.self !== window.top) {
+                document.documentElement.classList.add('in-iframe');
+                document.addEventListener('DOMContentLoaded', function() {
+                    document.querySelectorAll('labs-page-layout').forEach(function(el) {
+                        el.classList.add('in-iframe');
+                    });
+                });
+            }
+        })();
+    </script>
 </head>
 
 <body>
@@ -79,7 +101,7 @@
             <section style="margin-top: 2rem;">
                 <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem;">Component: labs-settings-card</h2>
                 <p style="color: var(--color-on-surface-variant, #999); margin-bottom: 1.5rem; font-size: 0.9rem;">
-                    Standalone settings modal with theme selector, appearance toggle, and reset button. 
+                    Standalone settings modal with theme selector, appearance toggle, and reset button.
                     Used inside <code>labs-overlay</code> or <code>labs-footer-settings-wrapper</code>.
                     <br><br>
                     <strong>Click "Open Settings" to see it in action</strong> — spacing and padding are part of the component.
@@ -100,10 +122,10 @@
         const demoBtn = document.getElementById('demo-btn');
         const demoOverlay = document.getElementById('demo-overlay');
         const demoCard = document.getElementById('demo-card');
-        
+
         // Open overlay when button clicked
         demoBtn.addEventListener('click', () => demoOverlay.toggle());
-        
+
         // Close overlay when card close is triggered
         if (demoCard && demoOverlay) {
             demoCard.addEventListener('close', () => demoOverlay.close());

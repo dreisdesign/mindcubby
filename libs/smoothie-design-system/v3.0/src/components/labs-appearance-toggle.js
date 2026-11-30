@@ -49,6 +49,15 @@ template.innerHTML = `
       outline-offset: 2px;
     }
 
+    :host([size="small"]) button {
+      padding: 0.375em 0.75em;
+      font-size: 0.875rem;
+    }
+
+    :host([size="small"]) .label {
+      font-size: inherit;
+    }
+
     .icon {
       display: inline-flex;
       align-items: center;
@@ -61,6 +70,31 @@ template.innerHTML = `
     .label {
       font-size: 1.125rem;
       font-weight: 600;
+      white-space: nowrap;
+    }
+
+    :host([icon-only]) button {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      padding: 0;
+      border-radius: 50%;
+      justify-content: center;
+    }
+
+    :host([size="small"][icon-only]) button {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+    }
+
+    :host([icon-only]) .label {
+      display: none;
+    }
+
+    :host([icon-only]) .icon {
+      width: 1.25em;
+      height: 1.25em;
     }
   </style>
 
@@ -191,8 +225,14 @@ class LabsAppearanceToggle extends HTMLElement {
         icon.setAttribute('name', isDark ? 'bedtime_off' : 'bedtime');
         iconSlot.appendChild(icon);
 
-        // Update label to match settings card text
-        labelSlot.textContent = isDark ? 'Turn off Dark Mode' : 'Turn on Dark Mode';
+        // Update label and accessible attributes to match state
+        const labelText = isDark ? 'Turn off Dark Mode' : 'Turn on Dark Mode';
+        labelSlot.textContent = labelText;
+        const button = this.shadowRoot.querySelector('button');
+        if (button) {
+            button.setAttribute('aria-label', labelText);
+            button.setAttribute('title', labelText);
+        }
     }
 }
 

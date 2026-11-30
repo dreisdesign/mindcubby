@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1. Foundations - Smoothie Design System</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../libs/smoothie-design-system/v3.0/styles/main.css">
+    <link rel="stylesheet" href="../hub.css">
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const theme = localStorage.getItem('smoothie-theme') || 'vanilla';
+            const appearance = localStorage.getItem('smoothie-appearance') || 'light';
+            root.classList.add(`theme-${theme}`, `appearance-${appearance}`);
+        })();
+    </script>
+    <script type="module">
+        import '../../libs/smoothie-design-system/v3.0/src/components/labs-button.js';
+        import '../../libs/smoothie-design-system/v3.0/src/components/labs-icon.js';
+        import '../../libs/smoothie-design-system/v3.0/src/components/labs-top-nav.js';
+    </script>
+</head>
+
+<body>
+    <labs-top-nav title="Foundations" root-href="../" active="foundations"></labs-top-nav>
+
+    <main class="main">
+        <h1>Foundations</h1>
+        <p class="section-intro">Core layout primitives and iconography used across Smoothie components and patterns.</p>
+        <div class="grid">
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Container</h2>
+                        <p class="component-subtitle">Responsive max-width and padding container</p>
+                    </div>
+                    <a href="./container/" class="component-link">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
+                </div>
+                <div class="component-preview">
+                    <iframe src="./container/"></iframe>
+                </div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Icons</h2>
+                        <p class="component-subtitle">SVG icon library and usage</p>
+                    </div>
+                    <a href="./icons/" class="component-link">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
+                </div>
+                <div class="component-preview">
+                    <iframe src="./icons/"></iframe>
+                </div>
+            </div>
+
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-info">
+                        <h2 class="component-name">Layouts</h2>
+                        <p class="component-subtitle">Page and row layout foundations</p>
+                    </div>
+                    <a href="./layouts/" class="component-link">
+                        <labs-button variant="secondary" size="small">
+                            Open
+                            <labs-icon name="keyboard_arrow_right" slot="icon-right"></labs-icon>
+                        </labs-button>
+                    </a>
+                </div>
+                <div class="component-preview">
+                    <iframe src="./layouts/"></iframe>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../hub.js"></script>
+</body>
+
+</html>

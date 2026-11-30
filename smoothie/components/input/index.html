@@ -56,6 +56,15 @@
         html.in-iframe body {
             overflow: auto;
         }
+        html.in-iframe .back-link,
+        html.in-iframe labs-breadcrumbs,
+        html.in-iframe labs-page-layout::part(back-button),
+        html.in-iframe labs-page-layout [slot="back"] {
+            display: none !important;
+        }
+        html.in-iframe labs-page-layout {
+            --page-back-display: none;
+        }
 
         .container {
             max-width: 1000px;
@@ -201,8 +210,14 @@
 
         // Detect if page is in iframe and hide toolbar
         if (window.self !== window.top) {
-            root.classList.add('in-iframe');
-        }
+                document.documentElement.classList.add('in-iframe');
+                // Also add to labs-page-layout after DOM ready so its :host(.in-iframe) rules fire
+                document.addEventListener('DOMContentLoaded', function() {
+                    document.querySelectorAll('labs-page-layout').forEach(function(el) {
+                        el.classList.add('in-iframe');
+                    });
+                });
+            }
 
         // Load saved preferences
         const savedTheme = localStorage.getItem('smoothie-theme') || 'vanilla';

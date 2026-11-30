@@ -64,7 +64,29 @@
         .demo labs-button {
             position: static;
         }
+
+        /* Hide nav when embedded in iframe */
+        html.in-iframe .back-link,
+        html.in-iframe labs-breadcrumbs,
+        html.in-iframe labs-page-layout [slot="back"] {
+            display: none !important;
+        }
+        html.in-iframe labs-page-layout {
+            --page-back-display: none;
+        }
     </style>
+    <script>
+        (function () {
+            if (window.self !== window.top) {
+                document.documentElement.classList.add('in-iframe');
+                document.addEventListener('DOMContentLoaded', function() {
+                    document.querySelectorAll('labs-page-layout').forEach(function(el) {
+                        el.classList.add('in-iframe');
+                    });
+                });
+            }
+        })();
+    </script>
 </head>
 
 <body>
@@ -96,7 +118,7 @@
             <section style="margin-top: 3rem;">
                 <h3 style="font-size: 1rem; margin-bottom: 1rem;">Related Patterns</h3>
                 <p style="color: var(--color-on-surface-variant, #999); font-size: 0.9rem;">
-                    <a href="../settings-modal/" style="color: var(--color-primary, #007bff); text-decoration: none;">Settings Modal</a> — 
+                    <a href="../settings-modal/" style="color: var(--color-primary, #007bff); text-decoration: none;">Settings Modal</a> —
                     Same modal implementation with settings-specific content
                 </p>
             </section>
@@ -107,10 +129,10 @@
         const demoBtn = document.getElementById('demo-btn');
         const demoOverlay = document.getElementById('demo-overlay');
         const demoCard = document.getElementById('demo-card');
-        
+
         // Open overlay when button clicked
         demoBtn.addEventListener('click', () => demoOverlay.toggle());
-        
+
         // Close overlay when card close is triggered
         if (demoCard && demoOverlay) {
             demoCard.addEventListener('close', () => demoOverlay.close());

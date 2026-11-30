@@ -71,7 +71,29 @@
             font-family: 'Monaco', 'Courier New', monospace;
             font-size: 0.9em;
         }
+
+        /* Hide nav when embedded in iframe */
+        html.in-iframe .back-link,
+        html.in-iframe labs-breadcrumbs,
+        html.in-iframe labs-page-layout [slot="back"] {
+            display: none !important;
+        }
+        html.in-iframe labs-page-layout {
+            --page-back-display: none;
+        }
     </style>
+    <script>
+        (function () {
+            if (window.self !== window.top) {
+                document.documentElement.classList.add('in-iframe');
+                document.addEventListener('DOMContentLoaded', function() {
+                    document.querySelectorAll('labs-page-layout').forEach(function(el) {
+                        el.classList.add('in-iframe');
+                    });
+                });
+            }
+        })();
+    </script>
 </head>
 
 <body>

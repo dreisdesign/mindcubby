@@ -19,24 +19,28 @@
  * - title: Page title (h1)
  * - subtitle: Page subtitle (p.subtitle)
  * - back-href: URL for back button navigation
- * - back-text: Custom back button text (default: "← Back to Home")
+ * - back-text: Custom back button text (retained for compatibility)
  * 
  * Slots:
  * - breadcrumbs: For labs-breadcrumbs component
  * - (default): Page content
  */
 
+import './labs-top-nav.js';
+import './labs-container.js';
+import './labs-breadcrumbs.js';
+
 class LabsPageLayout extends HTMLElement {
   connectedCallback() {
     this.setupShadowDOM();
     this.setupIframeDetection();
+    this.setupDocumentStyles();
   }
 
   setupShadowDOM() {
     const title = this.getAttribute('title') || 'Page';
     const subtitle = this.getAttribute('subtitle') || '';
-    const backHref = this.getAttribute('back-href') || '../../';
-    const backText = this.getAttribute('back-text') || '← Back to Home';
+    const rootHref = this.getSmoothieRootHref();
 
     if (!this.shadowRoot) {
       this.attachShadow({ mode: 'open' });
@@ -49,16 +53,9 @@ class LabsPageLayout extends HTMLElement {
           display: block;
         }
 
-        /* Hide elements when embedded in iframe */
-        :host(.in-iframe) .back-link {
-          display: none !important;
-        }
-
+        /* Hide navigation elements when embedded in iframe */
+        :host(.in-iframe) labs-top-nav,
         :host(.in-iframe) slot[name="breadcrumbs"] {
-          display: none !important;
-        }
-
-        :host(.in-iframe) h1 {
           display: none !important;
         }
 
@@ -66,12 +63,15 @@ class LabsPageLayout extends HTMLElement {
           display: none !important;
         }
 
-        /* Page content styling */
+        :host(.in-iframe) h1,
+        :host(.in-iframe) .page-footer {
+          display: none !important;
+        }
+
         h1 {
-          font-size: 2rem;
-          margin: 0.5rem 0 2rem 0;
-          font-weight: 600;
-          color: var(--color-on-background, #333);
+          margin: 0;
+          font: var(--font-weight-heading, 700) var(--font-size-h1, 2rem)/1.2 var(--font-family-base, system-ui, sans-serif);
+          color: var(--color-on-background);
         }
 
         .subtitle {
@@ -80,48 +80,71 @@ class LabsPageLayout extends HTMLElement {
           font-size: 0.9rem;
         }
 
-        .back-link {
-          display: inline-block;
-          margin-bottom: 0.5rem;
-        }
-
-        .back-link:hover {
-          opacity: 0.8;
-        }
-
         .container {
-          max-width: 1000px;
+          width: 100%;
+          min-width: 0;
+          max-width: 1200px;
           margin: 0 auto;
           display: flex;
           flex-direction: column;
           gap: 1.5rem;
         }
 
-        /* Remove default margins since gap handles spacing */
-        h1 {
-          margin: 0;
-        }
-
         .subtitle {
           margin-bottom: 0;
         }
+
+        .page-footer {
+          width: 100%;
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 0 2rem 2rem;
+          box-sizing: border-box;
+          color: var(--color-on-surface-variant);
+          font-size: 0.875rem;
+          text-align: left;
+        }
       </style>
 
-      <labs-container id="main-container" medium>
+      <labs-top-nav title="${title}" root-href="${rootHref}"></labs-top-nav>
+      <labs-container id="main-container" full-width>
         <div class="container">
-          <labs-button class="back-link" onclick="window.location.href='${backHref}';" variant="secondary">
-            ${backText}
-          </labs-button>
-
           <slot name="breadcrumbs"></slot>
-
           <h1>${title}</h1>
           ${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}
 
           <slot></slot>
         </div>
       </labs-container>
+      <footer class="page-footer">&copy; ${new Date().getFullYear()} MindCubby</footer>
     `;
+  }
+
+  setupDocumentStyles() {
+    if (document.querySelector('style[data-smoothie-doc-styles]')) return;
+
+    const style = document.createElement('style');
+    style.setAttribute('data-smoothie-doc-styles', '');
+    style.textContent = `
+      .floating-toolbar:not(:has(#size-select)) {
+        display: none !important;
+      }
+
+      .floating-toolbar:has(#size-select) > div:not(:has(#size-select)) {
+        display: none !important;
+      }
+
+      body:has(labs-page-layout) {
+        margin: 0;
+        padding: 0;
+      }
+
+      html.in-iframe .component-link,
+      html.in-iframe .layout-card-header a {
+        display: none !important;
+      }
+    `;
+    document.head.appendChild(style);
   }
 
   setupIframeDetection() {
@@ -159,9 +182,24 @@ class LabsPageLayout extends HTMLElement {
     }
   }
 
+  getSmoothieRootHref() {
+    const configuredRoot = this.getAttribute('nav-root-href');
+    if (configuredRoot) return configuredRoot;
+
+    const segments = window.location.pathname.split('/').filter(Boolean);
+    const smoothieIndex = segments.lastIndexOf('smoothie');
+    if (smoothieIndex === -1) return this.getAttribute('back-href') || '../../';
+
+    const depth = segments
+      .slice(smoothieIndex + 1)
+      .filter(segment => segment !== 'index.html')
+      .length;
+    return '../'.repeat(Math.max(1, depth));
+  }
+
   // Allow attribute updates to trigger re-render
   static get observedAttributes() {
-    return ['title', 'subtitle', 'back-href', 'back-text'];
+    return ['title', 'subtitle', 'back-href', 'back-text', 'nav-root-href'];
   }
 
   attributeChangedCallback(name, oldValue, newValue) {

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation Page</title>
+    <link rel="icon" href="/libs/smoothie-design-system/v3.0/labs_logo--smoothie.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/libs/smoothie-design-system/v3.0/styles/main.css">
+    <script>
+        (function () {
+            const root = document.documentElement;
+            root.classList.add(
+                `theme-${localStorage.getItem('smoothie-theme') || 'vanilla'}`,
+                `appearance-${localStorage.getItem('smoothie-appearance') || 'light'}`
+            );
+        })();
+    </script>
+    <script type="module">
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-page-layout.js';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-breadcrumbs.js';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-card.js';
+    </script>
+</head>
+
+<body>
+    <labs-page-layout title="Page Title" subtitle="A concise description of the page." nav-root-href="/smoothie/">
+        <labs-breadcrumbs slot="breadcrumbs">
+            <labs-breadcrumb-item href="/smoothie/">Smoothie</labs-breadcrumb-item>
+            <labs-breadcrumb-item active>Page Title</labs-breadcrumb-item>
+        </labs-breadcrumbs>
+
+        <labs-card>
+            <div slot="header">Section</div>
+            <div slot="description">Your page content goes here.</div>
+        </labs-card>
+    </labs-page-layout>
+</body>
+
+</html>

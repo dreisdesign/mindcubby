@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Appearance &amp; Theme Controls - Smoothie Design System</title>
+    <link rel="icon" href="../../../libs/smoothie-design-system/v3.0/labs_logo--smoothie.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../../libs/smoothie-design-system/v3.0/styles/main.css">
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const theme = localStorage.getItem('smoothie-theme') || 'vanilla';
+            const appearance = localStorage.getItem('smoothie-appearance') || 'light';
+            root.classList.add(`theme-${theme}`, `appearance-${appearance}`);
+        })();
+    </script>
+    <script type="module">
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-page-layout.js';
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-breadcrumbs.js';
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-card.js';
+        import '../../../libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js';
+    </script>
+    <style>
+        body {
+            font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--color-background, #fff);
+            color: var(--color-on-background, #333);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .demo-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .demo-box {
+            border: 1px dashed var(--color-on-surface-variant, #999);
+            border-radius: 12px;
+            padding: 1rem;
+            background: var(--color-surface, #fff);
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+
+        .demo-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-on-surface-variant, #666);
+            margin-bottom: 0.75rem;
+        }
+
+        .size-compact {
+            width: 80px;
+        }
+
+        .size-intermediate {
+            width: 240px;
+        }
+
+        .size-wide {
+            width: 100%;
+        }
+
+        pre {
+            background: var(--color-surface-container, #f5f5f5);
+            color: var(--color-on-surface, #222);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        /* Hide nav when embedded in iframe */
+        html.in-iframe .back-link,
+        html.in-iframe labs-breadcrumbs,
+        html.in-iframe labs-page-layout [slot="back"] {
+            display: none !important;
+        }
+        html.in-iframe labs-page-layout {
+            --page-back-display: none;
+        }
+    </style>
+    <script>
+        (function () {
+            if (window.self !== window.top) {
+                document.documentElement.classList.add('in-iframe');
+                document.addEventListener('DOMContentLoaded', function() {
+                    document.querySelectorAll('labs-page-layout').forEach(function(el) {
+                        el.classList.add('in-iframe');
+                    });
+                });
+            }
+        })();
+    </script>
+</head>
+
+<body>
+    <labs-page-layout title="Dynamic Appearance &amp; Theme Controls"
+        subtitle="Container-query progressive disclosure combining Flavor Theme and Light/Dark Appearance"
+        back-href="../">
+        <labs-breadcrumbs slot="breadcrumbs">
+            <labs-breadcrumb-item href="../../">Smoothie</labs-breadcrumb-item>
+            <labs-breadcrumb-item href="../">3. Patterns</labs-breadcrumb-item>
+            <labs-breadcrumb-item active>Dynamic Appearance &amp; Theme Controls</labs-breadcrumb-item>
+        </labs-breadcrumbs>
+
+        <div class="demo-stack">
+            <labs-card>
+                <div slot="header">Live Responsive Bar</div>
+                <div slot="description">
+                    <p>Resize the viewport or container to see <code>&lt;labs-appearance-controls&gt;</code> adapt automatically via CSS <code>@container</code> queries:</p>
+                    <div class="demo-box">
+                        <labs-appearance-controls></labs-appearance-controls>
+                    </div>
+                </div>
+            </labs-card>
+
+            <labs-card>
+                <div slot="header">All Three Container States</div>
+                <div slot="description">
+                    <div class="demo-stack">
+                        <div>
+                            <div class="demo-label">Compact (&lt; 120px) — Three-dot menu → Settings modal</div>
+                            <div class="demo-box size-compact">
+                                <labs-appearance-controls align="start"></labs-appearance-controls>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="demo-label">Intermediate (120px – 419px) — Inline icon-only buttons</div>
+                            <div class="demo-box size-intermediate">
+                                <labs-appearance-controls align="start"></labs-appearance-controls>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="demo-label">Wide (&ge; 420px) — Inline full-label buttons</div>
+                            <div class="demo-box size-wide">
+                                <labs-appearance-controls align="start"></labs-appearance-controls>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </labs-card>
+
+            <labs-card>
+                <div slot="header">Usage</div>
+                <div slot="description">
+                    <pre><code>&lt;script type="module" src="/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js"&gt;&lt;/script&gt;
+
+&lt;!-- Inside any header, toolbar, or flex slot --&gt;
+&lt;labs-appearance-controls&gt;&lt;/labs-appearance-controls&gt;</code></pre>
+                </div>
+            </labs-card>
+        </div>
+    </labs-page-layout>
+</body>
+
+</html>
