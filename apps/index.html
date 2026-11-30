@@ -88,8 +88,8 @@
         }
 
         labs-appearance-controls {
-            flex: 0 1 288px;
-            width: 288px;
+            flex: 0 0 80px;
+            width: 80px;
             min-width: 44px;
         }
 
@@ -144,6 +144,21 @@
         @media (max-width: 800px) {
             .app-grid {
                 grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .header-controls {
+                flex: 0 0 auto;
+            }
+
+            labs-row-layout::part(slot-center) {
+                min-width: 0;
+            }
+
+            labs-appearance-controls {
+                flex-basis: 44px;
+                width: 44px;
             }
         }
 

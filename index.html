@@ -216,8 +216,8 @@
         }
 
         labs-appearance-controls {
-            flex: 0 1 288px;
-            width: 288px;
+            flex: 0 0 80px;
+            width: 80px;
             min-width: 44px;
         }
 
@@ -274,6 +274,29 @@
 
         /* Mobile: stack vertically (buttons above heading) */
         @media (max-width: 500px) {
+            .page-title {
+                font-size: 1.4rem;
+                min-width: 0;
+            }
+
+            .page-title-3d-svg {
+                display: none;
+            }
+
+            .header-controls {
+                flex: 0 0 auto;
+            }
+
+            labs-row-layout::part(slot-center) {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            labs-appearance-controls {
+                flex-basis: 44px;
+                width: 44px;
+            }
+
             .mindcubby-social-container {
                 flex-direction: column-reverse;
                 align-items: flex-start;
@@ -290,6 +313,21 @@
             labs-container[full-width] {
                 padding-left: 1rem !important;
                 padding-right: 1rem !important;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .mindcubby-logo {
+                width: 42px;
+                height: 42px;
+            }
+
+            .page-title {
+                font-size: 1rem;
+            }
+
+            .header-controls {
+                gap: 0.25rem;
             }
         }
 
