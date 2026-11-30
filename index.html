@@ -916,10 +916,17 @@
                     renderAccordionState();
                     etsyGrid.classList.remove('is-initializing');
 
-                    const gridResizeObserver = new ResizeObserver(() => {
-                        renderAccordionState();
+                    let lastColumns = calculateInitialVisibleCount();
+                    let resizeFrame;
+                    window.addEventListener('resize', () => {
+                        cancelAnimationFrame(resizeFrame);
+                        resizeFrame = requestAnimationFrame(() => {
+                            const nextColumns = calculateInitialVisibleCount();
+                            if (nextColumns === lastColumns) return;
+                            lastColumns = nextColumns;
+                            renderAccordionState();
+                        });
                     });
-                    gridResizeObserver.observe(etsyGrid);
                 });
             });
 
