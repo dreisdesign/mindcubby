@@ -66,7 +66,7 @@
         .page-title {
             font-family: 'Commissioner', sans-serif;
             font-weight: 900;
-            font-size: clamp(1rem, 6vw, 3.5rem);
+            font-size: clamp(1.25rem, 4vw, 3.5rem);
             display: flex;
             align-items: center;
             gap: clamp(0.25rem, 1vw, 0.5rem);
@@ -202,7 +202,9 @@
             align-items: center;
             justify-content: flex-end;
             gap: 0.5rem;
-            width: auto;
+            flex: 0 1 clamp(115px, 44vw, 500px);
+            width: clamp(115px, 44vw, 500px);
+            min-width: 115px;
         }
 
         labs-row-layout::part(slot-center) {
@@ -218,8 +220,8 @@
         }
 
         labs-appearance-controls {
-            flex: 0 0 80px;
-            width: 80px;
+            flex: 1 1 auto;
+            width: auto;
             min-width: 44px;
         }
 
@@ -277,9 +279,18 @@
                 display: none;
             }
 
-            labs-appearance-controls {
-                flex-basis: 44px;
-                width: 44px;
+        }
+
+        @media (min-width: 901px) {
+            .header-controls {
+                flex-basis: min(47vw, 500px);
+                width: min(47vw, 500px);
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .page-title-3d-svg {
+                display: none;
             }
         }
 
@@ -291,12 +302,8 @@
             }
 
             .header-controls {
-                flex: 0 0 auto;
-            }
-
-            labs-appearance-controls {
-                flex-basis: 44px;
-                width: 44px;
+                flex-basis: 115px;
+                width: 115px;
             }
 
             .mindcubby-social-container {
