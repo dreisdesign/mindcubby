@@ -211,16 +211,20 @@
             min-width: 115px;
         }
 
-        labs-row-layout::part(slot-center) {
-            flex: 1 1 auto;
-            justify-content: flex-start;
-            min-width: 0;
+        .site-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            width: 100%;
         }
 
-        labs-row-layout::part(slot-end) {
-            flex: 0 0 auto;
-            justify-content: flex-end;
-            min-width: 44px;
+        .site-brand {
+            display: flex;
+            align-items: center;
+            flex: 1 1 auto;
+            min-width: 0;
+            gap: 1rem;
         }
 
         labs-appearance-controls {
@@ -369,7 +373,6 @@
         import '/libs/smoothie-design-system/v3.0/src/components/labs-card.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-container.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-grid.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-row-layout.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-icon.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-footer.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=88';
@@ -385,8 +388,9 @@
     <labs-footer-layout>
         <!-- Header: Logo, Headline, and Theme Controls in One Row -->
         <labs-container full-width compact slot="header">
-            <labs-row-layout>
-                <a href="/" slot="start" class="mindcubby-logo-link" aria-label="MindCubby Home">
+            <header class="site-header-row">
+                <div class="site-brand">
+                    <a href="/" class="mindcubby-logo-link" aria-label="MindCubby Home">
                     <svg class="mindcubby-logo" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg"
                         xmlns:xlink="http://www.w3.org/1999/xlink">
                         <!-- Dynamic circle background that inherits color from parent -->
@@ -396,8 +400,8 @@
                         <image x="143" y="0" width="226" height="512"
                             xlink:href="/assets/logos/mindcubby--official-icecream-logo.png" />
                     </svg>
-                </a>
-                <h1 slot="center" class="page-title">
+                    </a>
+                    <h1 class="page-title">
                     <a href="/" class="page-title-link">
                         MindCubby
                         <svg class="page-title-3d-svg" width="222" height="141" viewBox="0 0 222 141" fill="none"
@@ -410,8 +414,9 @@
                                 fill="currentColor" />
                         </svg>
                     </a>
-                </h1>
-                <div class="header-controls" slot="end">
+                    </h1>
+                </div>
+                <div class="header-controls">
                     <!-- About Anchor Link -->
                     <a href="#about" id="header-about-link" class="header-nav-link">
                         <labs-button variant="secondary" size="small">About</labs-button>
@@ -420,7 +425,7 @@
                     <!-- Dynamic Theme & Appearance Controls -->
                     <labs-appearance-controls align="start"></labs-appearance-controls>
                 </div>
-            </labs-row-layout>
+            </header>
         </labs-container>
 
         <!-- Social Links Component (responsive, encapsulated) -->

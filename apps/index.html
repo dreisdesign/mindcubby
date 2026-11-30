@@ -79,16 +79,20 @@
             min-width: 44px;
         }
 
-        labs-row-layout::part(slot-center) {
-            flex: 1 1 auto;
-            justify-content: flex-start;
-            min-width: 0;
+        .site-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            width: 100%;
         }
 
-        labs-row-layout::part(slot-end) {
-            flex: 0 0 auto;
-            justify-content: flex-end;
-            min-width: 44px;
+        .site-brand {
+            display: flex;
+            align-items: center;
+            flex: 1 1 auto;
+            min-width: 0;
+            gap: 1rem;
         }
 
         labs-appearance-controls {
@@ -205,7 +209,6 @@
         import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-container.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-grid.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-row-layout.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-icon.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=88';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-overlay.js?v=87';
@@ -218,26 +221,28 @@
     <labs-footer-layout>
         <!-- Header -->
         <labs-container full-width compact slot="header">
-            <labs-row-layout>
-                <a href="/" slot="start" class="mindcubby-logo-link" aria-label="MindCubby Home">
+            <header class="site-header-row">
+                <div class="site-brand">
+                    <a href="/" class="mindcubby-logo-link" aria-label="MindCubby Home">
                     <svg class="mindcubby-logo" viewBox="0 0 512 512" fill="none"
                         xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
                         <circle cx="256" cy="256" r="203" fill="currentColor" />
                         <image x="143" y="0" width="226" height="512"
                             xlink:href="/assets/logos/mindcubby--official-icecream-logo.png" />
                     </svg>
-                </a>
+                    </a>
 
-                <h1 slot="center" class="page-title">
-                    <a href="/" class="page-title-link">MindCubby</a>
-                    <span class="page-title-sub">/ Apps</span>
-                </h1>
+                    <h1 class="page-title">
+                        <a href="/" class="page-title-link">MindCubby</a>
+                        <span class="page-title-sub">/ Apps</span>
+                    </h1>
+                </div>
 
-                <div class="header-controls" slot="end">
+                <div class="header-controls">
                     <!-- Dynamic Theme & Appearance Controls -->
                     <labs-appearance-controls></labs-appearance-controls>
                 </div>
-            </labs-row-layout>
+            </header>
         </labs-container>
 
         <!-- Main Content -->
