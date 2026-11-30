@@ -62,4 +62,6 @@ class LabsModalCard extends HTMLElement {
   }
 }
 
-customElements.define('labs-modal-card', LabsModalCard);
+if (!customElements.get('labs-modal-card')) {
+  customElements.define('labs-modal-card', LabsModalCard);
+}

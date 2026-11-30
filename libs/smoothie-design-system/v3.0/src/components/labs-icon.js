@@ -72,6 +72,8 @@ const icons = {
   "open_in_new": ICON_BASE + 'open_in_new--labs-icons.svg',
   "pause": ICON_BASE + 'pause--labs-icons.svg',
   "pause_circle": ICON_BASE + 'pause_circle--labs-icons.svg',
+  "arrow_back_ios_new": ICON_BASE + 'arrow_back_ios_new--labs-icons.svg',
+  "arrow_forward_ios": ICON_BASE + 'arrow_forward_ios--labs-icons.svg',
   "play_arrow": ICON_BASE + 'play_arrow--labs-icons.svg',
   "play_circle": ICON_BASE + 'play_circle--labs-icons.svg',
   "published_with_changes": ICON_BASE + 'published_with_changes--labs-icons.svg',

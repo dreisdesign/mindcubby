@@ -72,7 +72,24 @@
         .header-controls {
             display: flex;
             align-items: center;
+            justify-content: flex-end;
             gap: 0.75rem;
+            width: 100%;
+        }
+
+        labs-row-layout::part(slot-center) {
+            flex: 0 1 auto;
+        }
+
+        labs-row-layout::part(slot-end) {
+            flex: 1 1 0%;
+            justify-content: flex-end;
+            min-width: 44px;
+        }
+
+        labs-appearance-controls {
+            flex: 1 1 auto;
+            min-width: 44px;
         }
 
         .nav-btn-link {
@@ -163,8 +180,7 @@
         import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=88';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-overlay.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-modal-card.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-theme-button.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-toggle.js?v=87';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=89';
     </script>
 </head>
 
@@ -188,21 +204,8 @@
                 </h1>
 
                 <div class="header-controls" slot="end">
-                    <!-- Settings Menu -->
-                    <labs-overlay id="nav-modal" size="medium" transparent>
-                        <labs-modal-card id="nav-modal-card">
-                            <div slot="header" class="settings-header">
-                                <h2 class="settings-title">Settings</h2>
-                            </div>
-                            <div slot="content" class="settings-content">
-                                <labs-theme-button></labs-theme-button>
-                                <labs-appearance-toggle></labs-appearance-toggle>
-                            </div>
-                        </labs-modal-card>
-                    </labs-overlay>
-                    <labs-button id="nav-menu-btn" variant="icon" size="large" aria-label="Open settings">
-                        <labs-icon slot="icon-left" name="more_vert"></labs-icon>
-                    </labs-button>
+                    <!-- Dynamic Theme & Appearance Controls -->
+                    <labs-appearance-controls></labs-appearance-controls>
                 </div>
             </labs-row-layout>
         </labs-container>
@@ -339,15 +342,6 @@
             </div>
         </labs-container>
     </labs-footer-layout>
-
-    <script>
-        // Wire settings modal toggle
-        const navBtn = document.getElementById('nav-menu-btn');
-        const navModal = document.getElementById('nav-modal');
-        if (navBtn && navModal) {
-            navBtn.addEventListener('click', () => navModal.toggle());
-        }
-    </script>
 </body>
 
 </html>

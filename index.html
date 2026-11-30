@@ -200,11 +200,24 @@
         .header-controls {
             display: flex;
             align-items: center;
+            justify-content: flex-end;
             gap: 0.5rem;
+            width: 100%;
         }
 
-        #nav-menu-btn {
-            flex-shrink: 0;
+        labs-row-layout::part(slot-center) {
+            flex: 0 1 auto;
+        }
+
+        labs-row-layout::part(slot-end) {
+            flex: 1 1 0%;
+            justify-content: flex-end;
+            min-width: 44px;
+        }
+
+        labs-appearance-controls {
+            flex: 1 1 auto;
+            min-width: 44px;
         }
 
         .social-label {
@@ -312,8 +325,7 @@
         import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-overlay.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-modal-card.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-theme-button.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-toggle.js?v=87';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=89';
     </script>
 </head>
 
@@ -353,24 +365,8 @@
                         <labs-button variant="secondary" size="small">About</labs-button>
                     </a>
 
-                    <!-- Settings Menu Only -->
-                    <labs-overlay id="nav-modal" size="medium" transparent>
-                        <labs-modal-card id="nav-modal-card">
-                            <!-- Header -->
-                            <div slot="header" style="text-align: left;">
-                                <h2 style="margin: 0; font-size: 1.25rem; color: var(--color-on-surface);">Settings</h2>
-                            </div>
-
-                            <!-- Content: Theme and Appearance -->
-                            <div slot="content" style="display: flex; flex-direction: column; gap: 1rem;">
-                                <labs-theme-button></labs-theme-button>
-                                <labs-appearance-toggle></labs-appearance-toggle>
-                            </div>
-                        </labs-modal-card>
-                    </labs-overlay>
-                    <labs-button id="nav-menu-btn" variant="icon" size="large" aria-label="Open settings">
-                        <labs-icon slot="icon-left" name="more_vert"></labs-icon>
-                    </labs-button>
+                    <!-- Dynamic Theme & Appearance Controls -->
+                    <labs-appearance-controls></labs-appearance-controls>
                 </div>
             </labs-row-layout>
         </labs-container>
@@ -809,14 +805,6 @@
         customElements.define('mindcubby-social-links', MindCubbySocialLinks);
 
         // Navigation menu wiring
-        const navBtn = document.getElementById('nav-menu-btn');
-        const navModal = document.getElementById('nav-modal');
-
-        // Open overlay when button clicked
-        if (navBtn && navModal) {
-            navBtn.addEventListener('click', () => navModal.toggle());
-        }
-
         // About anchor link smooth scroll wiring
         const aboutLink = document.getElementById('header-about-link');
         if (aboutLink) {
