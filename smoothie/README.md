@@ -27,6 +27,9 @@ Use `labs-page-layout` rather than recreating a page header:
 
 The reusable starter is [_templates/template-boiler-plate-03.html](../_templates/template-boiler-plate-03.html).
 
+For pages outside the `/smoothie/` directory, set `nav-root-href="/smoothie/"`.
+The `back-href` attribute remains a compatibility fallback for older callers.
+
 ## Hub Previews
 
 Category hub pages use iframes as visual previews only:
@@ -43,3 +46,25 @@ Keep the preview frame behavior in `hub.css` and `hub.js`.
 Use `labs-top-nav` for Smoothie category hubs. Its section links use the existing transparent button variant, and it switches to the existing mobile menu only when the measured content no longer fits.
 
 The linked Smoothie SVG is the home affordance. Page headings belong in the main content, not inside the top navigation.
+
+`labs-top-nav` supports `title`, `root-href`, and `active` attributes. The active value is one of `tokens`, `foundations`, `components`, `patterns`, or `templates`.
+
+## Dynamic Appearance Controls
+
+Use `labs-appearance-controls` as a single responsive unit. It progressively renders:
+
+- a settings overflow below 120px
+- icon-only theme/appearance controls from 120–419px
+- full-label controls at 420px and above
+
+Optional leading actions, such as an About link, belong in the `before` slot:
+
+```html
+<labs-appearance-controls>
+  <a slot="before" href="#about">
+    <labs-button variant="secondary" size="small">About</labs-button>
+  </a>
+</labs-appearance-controls>
+```
+
+The composed controls use the component-level `size="small"` support provided by `labs-theme-button` and `labs-appearance-toggle`.

@@ -156,7 +156,12 @@
                     <pre><code>&lt;script type="module" src="/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js"&gt;&lt;/script&gt;
 
 &lt;!-- Inside any header, toolbar, or flex slot --&gt;
-&lt;labs-appearance-controls&gt;&lt;/labs-appearance-controls&gt;</code></pre>
+&lt;labs-appearance-controls&gt;
+  &lt;a slot="before" href="#about"&gt;
+    &lt;labs-button variant="secondary" size="small"&gt;About&lt;/labs-button&gt;
+  &lt;/a&gt;
+&lt;/labs-appearance-controls&gt;</code></pre>
+                    <p>The optional <code>before</code> slot keeps leading navigation actions in the same measured control group. Theme and appearance controls use their component-level small size.</p>
                 </div>
             </labs-card>
         </div>

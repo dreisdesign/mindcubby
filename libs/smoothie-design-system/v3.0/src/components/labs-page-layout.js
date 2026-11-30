@@ -2,7 +2,8 @@
  * labs-page-layout
  * 
  * A consistent page layout component for all Smoothie Design System documentation pages.
- * Provides standardized structure with labs-container, back button, breadcrumbs, and title.
+ * Provides standardized structure with top navigation, labs-container, breadcrumbs,
+ * page title, and a standard footer.
  * 
  * Usage:
  * <labs-page-layout title="Component Name" subtitle="Description" back-href="../../">
@@ -18,8 +19,8 @@
  * Attributes:
  * - title: Page title (h1)
  * - subtitle: Page subtitle (p.subtitle)
- * - back-href: URL for back button navigation
- * - back-text: Custom back button text (retained for compatibility)
+ * - nav-root-href: Explicit Smoothie root URL when path inference is not available
+ * - back-href: Compatibility fallback for pages outside /smoothie/
  * 
  * Slots:
  * - breadcrumbs: For labs-breadcrumbs component

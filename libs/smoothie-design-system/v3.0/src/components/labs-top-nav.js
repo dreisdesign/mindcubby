@@ -1,3 +1,12 @@
+/**
+ * Smoothie documentation top navigation.
+ *
+ * Attributes:
+ * - title: Accessible label for the navigation region
+ * - root-href: Base URL for the Smoothie section links
+ * - active: Current section id (tokens, foundations, components, patterns, templates)
+ */
+
 import './labs-button.js';
 import './labs-icon.js';
 import './labs-appearance-controls.js';
@@ -161,6 +170,7 @@ class LabsTopNav extends HTMLElement {
 
   updateCompactState() {
     if (this.resizeObserver) this.resizeObserver.disconnect();
+    if (this.resizeFrame) cancelAnimationFrame(this.resizeFrame);
     this.expandedRequiredWidth = null;
 
     const header = this.shadowRoot.querySelector('header');
@@ -184,13 +194,19 @@ class LabsTopNav extends HTMLElement {
       this.toggleAttribute('compact', this.expandedRequiredWidth > available);
     };
 
-    this.resizeObserver = new ResizeObserver(evaluate);
+    const scheduleEvaluate = () => {
+      cancelAnimationFrame(this.resizeFrame);
+      this.resizeFrame = requestAnimationFrame(evaluate);
+    };
+
+    this.resizeObserver = new ResizeObserver(scheduleEvaluate);
     this.resizeObserver.observe(header);
-    requestAnimationFrame(evaluate);
+    scheduleEvaluate();
   }
 
   disconnectedCallback() {
     this.resizeObserver?.disconnect();
+    cancelAnimationFrame(this.resizeFrame);
   }
 
   inferActiveSection() {
