@@ -206,11 +206,13 @@
         }
 
         labs-row-layout::part(slot-center) {
-            flex: 0 1 auto;
+            flex: 1 1 auto;
+            justify-content: flex-start;
+            min-width: 0;
         }
 
         labs-row-layout::part(slot-end) {
-            flex: 1 1 0%;
+            flex: 0 0 auto;
             justify-content: flex-end;
             min-width: 44px;
         }
@@ -270,6 +272,15 @@
             .mindcubby-social-buttons .social-label {
                 display: none;
             }
+
+            .page-title-3d-svg {
+                display: none;
+            }
+
+            labs-appearance-controls {
+                flex-basis: 44px;
+                width: 44px;
+            }
         }
 
         /* Mobile: stack vertically (buttons above heading) */
@@ -279,17 +290,8 @@
                 min-width: 0;
             }
 
-            .page-title-3d-svg {
-                display: none;
-            }
-
             .header-controls {
                 flex: 0 0 auto;
-            }
-
-            labs-row-layout::part(slot-center) {
-                flex: 1 1 auto;
-                min-width: 0;
             }
 
             labs-appearance-controls {
