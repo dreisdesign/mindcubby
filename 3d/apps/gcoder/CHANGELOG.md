@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Validated and sanitized session data restored from `localStorage`; unsafe object keys and malformed persisted payloads are now rejected and legacy bad state is cleared.
 - Neutralized spreadsheet formula prefixes in exported CSV cells, protecting downloaded settings files from formula injection in spreadsheet applications.
 
+### Fixed
+- Kept the G-CODER heading on one line and gave the upload control responsive padding at phone widths, preventing the title from wrapping onto overlapping lines. Clarified the primary action as “Select GCODE” with `.gcode or .3mf` directly underneath.
+
 ## [0.5.0] - 2026-08-15
 
 ### Added
