@@ -1,4 +1,4 @@
-# G-coder
+# GCODER
 
 **Generate Printables Specifications from G-Code Files**
 
@@ -7,7 +7,7 @@ A lightweight, browser-based tool that automatically extracts print specificatio
 🔗 **Live App:** https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/
 
 **Recent Updates:**
-- Multi-Extruder Filtering: G-coder now automatically detects which extruders are actually used in your print and filters multi-extruder settings to show only relevant values. For example, if your printer is configured with 3 extruders but your print only uses extruder 1, nozzle_temperature now shows just `200°C` instead of `220, 200, 220`. This makes settings clearer for sharing with humans and AI for troubleshooting.
+- Multi-Extruder Filtering: GCODER now automatically detects which extruders are actually used in your print and filters multi-extruder settings to show only relevant values. For example, if your printer is configured with 3 extruders but your print only uses extruder 1, nozzle_temperature now shows just `200°C` instead of `220, 200, 220`. This makes settings clearer for sharing with humans and AI for troubleshooting.
 - PWA & Apple Touch Icon Fix: Added proper `apple-touch-icon.png` and `apple-touch-icon-precomposed` meta tags. Safari dock icon now correctly displays the logo without switching to fallback.
 
 ---
@@ -27,7 +27,7 @@ A lightweight, browser-based tool that automatically extracts print specificatio
 
 ## Supported Specifications
 
-G-coder automatically extracts and formats:
+GCODER automatically extracts and formats:
 
 - **Print Time** – Calculated from G-code metadata and converted to human-readable format
 - **Filament Used** – Weight in grams (calculated from filament length × 1.25g/m standard)
@@ -45,7 +45,7 @@ G-coder automatically extracts and formats:
 ## How to Use
 
 1. **Visit** https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/
-2. **Click** "Select G-Code File" or drag & drop your `.gcode` or `.gcode.3mf` file
+2. **Click** "Select GCODE" and choose a `.gcode` or `.3mf` file
 3. **View** extracted specifications with hierarchical tables organized by category
 4. **Choose** an export format:
    - **Export JSON** – Download structured JSON with file info, actual settings, and print parameters (ideal for AI processing and archiving)
@@ -92,7 +92,7 @@ The tool automatically detects the slicer and parses the appropriate metadata co
 ## Key Features
 
 ### Object-Level Settings Support
-G-coder correctly handles **object-level settings overrides** from post-processing scripts (indicated by `OBJECT_*` prefixes in G-code). For example:
+GCODER correctly handles **object-level settings overrides** from post-processing scripts (indicated by `OBJECT_*` prefixes in G-code). For example:
 - Wall layers (perimeters) can be set differently per object
 - Top/bottom shell layers respect object-level overrides
 - Fuzzy skin and seam position settings are applied per-object
@@ -102,7 +102,7 @@ This is especially useful when working with **OrcaSlicer's model-specific settin
 
 ### Multi-Extruder Filtering
 
-Modern 3D printers and slicers often configure multiple extruders by default, but most prints only use one or two. G-coder automatically:
+Modern 3D printers and slicers often configure multiple extruders by default, but most prints only use one or two. GCODER automatically:
 
 1. **Detects Used Extruders** – Scans the G-code for tool-change commands (T0, T1, T2, etc.) to determine which extruders are actually used in your print
 2. **Filters Settings Automatically** – Multi-extruder array settings (like `nozzle_temperature`, `filament_type`, `filament_weight`) are filtered to show only values for used extruders
@@ -111,13 +111,13 @@ Modern 3D printers and slicers often configure multiple extruders by default, bu
 **Example:**
 - **Printer Config:** 3 extruders configured with nozzle temperatures [220°C, 200°C, 220°C]
 - **Print Uses:** Only extruder 1 (extruder index 1 = 200°C)
-- **G-coder Shows:** `nozzle_temperature: 200°C`
+- **GCODER Shows:** `nozzle_temperature: 200°C`
 
 This makes it much clearer when sharing settings with other humans or AI for troubleshooting, eliminating confusion about which settings actually apply to your print.
 
 ### Extraction Verification & Cross-Checking
 
-G-coder includes a built-in **verification system** to ensure extraction accuracy:
+GCODER includes a built-in **verification system** to ensure extraction accuracy:
 
 - **Verification Summary** – Shows total settings extracted and any discrepancies detected
 - **Raw G-Code Pairing** – Each extracted setting includes the original G-code comment line for manual verification
@@ -176,7 +176,7 @@ The **Full JSON export** is designed for easy cross-checking:
 
 ## Privacy
 
-G-coder processes all files **locally in your browser**. No data is sent to any server. Your G-code files never leave your computer.
+GCODER processes all files **locally in your browser**. No data is sent to any server. Your G-code files never leave your computer.
 
 For detailed information about how your data is handled, see the [Privacy Policy](https://github.com/dreisdesign/mindcubby/blob/main/3d/apps/gcoder/PRIVACY.md).
 
@@ -197,7 +197,7 @@ For detailed information about how your data is handled, see the [Privacy Policy
 
 ### Project Structure
 ```
-APPS/g-coder/
+3d/apps/gcoder/
 ├── index.html       # Main HTML template
 ├── style.css        # Vanilla CSS styling
 ├── script.js        # G-code parsing and UI logic
@@ -211,7 +211,7 @@ APPS/g-coder/
 3. Use a local server:
    ```bash
    python3 -m http.server 8000
-   # Then visit http://localhost:8000/APPS/g-coder/
+   # Then visit http://localhost:8000/3d/apps/gcoder/
    ```
 
 ### Building/Deployment
@@ -235,7 +235,11 @@ See [LICENSE](../../LICENSE) in the repository root.
 
 - **[MindCubby-3D](../../)** – Parent repository with 3D printing automation workflows
 - **[gcode_specs.py](../../MINDCUBBY-3D/scripts/gcode_specs.py)** – Original Python script (command-line version with identical parsing logic)
-- **[orcaslicer-postprocess-inject-object-settings.py](../../MINDCUBBY-3D/scripts/orcaslicer-postprocess-inject-object-settings.py)** – Post-processor that injects object-level settings into G-code (generates OBJECT_* comments that G-coder properly handles)
+- **[orcaslicer-postprocess-inject-object-settings.py](../../MINDCUBBY-3D/scripts/orcaslicer-postprocess-inject-object-settings.py)** – Post-processor that injects object-level settings into G-code (generates OBJECT_* comments that GCODER properly handles)
+
+## Naming Compatibility
+
+The public display name is **GCODER**. Stable technical identifiers remain `gcoder` (including `/3d/apps/gcoder/`, asset filenames, and the package slug). Existing `g-coder_*` localStorage keys are intentionally retained so saved sessions continue to restore.
 
 ---
 

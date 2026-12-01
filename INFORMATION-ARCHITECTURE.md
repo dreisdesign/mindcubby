@@ -14,7 +14,7 @@
 - Everything on one page (no separate pages to maintain)
 - Each Labs app gets its own card (not hidden in submenus)
 - Physical products section → Links to Etsy shop
-- 3D creator tools (Rotater, GCoder, Spooler)
+- 3D creator tools (Rotater, GCODER, Spooler)
 - Free designs via Printables embeds
 - Dark/light theme toggle
 
@@ -37,7 +37,7 @@ mindcubby.com/
 │
 ├─ SECTION 2: 3D CREATOR TOOLS (Existing apps)
 │  ├─ Rotater (GIF/MP4/PNG export)
-│  ├─ G-coder (G-code specifications)
+│  ├─ GCODER (G-code specifications)
 │  ├─ Spooler (Filament inventory)
 │  └─ Each links to existing /3d/apps/*
 │
@@ -108,7 +108,7 @@ mindcubby.com/
 ✅ **Brutalist design** (borders, grid, no decoration)
 ✅ **Each Labs app as individual card** (all 6 visible)
 ✅ **Physical products** (Banner link to Etsy shop)
-✅ **3D tools section** (Rotater, GCoder, Spooler)
+✅ **3D tools section** (Rotater, GCODER, Spooler)
 ✅ **Free designs** (Printables embeds)
 ✅ **Dark/light theme toggle** (localStorage persistent)
 ✅ **Minimal footer** (Shop, YouTube, TikTok)

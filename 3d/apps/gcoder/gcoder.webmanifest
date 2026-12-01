@@ -1,6 +1,6 @@
 {
-    "name": "G-CODER - G-Code to Printables Specs",
-    "short_name": "G-CODER",
+    "name": "GCODER - G-Code to Printables Specs",
+    "short_name": "GCODER",
     "description": "Generate printer specs directly from G-code",
     "start_url": "./",
     "scope": "./",

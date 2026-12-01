@@ -33,7 +33,7 @@ mindcubby.com/
 │  ├─ SECTION 3: MAKE YOUR OWN (3D Creator Tools)
 │  │  ├─ Headline: "Make Your Own"
 │  │  ├─ Grid of 3 tool cards
-│  │  ├─ Rotater | GCoder | Spooler
+│  │  ├─ Rotater | GCODER | Spooler
 │  │  ├─ Each card: Icon + Title + Description
 │  │  ├─ CTA: "Try it" → links to each tool
 │  │  └─ Subheading: "3D Creator Tools"

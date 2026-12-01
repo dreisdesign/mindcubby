@@ -15,9 +15,9 @@
 ---
 
 #### [<img src="3d/apps/gcoder/gcoder.png" width="128">](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
-**G-coder: Generate Printables specifications from G-code files.**
+**GCODER: Generate Printables specifications from G-code files.**
 
-#### [**Try G-coder Now**](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
+#### [**Try GCODER Now**](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
 [Docs](https://github.com/dreisdesign/mindcubby/blob/main/3d/apps/gcoder/README.md)
 
 ---

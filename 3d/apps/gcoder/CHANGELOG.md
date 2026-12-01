@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to G-coder will be documented in this file.
+All notable changes to GCODER will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -13,7 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Neutralized spreadsheet formula prefixes in exported CSV cells, protecting downloaded settings files from formula injection in spreadsheet applications.
 
 ### Fixed
-- Kept the G-CODER heading on one line and gave the upload control responsive padding at phone widths, preventing the title from wrapping onto overlapping lines. Clarified the primary action as “Select GCODE” with `.gcode or .3mf` directly underneath.
+- Kept the GCODER heading on one line and gave the upload control responsive padding at phone widths, preventing the title from wrapping onto overlapping lines. Clarified the primary action as “Select GCODE” with `.gcode or .3mf` directly underneath.
+
+### Changed
+- Renamed the public display name to **GCODER** while retaining stable `gcoder` routes, asset filenames, package identifiers, and legacy `g-coder_*` localStorage keys for compatibility.
 
 ## [0.5.0] - 2026-08-15
 
@@ -77,7 +80,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2025-12-19
 
 ### Added
-- Initial G-coder web app proof of concept
+- Initial GCODER web app proof of concept
 - G-code file upload functionality
 - G-code parsing engine supporting Cura and PrusaSlicer formats
 - Automatic specification extraction:

@@ -11,7 +11,7 @@ function formatSettingValue(value, usedExtruders = null) {
             const filtered = parts.filter((_, idx) => usedExtruders.includes(idx));
             
             if (filtered.length !== parts.length) {
-                console.log(`[G-CODER] Filtered string array from [${beforeFilter}] to [${JSON.stringify(filtered)}] using extruders [${usedExtruders}]`);
+                console.log(`[GCODER] Filtered string array from [${beforeFilter}] to [${JSON.stringify(filtered)}] using extruders [${usedExtruders}]`);
             }
             
             // If only one value remains after filtering, return it directly
@@ -41,7 +41,7 @@ function formatSettingValue(value, usedExtruders = null) {
             displayValues = value.filter((_, idx) => usedExtruders.includes(idx));
             
             if (displayValues.length !== value.length) {
-                console.log(`[G-CODER] Filtered array from [${beforeFilter}] to [${JSON.stringify(displayValues)}] using extruders [${usedExtruders}]`);
+                console.log(`[GCODER] Filtered array from [${beforeFilter}] to [${JSON.stringify(displayValues)}] using extruders [${usedExtruders}]`);
             }
             
             // If filtering resulted in a single value, use it
@@ -646,7 +646,7 @@ document.addEventListener('DOMContentLoaded', () => {
             usedExtruders.add(parseInt(toolMatch[1]));
         }
         specs.usedExtruders = Array.from(usedExtruders).sort((a, b) => a - b);
-        console.log('[G-CODER] Detected used extruders:', specs.usedExtruders);
+        console.log('[GCODER] Detected used extruders:', specs.usedExtruders);
 
         // Extract ALL settings from G-code comments dynamically
         const settingsRegex = /; ([\w_]+) = (.+?)(?=\n|$)/g;

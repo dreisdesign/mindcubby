@@ -1758,20 +1758,20 @@
 ## [0.9.2] - 2026-04-11
 
 ### Changed
-- Replaced file icon with plus (+) icon on both Select STL buttons to match GCoder
+- Replaced file icon with plus (+) icon on both Select STL buttons to match GCODER
 
 ## [0.9.1] - 2026-04-11
 
 ### Changed
 - Export buttons renamed to "Download GIF" and "Download MP4"
-- Added download arrow icon to both export buttons (matches GCoder style)
-- Button padding and font size updated to match GCoder (`10px 20px`, `14px`)
+- Added download arrow icon to both export buttons (matches GCODER style)
+- Button padding and font size updated to match GCODER (`10px 20px`, `14px`)
 
 ## [0.9.0] - 2026-04-11
 
 ### Added
 - Pause/resume button in bottom-left corner of the canvas
-- GCoder-style default landing page (big title, dashed upload section)
+- GCODER-style default landing page (big title, dashed upload section)
 - Full-viewport layout activates after first file load
 - Filename moved to bottom-right overlay on canvas (no header jitter on restore)
 - STL and settings persist across page refreshes (IndexedDB + localStorage)
