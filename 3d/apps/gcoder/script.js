@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!specs || !safeFilename) {
                     throw new Error('Stored session data failed validation');
                 }
-                if (specs.source_format === '3mf' && specs.print_guide?.version !== 2) {
+                if (specs.source_format === '3mf' && specs.print_guide?.version !== 3) {
                     clearSession();
                     statusMessage.textContent = 'GCODER updated its 3MF mapping. Select the 3MF again to rebuild the Print Guide.';
                     statusMessage.classList.remove('hidden');
@@ -351,7 +351,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 merged_effective: Object.fromEntries(
                     range.changes.map(change => [change.key, change.value])
                 ),
-                source_range_count: range.sourceRangeCount,
             }))
         ));
     }
@@ -1414,9 +1413,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         ? `<ol class="print-guide-ranges">${object.ranges.map(range => `
                             <li>
                                 <strong>${safe(api.heightText(range.minZ))}–${safe(api.heightText(range.maxZ))}</strong>
-                                ${range.sourceRangeCount > 1
-                                    ? `<span class="print-guide-merged-note">Merged ${safe(range.sourceRangeCount)} matching ranges</span>`
-                                    : ''}
                                 ${renderSettingList(range.changes, 'No effective change from the object or project defaults.')}
                             </li>
                         `).join('')}</ol>`

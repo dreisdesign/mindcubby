@@ -92,6 +92,17 @@ function sampleMetadata() {
                         maxZ: 7.8,
                         settings: { extruder: '1', layer_height: '0.2', sparse_infill_density: '15%' },
                     },
+                    {
+                        minZ: 7.8,
+                        maxZ: 8.6,
+                        settings: {
+                            extruder: '1',
+                            layer_height: '0.2',
+                            sparse_infill_density: '40%',
+                            top_shell_layers: '0',
+                            wall_loops: '12',
+                        },
+                    },
                 ],
             },
         ],
@@ -121,7 +132,7 @@ test('maps height ranges to objects using component-aware geometry', () => {
     const cap = guide.objects.find(object => object.id === '4');
     const container = guide.objects.find(object => object.id === '2');
 
-    assert.equal(guide.version, 2);
+    assert.equal(guide.version, 3);
     assert.equal(cap.association, 'geometry');
     assert.equal(cap.rangeGroupId, '2');
     assert.equal(container.association, 'component-id');
@@ -129,7 +140,7 @@ test('maps height ranges to objects using component-aware geometry', () => {
     assert.match(guide.warnings.join('\n'), /model geometry/);
 });
 
-test('filters inherited values and merges adjacent equivalent ranges', () => {
+test('filters range boilerplate but preserves every original modifier boundary', () => {
     const guide = buildPrintGuide(sampleMetadata());
     const cap = guide.objects.find(object => object.id === '4');
     const container = guide.objects.find(object => object.id === '2');
@@ -141,13 +152,28 @@ test('filters inherited values and merges adjacent equivalent ranges', () => {
             ['wall_loops', '4'],
         ]
     );
-    assert.equal(cap.ranges.length, 2);
+    assert.equal(cap.ranges.length, 4);
     assert.equal(cap.ranges[1].minZ, 0.6);
-    assert.equal(cap.ranges[1].maxZ, 7.8);
-    assert.equal(cap.ranges[1].sourceRangeCount, 2);
+    assert.equal(cap.ranges[1].maxZ, 2);
+    assert.equal(cap.ranges[2].minZ, 2);
+    assert.equal(cap.ranges[2].maxZ, 7.8);
     assert.equal(container.ranges.at(-1).minZ, 41);
     assert.equal(container.ranges.at(-1).maxZ, 99);
     assert.ok(!cap.ranges.some(range => range.minZ === 41));
+    assert.ok(
+        cap.ranges[2].changes.some(change => change.key === 'sparse_infill_density' && change.value === '15%'),
+        'preserves distinct 2–7.8 modifier'
+    );
+    assert.ok(
+        cap.ranges[3].changes.some(change => change.key === 'top_shell_layers' && change.value === '0'),
+        'preserves explicit range setting even when it matches the object base'
+    );
+    assert.ok(
+        container.ranges.at(-1).changes.some(change => (
+            change.key === 'ensure_vertical_shell_thickness' && change.value === 'none'
+        )),
+        'preserves explicitly stored non-boilerplate range values'
+    );
 });
 
 test('retains unknown slicer-specific settings instead of allow-listing keys', () => {

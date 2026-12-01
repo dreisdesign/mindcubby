@@ -35,6 +35,11 @@
         'variable_layer_height',
     ]);
 
+    const RANGE_BOILERPLATE_KEYS = new Set([
+        'extruder',
+        'layer_height',
+    ]);
+
     const SETTING_LABELS = {
         bottom_shell_layers: 'Bottom shell layers',
         bottom_shell_thickness: 'Bottom shell thickness',
@@ -463,35 +468,6 @@
         return entries;
     }
 
-    function rangeMatchesLeftAndRight(left, right) {
-        if (!Number.isFinite(left) || !Number.isFinite(right)) return false;
-        return Math.abs(left - right) < 1e-7;
-    }
-
-    function sameSettings(left, right) {
-        if (left.length !== right.length) return false;
-        return left.every((entry, index) => {
-            const other = right[index];
-            return other && entry.key === other.key && settingValuesEqual(entry.value, other.value);
-        });
-    }
-
-    function mergeAdjacentRanges(ranges) {
-        const merged = [];
-        for (const range of ranges) {
-            const previous = merged[merged.length - 1];
-            if (previous
-                && rangeMatchesLeftAndRight(previous.maxZ, range.minZ)
-                && sameSettings(previous.changes, range.changes)) {
-                previous.maxZ = range.maxZ;
-                previous.sourceRangeCount += range.sourceRangeCount;
-                continue;
-            }
-            merged.push({ ...range, changes: [...range.changes] });
-        }
-        return merged;
-    }
-
     function buildEffectiveRanges(rangeGroup, modelSettings, globalSettings) {
         if (!rangeGroup) return [];
 
@@ -502,7 +478,8 @@
             .map(range => {
                 const changes = [];
                 for (const [key, value] of Object.entries(range.settings || {})) {
-                    if (Object.prototype.hasOwnProperty.call(effectiveObjectSettings, key)
+                    if (RANGE_BOILERPLATE_KEYS.has(key)
+                        && Object.prototype.hasOwnProperty.call(effectiveObjectSettings, key)
                         && settingValuesEqual(value, effectiveObjectSettings[key])) {
                         continue;
                     }
@@ -514,11 +491,10 @@
                     maxZ: range.maxZ,
                     changes,
                     rawSettings: range.settings || {},
-                    sourceRangeCount: 1,
                 };
             });
 
-        return mergeAdjacentRanges(ranges);
+        return ranges;
     }
 
     function projectDefaults(globalSettings, relevantKeys) {
@@ -625,7 +601,7 @@
         }
 
         return {
-            version: 2,
+            version: 3,
             projectName: projectNameFromFilename(filename),
             sourceFilename: filename || '',
             slicer: coreModel.metadata?.Application || '',
@@ -770,9 +746,6 @@
                     lines.push('- No effective change from the object/project defaults; this modifier may be unnecessary.');
                 } else {
                     range.changes.forEach(entry => lines.push(settingMarkdown(entry)));
-                }
-                if (range.sourceRangeCount > 1) {
-                    lines.push(`- _Merged ${range.sourceRangeCount} adjacent source ranges with identical effective changes._`);
                 }
                 lines.push('');
             }

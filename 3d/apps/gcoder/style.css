@@ -362,13 +362,6 @@ button {
     color: var(--primary-color);
 }
 
-.print-guide-merged-note {
-    display: block;
-    margin: 0.1rem 0 0.35rem;
-    color: #777;
-    font-size: 0.72rem;
-}
-
 .print-guide-empty {
     margin: 0.35rem 0 0;
     color: #666;

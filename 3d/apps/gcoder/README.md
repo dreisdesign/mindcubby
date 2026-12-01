@@ -65,11 +65,11 @@ For each object, GCODER communicates:
 
 - The source STL filename and plate
 - Object-level settings that differ from project defaults
-- Every effective height range and its changed settings
-- Adjacent ranges with identical effective changes, merged for readability
+- Every original height modifier and its explicit settings
+- Every original modifier boundary in slicer order, even when adjacent ranges use identical values
 - Any range-to-object association that should be verified before sharing
 
-The filter is intentionally agnostic: inherited or redundant values are removed, but unknown slicer/vendor keys are retained. Stable values such as `wall_loops`, `sparse_infill_density`, and `layer_height` remain visible by their exact technical key as well as a readable label.
+The filter is intentionally agnostic: only known per-range boilerplate (`extruder` and unchanged `layer_height`) is removed. Explicit non-boilerplate values and unknown slicer/vendor keys are retained, even when they match an object-level default. Values such as `wall_loops`, `sparse_infill_density`, and `top_shell_layers` remain visible by exact technical key as well as readable label.
 
 GCODER reads `Metadata/project_settings.config`, `Metadata/model_settings.config`, and `Metadata/layer_config_ranges.xml`. A plate G-code entry is optional for print-guide generation, so project-only 3MF exports work without first slicing to disk.
 
