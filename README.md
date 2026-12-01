@@ -100,13 +100,29 @@ The MindCubby home page (`index.html`) showcases the product lineup with a respo
 
 ## Development
 
+### App preview screenshots
+
+Place source screenshots as PNGs under `assets/previews/`, then enable the repository hook once per clone:
+
+```bash
+npm run setup:git-hooks
+```
+
+When a PNG exists under that directory, the pre-commit hook:
+
+1. Generates a 384px-wide JPEG beside it with FFmpeg.
+2. Stages the JPEG automatically and excludes the source PNG from the commit.
+3. Leaves the original PNG locally for future regeneration.
+
+Run `npm run optimize-previews` to optimize every local preview PNG without committing. FFmpeg must be installed.
+
 ### Labs Apps Architecture
 
 All Labs apps (Timer, Note, Pad, Tracker, Today-list) have been migrated to **Smoothie Design System v3.0**, a lightweight web component library with automatic theme management, intelligent service worker caching, and git-based version control.
 
 **Quick Start:**
 - See **[SMOOTHIE-SYSTEM-GUIDE.md](labs/SMOOTHIE-SYSTEM-GUIDE.md)** for complete system documentation
-- Component registration patterns, CSS token system, service worker caching strategy, and auto-versioning workflow
+- Component registration patterns, CSS token system, and service worker caching strategy
 - Best practices for future feature development
 - Troubleshooting common issues
 
@@ -115,9 +131,9 @@ All Labs apps (Timer, Note, Pad, Tracker, Today-list) have been migrated to **Sm
 - ✅ CSS token system for spacing, colors, and typography consistency
 - ✅ Universal theme system with localStorage persistence (light/dark, 3 color flavors)
 - ✅ Intelligent service worker caching (network-first for code, cache-first for assets)
-- ✅ Automatic version increment on each commit (prevents manual versioning errors)
+- ✅ Shared pre-commit checks for preview optimization and Rotater smoke coverage
 - ✅ Component registration guards (prevents double-definition errors)
-- ✅ Query parameter-based cache busting (`?v=51` auto-incremented by git hook)
+- ✅ Query parameter-based cache busting (`?v=...` reviewed when component assets change)
 
 ### Local-Only Files
 

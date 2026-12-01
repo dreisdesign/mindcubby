@@ -24,6 +24,9 @@ package-lock.json
 dist/
 build/
 
+# Generated app preview assets
+assets/previews/**/*.png
+
 # Local ignore folders (large assets, scratch files, private exports)
 #_gitignore/
 **/#_gitignore/

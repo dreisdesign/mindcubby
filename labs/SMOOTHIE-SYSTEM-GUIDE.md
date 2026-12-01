@@ -1,6 +1,6 @@
 # Smoothie Design System v3.0 - Complete System Guide
  http://localhost:3000/smoothie/
-6. [Git Hook Auto-Versioning](#git-hook-auto-versioning)
+6. [Git Pre-Commit Checks](#git-pre-commit-checks)
 7. [App Implementations](#app-implementations)
 8. [Best Practices for Future Development](#best-practices-for-future-development)
 9. [Troubleshooting](#troubleshooting)
@@ -242,7 +242,7 @@ Tracker: tracker-v43
 Note: daily-note-v42
 ```
 
-**Important:** Every commit auto-increments the version. Don't manually edit cache names.
+**Important:** Bump the relevant cache name when the resource set or caching behavior changes. The pre-commit hook does not update cache versions automatically.
 
 ### Fetch Strategy
 
@@ -322,37 +322,27 @@ All imports include `?v=51` query parameter:
 
 ---
 
-## Git Hook Auto-Versioning
+## Git Pre-Commit Checks
 
-### How It Works
+### Setup
 
-**File:** `.git/hooks/pre-commit`
+**File:** `.githooks/pre-commit`
 
-Every commit:
+Enable the versioned hook once per clone:
 
-1. Checks if any `labs/` or `libs/smoothie/` files are staged
-2. Extracts current version from `labs-static-v{number}` pattern
-3. Increments version by 1
-4. Updates all 7 files with new version
+```bash
+npm run setup:git-hooks
+```
 
-### Files Updated Automatically
+The hook:
 
-1. `/labs/sw.js` - Global SW cache name
-2. `/labs/timer/index.html` - Token imports query param
-3. `/labs/pad/index.html` - Token imports query param
-4. `/labs/note/index.html` - Token imports query param
-5. `/labs/tracker/index.html` - Token imports query param
-6. `/labs/today-list/index.html` - Token imports query param
-7. `/libs/smoothie-design-system/v3.0/src/components/labs-settings-card.js` - Dynamic import query params
+1. Converts PNGs under `assets/previews/` to optimized JPEGs and stages the generated files
+2. Excludes source preview PNGs from the commit while leaving them available locally
+3. Runs Rotater smoke checks when Rotater files are staged
 
-### Benefits
+Cache versions and query parameters are still reviewed manually for Labs and Smoothie asset changes.
 
-✅ Never manually edit versions (prevents typos)
-✅ Automatic cache-busting on every commit
-✅ All versions stay in sync
-✅ Pre-commit hook runs before commit completes
-
-### Manual Version Extraction
+### Check the Current Version
 
 If needed to see current version:
 
@@ -512,10 +502,10 @@ Every app follows this template:
 
 ### Version Management
 
-**You don't need to do anything.** The git hook handles all version incrementing automatically:
-- Commit changes to `/labs/` or `/libs/smoothie/` → pre-commit hook increments version
-- All 7 files updated automatically
-- New cache version deployed with next commit
+Review cache-busting values when changing `/labs/` or Smoothie component assets:
+- Bump `/labs/sw.js` when its cached resource set or caching behavior changes
+- Bump relevant `?v=` imports when shared CSS or JavaScript must bypass an existing cache
+- Verify affected apps after a hard refresh
 
 ---
 
@@ -590,7 +580,7 @@ self.addEventListener('activate', event => {
 - **Token Definitions:** `/libs/smoothie-design-system/v3.0/styles/tokens/`
 - **Theme Manager:** `/libs/smoothie-design-system/v3.0/utils/theme-manager.js`
 - **Global Service Worker:** `/labs/sw.js`
-- **Git Hook:** `.git/hooks/pre-commit`
+- **Git Hook:** `.githooks/pre-commit`
 
 ---
 

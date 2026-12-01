@@ -189,9 +189,9 @@ Themes are automatically persisted via localStorage. They survive page reloads a
 - Token CSS files
 
 ### Cache Invalidation
-✅ **Automatic** — Every commit increments version (`?v=51` → `?v=52`), triggering fresh downloads.
+When Smoothie component or app assets change, review and bump the relevant cache version and query parameters (`?v=51` → `?v=52`) so returning users receive the updated files.
 
-You don't need to do anything. The git pre-commit hook handles versioning.
+The repository pre-commit hook handles preview-image optimization and Rotater smoke checks; it does not increment cache versions.
 
 ### Manual Cache Clear
 If you need to clear cache manually:
@@ -275,14 +275,14 @@ ThemeManager.init();
 | Token CSS | `/libs/smoothie-design-system/v3.0/styles/tokens/` |
 | Theme Manager | `/libs/smoothie-design-system/v3.0/utils/theme-manager.js` |
 | Global SW | `/labs/sw.js` |
-| Git Hook | `.git/hooks/pre-commit` |
+| Git Hook | `.githooks/pre-commit` |
 | Full System Guide | `labs/SMOOTHIE-SYSTEM-GUIDE.md` |
 
 ---
 
 ## Remember
 
-✅ All query params auto-increment (no manual edits needed)
+✅ Cache-busting query params are reviewed with cache-affecting changes
 ✅ All spacing/colors use CSS tokens (not hardcoded pixels)
 ✅ All components use registration guards (prevents conflicts)
 ✅ All apps initialize ThemeManager (persistence works)

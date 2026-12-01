@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+node scripts/optimize-previews.mjs --stage
+node scripts/optimize-previews.mjs --staged --stage
+
+if git diff --cached --name-only --diff-filter=ACMR | grep -q '^3d/apps/rotater/'; then
+    echo "[pre-commit] Rotater smoke checks"
+    npm --prefix 3d/apps/rotater run -s test:smoke
+fi

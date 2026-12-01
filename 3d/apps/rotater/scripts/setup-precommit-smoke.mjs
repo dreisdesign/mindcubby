@@ -28,40 +28,42 @@ function resolveRotaterPath(repoRoot) {
   throw new Error('Could not locate rotater/package.json from repo root.');
 }
 
-function installHook(repoRoot, rotaterPath) {
-  const hooksDir = path.join(repoRoot, '.git', 'hooks');
-  const hookPath = path.join(hooksDir, 'pre-commit');
-  const relRotater = path.relative(repoRoot, rotaterPath).replaceAll('\\\\', '/');
-
-  fs.mkdirSync(hooksDir, { recursive: true });
-  const script = `#!/usr/bin/env bash
-set -euo pipefail
-ROOT="$(git rev-parse --show-toplevel)"
-
-# Only run checks if rotater files are staged
-if ! git diff --cached --name-only | grep -q '^3d/apps/rotater/'; then
-  exit 0
-fi
-
-cd "$ROOT/${relRotater}"
-echo "[pre-commit] Rotater smoke checks"
-npm run -s test:smoke
-`;
-
-  fs.writeFileSync(hookPath, script, 'utf8');
+function installHook(repoRoot) {
+  const hookPath = path.join(repoRoot, '.githooks', 'pre-commit');
+  if (!fs.existsSync(hookPath)) {
+    throw new Error(`Missing versioned hook at ${hookPath}`);
+  }
   fs.chmodSync(hookPath, 0o755);
-  log(`Installed pre-commit hook at ${hookPath}`);
-  log('This hook only runs fast Rotater smoke checks.');
+  execFileSync('git', ['config', '--local', 'core.hooksPath', '.githooks'], {
+    cwd: repoRoot,
+    stdio: 'inherit',
+  });
+  log(`Enabled versioned pre-commit hook at ${hookPath}`);
+  log('The hook optimizes preview images and runs Rotater smoke checks.');
 }
 
 function removeHook(repoRoot) {
-  const hookPath = path.join(repoRoot, '.git', 'hooks', 'pre-commit');
-  if (!fs.existsSync(hookPath)) {
-    log('No pre-commit hook found. Nothing to remove.');
+  let hooksPath = '';
+  try {
+    hooksPath = execFileSync('git', ['config', '--local', '--get', 'core.hooksPath'], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch (_) {
+    // No local hooks path is configured.
+  }
+
+  if (hooksPath === '.githooks') {
+    execFileSync('git', ['config', '--local', '--unset', 'core.hooksPath'], {
+      cwd: repoRoot,
+      stdio: 'inherit',
+    });
+    log('Disabled the versioned pre-commit hook.');
     return;
   }
-  fs.unlinkSync(hookPath);
-  log(`Removed pre-commit hook at ${hookPath}`);
+
+  log('Versioned pre-commit hook is not configured. Nothing to remove.');
 }
 
 try {
@@ -71,8 +73,8 @@ try {
     process.exit(0);
   }
 
-  const rotaterPath = resolveRotaterPath(repoRoot);
-  installHook(repoRoot, rotaterPath);
+  resolveRotaterPath(repoRoot);
+  installHook(repoRoot);
 } catch (err) {
   console.error(`Failed to configure pre-commit smoke hook: ${err.message}`);
   process.exit(1);

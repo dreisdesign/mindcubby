@@ -3,6 +3,9 @@
     "version": "1.0.0",
     "type": "module",
     "description": "MindCubby - 3D designs, creative tools, and portfolio",
-    "scripts": {},
+    "scripts": {
+        "optimize-previews": "node scripts/optimize-previews.mjs",
+        "setup:git-hooks": "node scripts/setup-git-hooks.mjs"
+    },
     "dependencies": {}
 }
