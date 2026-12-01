@@ -55,6 +55,32 @@ GCODER automatically extracts and formats:
 
 ---
 
+## 3MF Print Guides
+
+GCODER can now turn OrcaSlicer/ElegooSlicer 3MF project metadata into a manual replication guide for raw STL files.
+
+The **Print Guide** appears above the raw settings after a compatible `.3mf` is loaded, and the **Print Guide** action downloads the same guide as Markdown.
+
+For each object, GCODER communicates:
+
+- The source STL filename and plate
+- Object-level settings that differ from project defaults
+- Every effective height range and its changed settings
+- Adjacent ranges with identical effective changes, merged for readability
+- Any range-to-object association that should be verified before sharing
+
+The filter is intentionally agnostic: inherited or redundant values are removed, but unknown slicer/vendor keys are retained. Stable values such as `wall_loops`, `sparse_infill_density`, and `layer_height` remain visible by their exact technical key as well as a readable label.
+
+GCODER reads `Metadata/project_settings.config`, `Metadata/model_settings.config`, and `Metadata/layer_config_ranges.xml`. A plate G-code entry is optional for print-guide generation, so project-only 3MF exports work without first slicing to disk.
+
+Stable route and data identifiers remain unchanged:
+
+- Route: `/3d/apps/gcoder/`
+- Asset/package slug: `gcoder`
+- Existing persisted session keys: `g-coder_specs`, `g-coder_filename`
+
+---
+
 ## Supported G-Code Formats
 
 - **Cura** – Standard export format
@@ -70,7 +96,7 @@ The tool automatically detects the slicer and parses the appropriate metadata co
 
 ### Architecture
 - **Frontend Only** – No server required
-- **Vanilla JavaScript** – No frameworks or dependencies
+- **Vanilla JavaScript** – No build framework; JSZip is used only to read 3MF archives
 - **FileReader API** – Secure local file handling
 - **Regex-Based Parsing** – Efficient G-code comment extraction
 
@@ -186,7 +212,7 @@ For detailed information about how your data is handled, see the [Privacy Policy
 
 - [ ] Drag-and-drop file support
 - [ ] Batch processing (multiple files at once)
-- [ ] `.3mf` file support for Cura project data extraction
+- [ ] Additional 3MF layouts outside Orca/Elegoo project conventions
 - [ ] Custom template editor for output formatting
 - [ ] Preset management for different printer profiles
 - [ ] Integration with Printables API

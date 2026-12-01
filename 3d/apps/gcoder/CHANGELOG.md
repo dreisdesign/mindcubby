@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - 2026-12-01
 
+### Added
+- Added an **on-device 3MF Print Guide** for OrcaSlicer/ElegooSlicer project files. GCODER now maps named STL objects to height-range modifiers, filters inherited values, merges equivalent adjacent ranges, shows the guide above raw settings, and downloads a readable Markdown guide.
+
 ### Security
 - Escaped imported G-code and 3MF setting names/values before rendering the Settings hierarchy, preventing uploaded content from becoming executable HTML.
 - Validated and sanitized session data restored from `localStorage`; unsafe object keys and malformed persisted payloads are now rejected and legacy bad state is cleared.

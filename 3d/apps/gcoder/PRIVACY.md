@@ -12,12 +12,12 @@ GCODER is a browser-based tool that helps you generate 3D printing specification
 
 ## Data Collection
 
-**GCODER collects ZERO personal data.** We do not:
+**GCODER does not collect or transmit personal data.** We do not:
 
 - ❌ Collect your IP address
 - ❌ Track your usage or sessions
 - ❌ Store G-code files you upload
-- ❌ Store generated specifications
+- ❌ Store generated specifications on a server
 - ❌ Use cookies or tracking pixels
 - ❌ Share data with third parties
 - ❌ Use analytics or telemetry
@@ -29,13 +29,13 @@ GCODER is a browser-based tool that helps you generate 3D printing specification
 ## How Your Data Is Processed
 
 ### 1. File Upload
-- You select a `.gcode` file from your computer using your browser's file picker
+- You select a `.gcode` or `.3mf` file from your computer using your browser's file picker
 - The file is read into your browser's memory only
 - The file never leaves your device
 
 ### 2. Parsing & Analysis
 - Your browser runs JavaScript code that:
-  - Reads the G-code file contents (stored in browser memory)
+  - Reads G-code or 3MF metadata contents (stored in browser memory)
   - Extracts specification comments using pattern matching (regex)
   - Calculates print time and filament weight
   - Formats the data into Markdown tables
@@ -54,8 +54,10 @@ GCODER is a browser-based tool that helps you generate 3D printing specification
 - Your G-code files
 - Generated specifications
 - Browser history (beyond your normal browser cache)
-- Session data (unless you manually enable localStorage in a future version)
+- Complete `.gcode` or `.3mf` file contents
 - Any metadata about your usage
+
+Derived specifications and the selected filename are stored in your browser's `localStorage` so the most recent result can be restored after a refresh. This data stays on your device and can be removed by clearing site data. Opening GCODER with `?clear=1` also clears the saved GCODER session.
 
 ---
 
@@ -65,7 +67,7 @@ GCODER is a **100% client-side application:**
 
 - **No backend server** – Everything runs in your browser
 - **No external API calls** – The app does not communicate with any remote servers
-- **No dependencies** – Pure HTML, CSS, and JavaScript (no third-party libraries)
+- **No build framework** – Plain HTML, CSS, and JavaScript; JSZip is loaded to read 3MF archives
 - **Open source architecture** – The code is available on GitHub for audit
 
 ### Hosted On
@@ -101,11 +103,11 @@ These are normal browser functions and fall under your browser's privacy control
 - ✅ Serve the app over HTTPS (enforced by GitHub Pages)
 - ✅ Use no external scripts or libraries (reducing attack surface)
 - ✅ Process all data locally (eliminating transmission risks)
-- ✅ Validate file types (only accept `.gcode` files)
+- ✅ Validate file types (only accept `.gcode` and `.3mf` files)
 
 ### What Attackers Cannot Do
 - ❌ Intercept your G-code files (they never leave your device)
-- ❌ Extract your data from GCODER (no data stored remotely)
+- ❌ Extract your data from GCODER (no data is stored remotely)
 - ❌ Track your usage (no tracking code)
 - ❌ Compromise your data through GCODER (no server to hack)
 
@@ -129,9 +131,10 @@ You have the right to know what happens to your data. This document provides com
 
 ## Third Parties
 
-GCODER does not share data with, sell data to, or use services from third parties for data processing. The only exception is:
+GCODER does not share uploaded file contents or generated guides with third parties for processing. The exceptions are:
 
 - **GitHub Pages** (hosting provider) may see that you accessed the app, but cannot see your G-code or processed data
+- **cdnjs** serves the JSZip library used to read 3MF archives; it receives a normal asset request but no uploaded file contents or generated print settings
 
 ---
 

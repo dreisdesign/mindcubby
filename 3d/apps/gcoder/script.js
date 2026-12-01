@@ -114,6 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const btnCopyRich = document.getElementById('btnCopyRich');
     const btnDownload = document.getElementById('btnDownload');
+    const btnExportPrintGuide = document.getElementById('btnExportPrintGuide');
     const btnReprocess = document.getElementById('btnReprocess');
     const processTime = document.getElementById('processTime');
 
@@ -225,6 +226,10 @@ document.addEventListener('DOMContentLoaded', () => {
         template.innerHTML = settingsHTML;
         settingsArea.appendChild(template.content.cloneNode(true));
 
+        if (btnExportPrintGuide) {
+            btnExportPrintGuide.classList.toggle('hidden', !specs?.print_guide);
+        }
+
         statusMessage.classList.add('hidden');
         resultsSection.classList.remove('hidden');
         updateProcessTime();
@@ -256,11 +261,101 @@ document.addEventListener('DOMContentLoaded', () => {
     // Restore on load
     restoreSession();
 
-    // === HANDLE .gcode.3mf ZIP FILE ===
+    function parseCurrentFile(fileContents) {
+        if (fileContents.kind === 'gcode') {
+            return parseGcode(fileContents.gcodeContent, currentFileName, null, null);
+        }
+
+        if (fileContents.kind !== '3mf') {
+            throw new Error('Unsupported project data.');
+        }
+
+        const specs = parseGcode(
+            fileContents.gcodeContent || '',
+            currentFileName,
+            fileContents.configContent,
+            fileContents.layerRangesContent
+        );
+
+        if (!window.GCODERPrintGuide) {
+            throw new Error('GCODER print-guide parser is unavailable.');
+        }
+
+        specs.print_guide = window.GCODERPrintGuide.extractPrintGuide({
+            filename: currentFileName,
+            projectSettingsContent: fileContents.configContent,
+            modelSettingsContent: fileContents.modelSettingsContent,
+            layerRangesContent: fileContents.layerRangesContent,
+            modelXmlContent: fileContents.modelXmlContent,
+        });
+        specs.source_format = '3mf';
+
+        if (specs.print_guide) {
+            specs.slicer = specs.print_guide.slicer || specs.slicer;
+            specs.printer_model = specs.print_guide.printer || specs.printer_model;
+            specs.layer_height = Number(specs.print_guide.layerHeight) || specs.layer_height;
+            specs.hierarchy.layer_ranges = flattenPrintGuideRanges(specs.print_guide);
+        }
+
+        return specs;
+    }
+
+    async function read3mfContents(arrayBuffer) {
+        const zip = new JSZip();
+        const zipContents = await zip.loadAsync(arrayBuffer);
+        const entries = Object.keys(zipContents.files);
+        const normalizedPathMap = new Map(entries.map(path => [path.toLowerCase(), path]));
+        const plateGcodePaths = entries
+            .filter(path => /^metadata\/plate_\d+\.gcode$/i.test(path))
+            .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+
+        async function readEntry(path) {
+            const actualPath = normalizedPathMap.get(path.toLowerCase());
+            if (!actualPath || zipContents.files[actualPath].dir) return null;
+            return zipContents.files[actualPath].async('string');
+        }
+
+        const contents = {
+            kind: '3mf',
+            gcodeContent: plateGcodePaths.length > 0
+                ? await zipContents.files[plateGcodePaths[0]].async('string')
+                : '',
+            configContent: await readEntry('Metadata/project_settings.config'),
+            layerRangesContent: await readEntry('Metadata/layer_config_ranges.xml'),
+            modelSettingsContent: await readEntry('Metadata/model_settings.config'),
+            modelXmlContent: await readEntry('3D/3dmodel.model'),
+        };
+
+        if (!contents.configContent && !contents.modelSettingsContent && !contents.layerRangesContent) {
+            throw new Error('No supported OrcaSlicer/ElegooSlicer project metadata was found in this 3MF.');
+        }
+
+        return contents;
+    }
+
+    function flattenPrintGuideRanges(printGuide) {
+        return (printGuide.objects || []).flatMap(object => (
+            (object.ranges || []).map(range => ({
+                object_id: object.id,
+                object_name: object.name,
+                z_range: {
+                    min: range.minZ,
+                    max: range.maxZ,
+                },
+                merged_effective: Object.fromEntries(
+                    range.changes.map(change => [change.key, change.value])
+                ),
+                source_range_count: range.sourceRangeCount,
+            }))
+        ));
+    }
+
+    // === HANDLE G-CODE AND 3MF FILES ===
     fileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
+        const extension = file.name.split('.').pop()?.toLowerCase();
         currentFileName = file.name;
         fileNameDisplay.textContent = file.name;
         statusMessage.textContent = 'Processing...';
@@ -270,41 +365,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const reader = new FileReader();
         reader.onload = async (event) => {
             try {
-                if (file.name.endsWith('.gcode')) {
+                if (extension === 'gcode') {
                     // Plain G-code file
                     const gcodeContent = event.target.result;
-                    currentFileContent = { gcodeContent };
-                    const specs = parseGcode(gcodeContent, file.name, null, null);
+                    currentFileContent = { kind: 'gcode', gcodeContent };
+                    const specs = parseCurrentFile(currentFileContent);
                     saveSession(specs, file.name);
                     displayResults(specs);
-                } else if (file.name.endsWith('.3mf')) {
+                } else if (extension === '3mf') {
                     // OrcaSlicer .3mf file (ZIP archive)
                     const arrayBuffer = event.target.result;
-                    const zip = new JSZip();
-                    const zipContents = await zip.loadAsync(arrayBuffer);
-
-                    let gcodeContent = null;
-                    let configContent = null;
-                    let layerRangesContent = null;
-
-                    for (const fileName in zipContents.files) {
-                        if (fileName.startsWith('Metadata/plate_') && fileName.endsWith('.gcode')) {
-                            gcodeContent = await zipContents.files[fileName].async('string');
-                        }
-                        if (fileName === 'Metadata/project_settings.config') {
-                            configContent = await zipContents.files[fileName].async('string');
-                        }
-                        if (fileName === 'Metadata/layer_config_ranges.xml') {
-                            layerRangesContent = await zipContents.files[fileName].async('string');
-                        }
-                    }
-
-                    if (!gcodeContent) {
-                        throw new Error('No gcode file found in ZIP');
-                    }
-
-                    currentFileContent = { gcodeContent, configContent, layerRangesContent };
-                    const specs = parseGcode(gcodeContent, file.name, configContent, layerRangesContent);
+                    currentFileContent = await read3mfContents(arrayBuffer);
+                    const specs = parseCurrentFile(currentFileContent);
                     saveSession(specs, file.name);
                     displayResults(specs);
                 } else {
@@ -317,7 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        if (file.name.endsWith('.gcode')) {
+        if (extension === 'gcode') {
             reader.readAsText(file);
         } else {
             reader.readAsArrayBuffer(file);
@@ -345,12 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const specs = parseGcode(
-                currentFileContent.gcodeContent,
-                currentFileName,
-                currentFileContent.configContent,
-                currentFileContent.layerRangesContent
-            );
+            const specs = parseCurrentFile(currentFileContent);
             saveSession(specs, currentFileName);
             displayResults(specs);
             updateProcessTime();
@@ -464,10 +531,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const range = currentSpecs.hierarchy.layer_ranges[i];
                 const min_z = range.z_range.min;
                 const max_z = range.z_range.max;
-                rows.push({ type: 'range_header', label: `Layer Range ${min_z}–${max_z}mm` });
+                const objectLabel = range.object_name ? `${range.object_name}: ` : '';
+                rows.push({ type: 'range_header', label: `${objectLabel}Layer Range ${min_z}–${max_z}mm` });
                 for (const [key, value] of Object.entries(range.merged_effective || {})) {
                     const displayValue = formatSettingValue(value, currentSpecs.usedExtruders);
-                    rows.push({ type: 'setting', key, value: displayValue, section: `Layer Range ${min_z}–${max_z}mm` });
+                    rows.push({ type: 'setting', key, value: displayValue, section: `${objectLabel}Layer Range ${min_z}–${max_z}mm` });
                 }
             }
         }
@@ -516,6 +584,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // Build layer ranges with same settings as display
             const layerRanges = (currentSpecs.hierarchy?.layer_ranges || []).map(r => ({
                 z_range: r.z_range,
+                object_id: r.object_id || null,
+                object_name: r.object_name || null,
                 settings: r.merged_effective || {}
             }));
 
@@ -528,7 +598,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     profile_settings: profileSettings,
                     layer_ranges: layerRanges,
                     global_settings: currentSpecs.hierarchy?.global_settings || {}
-                }
+                },
+                print_guide: currentSpecs.print_guide || null
             };
 
             const pureJSON = JSON.stringify(hierarchicalJSON, null, 2);
@@ -536,7 +607,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = currentFileName.replace(/\.gcode$/i, '') + '_SETTINGS.json';
+            a.download = currentFileName.replace(/\.(gcode|3mf)$/i, '') + '_SETTINGS.json';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -581,12 +652,37 @@ document.addEventListener('DOMContentLoaded', () => {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = currentFileName.replace(/\.gcode$/i, '') + '_SETTINGS.csv';
+            a.download = currentFileName.replace(/\.(gcode|3mf)$/i, '') + '_SETTINGS.csv';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
             showToast(btnExportCSV, 'Downloaded!');
+        });
+    }
+
+    if (btnExportPrintGuide) {
+        btnExportPrintGuide.addEventListener('click', () => {
+            if (!currentSpecs?.print_guide) {
+                alert('No 3MF print guide is available for this file.');
+                return;
+            }
+            if (!window.GCODERPrintGuide) {
+                alert('The print-guide exporter could not be loaded.');
+                return;
+            }
+
+            const markdown = window.GCODERPrintGuide.generateMarkdown(currentSpecs.print_guide);
+            const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = currentFileName.replace(/\.(gcode|3mf)$/i, '') + '_PRINT-GUIDE.md';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(btnExportPrintGuide, 'Downloaded!');
         });
     }
 
@@ -1260,6 +1356,92 @@ document.addEventListener('DOMContentLoaded', () => {
         return name;
     }
 
+    function generatePrintGuideHTML(guide) {
+        if (!guide || !Array.isArray(guide.objects) || guide.objects.length === 0) return '';
+        const api = window.GCODERPrintGuide;
+        if (!api) return '';
+
+        const safe = (value) => escapeHtml(value);
+        const renderSettingList = (entries, emptyText) => {
+            if (!entries || entries.length === 0) {
+                return `<p class="print-guide-empty">${safe(emptyText)}</p>`;
+            }
+            return `<ul class="print-guide-settings">${entries.map(entry => `
+                <li>
+                    <strong>${safe(api.settingLabel(entry.key))}</strong>
+                    <code>${safe(entry.key)}</code>
+                    <span>${safe(api.formatValue(entry.key, entry.value))}</span>
+                </li>
+            `).join('')}</ul>`;
+        };
+
+        const projectFacts = [
+            ['Slicer', [guide.slicer, guide.orcaVersion].filter(Boolean).join(' / ')],
+            ['Printer', guide.printer],
+            ['Nozzle', guide.nozzleDiameter ? `${guide.nozzleDiameter} mm` : ''],
+            ['Layer height', guide.layerHeight ? `${guide.layerHeight} mm` : ''],
+            ['Filament', [guide.filament, guide.filamentProfile].filter(Boolean).join(' — ')],
+            ['Profile', guide.printProfile],
+        ].filter(([, value]) => value);
+
+        const objectsHTML = guide.objects.map(object => `
+            <article class="print-guide-object">
+                <div class="print-guide-object-heading">
+                    <h4>${safe(object.name)}</h4>
+                    ${object.association === 'project-order'
+                        ? '<span class="print-guide-match-note">Verify object match</span>'
+                        : ''}
+                </div>
+                ${object.sourceFiles?.length > 0
+                    ? `<p class="print-guide-source"><strong>STL:</strong> ${object.sourceFiles.map(file => `<code>${safe(file)}</code>`).join(', ')}</p>`
+                    : ''}
+                ${object.plates?.length > 0
+                    ? `<p class="print-guide-source"><strong>Plate:</strong> ${object.plates.map(safe).join(', ')}</p>`
+                    : ''}
+                <div class="print-guide-section">
+                    <h5>Object settings</h5>
+                    ${renderSettingList(object.baseOverrides, 'Use the project defaults.')}
+                </div>
+                <div class="print-guide-section">
+                    <h5>Height modifiers</h5>
+                    ${object.ranges?.length > 0
+                        ? `<ol class="print-guide-ranges">${object.ranges.map(range => `
+                            <li>
+                                <strong>${safe(api.heightText(range.minZ))}–${safe(api.heightText(range.maxZ))}</strong>
+                                ${range.sourceRangeCount > 1
+                                    ? `<span class="print-guide-merged-note">Merged ${safe(range.sourceRangeCount)} matching ranges</span>`
+                                    : ''}
+                                ${renderSettingList(range.changes, 'No effective change from the object or project defaults.')}
+                            </li>
+                        `).join('')}</ol>`
+                        : '<p class="print-guide-empty">No height modifiers found.</p>'}
+                </div>
+            </article>
+        `).join('');
+
+        const warningsHTML = guide.warnings?.length > 0
+            ? `<div class="print-guide-warnings"><strong>Review:</strong><ul>${guide.warnings.map(warning => `<li>${safe(warning)}</li>`).join('')}</ul></div>`
+            : '';
+
+        return `
+            <section class="print-guide">
+                <div class="print-guide-heading">
+                    <div>
+                        <span class="print-guide-eyebrow">3MF print instructions</span>
+                        <h3>Print Guide</h3>
+                    </div>
+                    <span class="print-guide-object-count">${safe(guide.objects.length)} object${guide.objects.length === 1 ? '' : 's'}</span>
+                </div>
+                <div class="print-guide-facts">
+                    ${projectFacts.map(([label, value]) => `<span><strong>${safe(label)}</strong>${safe(value)}</span>`).join('')}
+                </div>
+                <p class="print-guide-intro">Import each listed raw STL, apply its object settings, then add the height modifiers from bottom to top. Leave every unlisted setting at the project default.</p>
+                <div class="print-guide-objects">${objectsHTML}</div>
+                ${warningsHTML}
+            </section>
+        `;
+    }
+
     function generateSettingsHTML(specs) {
         if (!specs) {
             return "<p>No settings found.</p>";
@@ -1271,6 +1453,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let globalCount = 0;
         let objectCount = 0;
         let rangeCount = 0;
+        const printGuideHTML = generatePrintGuideHTML(specs.print_guide);
 
         if (specs.hierarchy) {
             globalCount = Object.keys(specs.hierarchy.global_settings || {}).length;
@@ -1359,8 +1542,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const max_z = range.z_range.max;
                 const settingsCount = Object.keys(range.merged_effective || {}).length;
 
+                const rangeObjectName = range.object_name ? `${range.object_name}: ` : '';
                 html += `<div style="margin-bottom: 2rem;">
-                    <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">Layer Range ${safe(min_z)}–${safe(max_z)}mm (${safe(settingsCount)})</h3>
+                    <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">${safe(rangeObjectName)}Layer Range ${safe(min_z)}–${safe(max_z)}mm (${safe(settingsCount)})</h3>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0; font-size: 0.9em; border-bottom: 2px solid #333; width: 100%;">
                         <div style="padding: 8px; font-weight: 600; background: #f0f0f0; border-bottom: 2px solid #333; text-align: left;">Setting</div>
                         <div style="padding: 8px; font-weight: 600; background: #f0f0f0; border-bottom: 2px solid #333; text-align: left;">Value</div>`;
@@ -1393,7 +1577,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        return html;
+        if (!printGuideHTML) return html;
+
+        return `${printGuideHTML}
+            <details class="raw-settings">
+                <summary>Advanced raw settings <span>${safe(totalSettings + rangeCount)} entries</span></summary>
+                <div class="raw-settings-content">${html}</div>
+            </details>
+        `;
     }
 
     // === COPY HIERARCHY TO CLIPBOARD ===
