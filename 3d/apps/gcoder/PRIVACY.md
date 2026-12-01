@@ -1,12 +1,12 @@
 # Privacy Policy
 
-**Last Updated:** December 20, 2025
+**Last Updated:** December 1, 2026
 
 ## Overview
 
-GCODER is a browser-based tool that helps you generate 3D printing specifications from G-code files. This Privacy Policy explains how the application handles your data.
+GCODER is a browser-based tool that extracts 3D printing settings from G-code and structured 3MF projects. This Privacy Policy explains how the application handles your data.
 
-**TL;DR:** We do not collect, store, or transmit any of your data. All processing happens locally in your browser.
+**TL;DR:** Uploaded contents are not collected, remotely stored, or transmitted. Processing happens locally, with only derived session data saved in your browser for restore.
 
 ---
 
@@ -16,7 +16,7 @@ GCODER is a browser-based tool that helps you generate 3D printing specification
 
 - ❌ Collect your IP address
 - ❌ Track your usage or sessions
-- ❌ Store G-code files you upload
+- ❌ Store complete G-code or 3MF files on a server
 - ❌ Store generated specifications on a server
 - ❌ Use cookies or tracking pixels
 - ❌ Share data with third parties
@@ -35,26 +35,24 @@ GCODER is a browser-based tool that helps you generate 3D printing specification
 
 ### 2. Parsing & Analysis
 - Your browser runs JavaScript code that:
-  - Reads G-code or 3MF metadata contents (stored in browser memory)
-  - Extracts specification comments using pattern matching (regex)
+  - Reads G-code comments or 3MF metadata stored in browser memory
+  - Extracts effective settings and structured object/range relationships
   - Calculates print time and filament weight
-  - Formats the data into Markdown tables
-- **No data is sent to any server during this process**
+  - Prepares the selected JSON, CSV, Markdown, or ZIP outputs
+- **No uploaded data or generated settings are sent to a server during this process**
 
-### 3. Output & Copy/Download
-- The formatted specifications are displayed in your browser
-- When you copy to clipboard, your browser's clipboard API handles it locally
-- When you download a file, it's generated and saved by your browser locally
-- **No data is transmitted over the internet**
+### 3. Output & Download
+- The parsed hierarchy is displayed in your browser
+- When you download a file, the selected output is generated and saved by your browser locally
+- **No uploaded contents or generated settings are transmitted over the internet**
 
 ---
 
 ## What Is NOT Stored
 
-- Your G-code files
-- Generated specifications
+- Complete uploaded G-code or 3MF files
+- The original `File` object after the page is closed or refreshed
 - Browser history (beyond your normal browser cache)
-- Complete `.gcode` or `.3mf` file contents
 - Any metadata about your usage
 
 Derived specifications and the selected filename are stored in your browser's `localStorage` so the most recent result can be restored after a refresh. This data stays on your device and can be removed by clearing site data. Opening GCODER with `?clear=1` also clears the saved GCODER session.
@@ -66,8 +64,8 @@ Derived specifications and the selected filename are stored in your browser's `l
 GCODER is a **100% client-side application:**
 
 - **No backend server** – Everything runs in your browser
-- **No external API calls** – The app does not communicate with any remote servers
-- **No build framework** – Plain HTML, CSS, and JavaScript; JSZip is loaded to read 3MF archives
+- **No data API calls** – Uploaded contents and generated settings are not sent to remote services
+- **No build framework** – Plain HTML, CSS, and JavaScript; JSZip reads 3MF archives and creates ZIP exports
 - **Open source architecture** – The code is available on GitHub for audit
 
 ### Hosted On
@@ -90,10 +88,12 @@ These are normal browser functions and fall under your browser's privacy control
 
 ---
 
-## Clipboard & Downloads
+## Downloads
 
-- **Copy to Clipboard:** Uses browser's native clipboard API. Your copied content stays on your device.
-- **File Download:** Your browser downloads a `.md` file to your local device. GCODER does not receive notification of this action.
+- **JSON and CSV:** Contain the parsed settings hierarchy for machine or spreadsheet use.
+- **Markdown:** Available for 3MF sources and contains a human-readable setup guide.
+- **ZIP:** Contains the selected exports plus the exact original upload and is generated locally.
+- Your browser saves the generated file to your local device. GCODER does not receive notification of this action.
 
 ---
 
@@ -101,7 +101,7 @@ These are normal browser functions and fall under your browser's privacy control
 
 ### What We Do
 - ✅ Serve the app over HTTPS (enforced by GitHub Pages)
-- ✅ Use no external scripts or libraries (reducing attack surface)
+- ✅ Use a single external library, JSZip, loaded from cdnjs for archive handling
 - ✅ Process all data locally (eliminating transmission risks)
 - ✅ Validate file types (only accept `.gcode` and `.3mf` files)
 
@@ -116,13 +116,13 @@ These are normal browser functions and fall under your browser's privacy control
 ## Your Rights
 
 ### Access & Deletion
-Since we do not collect or store any data about you or your G-code files, there is nothing for us to access, correct, or delete.
+Since uploaded file contents are not collected or stored remotely, there is nothing for us to access, correct, or delete. Local session data can be removed through browser site-data controls or by opening GCODER with `?clear=1`.
 
 ### Data Portability
-Your G-code files and generated specifications remain entirely in your control. You can:
-- Download specifications as Markdown files
-- Copy output to any other application
-- Delete your browser cache to remove any cached files
+Your uploaded files and generated exports remain entirely in your control. You can:
+- Download JSON, CSV, and 3MF Markdown or ZIP packages
+- Move the exported files to any other application
+- Clear site data to remove the locally restored GCODER session
 
 ### Right to Know
 You have the right to know what happens to your data. This document provides complete transparency.
@@ -147,7 +147,7 @@ If we make changes to this Privacy Policy, we will update the "Last Updated" dat
 ## Contact
 
 Questions about this Privacy Policy? Open an issue on the GitHub repository:
-https://github.com/dreisdesign/MindCubby-3D/issues
+https://github.com/dreisdesign/mindcubby/issues
 
 ---
 
@@ -163,7 +163,7 @@ This Privacy Policy is provided in good faith to ensure transparency. GCODER com
 
 ## Summary
 
-**Your G-code files and data belong to you and stay with you.** GCODER is a tool that runs entirely on your device. We do not see, store, or use your data in any way. Your privacy is not compromised by using GCODER.
+**Your uploaded files and generated data belong to you and stay with you.** GCODER processes files on your device. We do not receive or remotely store the uploaded contents or generated settings.
 
 ---
 

@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wrapped the results actions, processed timestamp, and long restored filenames on phone widths so GCODER no longer overflows the viewport after loading a file.
 
 ### Changed
+- Updated GCODER, project, and privacy documentation to describe 3MF object fidelity, G-code limitations, current exports, local persistence, and JSZip usage accurately.
 - Renamed the public display name to **GCODER** while retaining stable `gcoder` routes, asset filenames, package identifiers, and legacy `g-coder_*` localStorage keys for compatibility.
 
 ## [0.5.0] - 2026-08-15

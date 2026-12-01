@@ -1,7 +1,7 @@
 {
-    "name": "GCODER - G-Code to Printables Specs",
+    "name": "GCODER - G-code and 3MF Settings Exporter",
     "short_name": "GCODER",
-    "description": "Generate printer specs directly from G-code",
+    "description": "Extract G-code settings and portable 3MF setup guides",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
