@@ -206,6 +206,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!specs || !safeFilename) {
                     throw new Error('Stored session data failed validation');
                 }
+                if (specs.source_format === '3mf' && specs.print_guide?.version !== 2) {
+                    clearSession();
+                    statusMessage.textContent = 'GCODER updated its 3MF mapping. Select the 3MF again to rebuild the Print Guide.';
+                    statusMessage.classList.remove('hidden');
+                    return;
+                }
 
                 currentFileName = safeFilename;
                 fileNameDisplay.textContent = `${safeFilename} (Restored)`;
@@ -1388,7 +1394,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <article class="print-guide-object">
                 <div class="print-guide-object-heading">
                     <h4>${safe(object.name)}</h4>
-                    ${object.association === 'project-order'
+                    ${['project-order', 'geometry'].includes(object.association)
                         ? '<span class="print-guide-match-note">Verify object match</span>'
                         : ''}
                 </div>

@@ -23,6 +23,7 @@ function sampleMetadata() {
                     id: '4',
                     name: 'cap.stl',
                     sourceFiles: ['cap.stl'],
+                    partIds: ['3'],
                     settings: {
                         extruder: '1',
                         sparse_infill_density: '25%',
@@ -35,6 +36,7 @@ function sampleMetadata() {
                     id: '2',
                     name: 'container.stl',
                     sourceFiles: ['container.stl'],
+                    partIds: ['1'],
                     settings: {
                         detect_narrow_internal_solid_infill: '0',
                         extruder: '1',
@@ -65,6 +67,11 @@ function sampleMetadata() {
                         maxZ: 2.2,
                         settings: { extruder: '1', layer_height: '0.2', sparse_infill_density: '40%', wall_loops: '4' },
                     },
+                    {
+                        minZ: 41,
+                        maxZ: 99,
+                        settings: { ensure_vertical_shell_thickness: 'none', extruder: '1', layer_height: '0.2', wall_loops: '2' },
+                    },
                 ],
             },
             {
@@ -88,23 +95,38 @@ function sampleMetadata() {
                 ],
             },
         ],
-        coreMetadata: {
-            Application: 'ElegooSlicer-1.5.3.5',
-            OrcaSlicer: '2.4.2',
+        coreModel: {
+            metadata: {
+                Application: 'ElegooSlicer-1.5.3.5',
+                OrcaSlicer: '2.4.2',
+            },
+            objectHeights: {
+                1: 50.2,
+                2: 50.2,
+                3: 14.8,
+                4: 14.8,
+            },
+            objectAliases: {
+                1: ['1'],
+                2: ['2', '1'],
+                3: ['3'],
+                4: ['4', '3'],
+            },
         },
     };
 }
 
-test('maps exact IDs and remaining objects by project order', () => {
+test('maps height ranges to objects using component-aware geometry', () => {
     const guide = buildPrintGuide(sampleMetadata());
     const cap = guide.objects.find(object => object.id === '4');
     const container = guide.objects.find(object => object.id === '2');
 
-    assert.equal(cap.association, 'project-order');
-    assert.equal(cap.rangeGroupId, '1');
-    assert.equal(container.association, 'exact');
-    assert.equal(container.rangeGroupId, '2');
-    assert.match(guide.warnings.join('\n'), /project order/);
+    assert.equal(guide.version, 2);
+    assert.equal(cap.association, 'geometry');
+    assert.equal(cap.rangeGroupId, '2');
+    assert.equal(container.association, 'component-id');
+    assert.equal(container.rangeGroupId, '1');
+    assert.match(guide.warnings.join('\n'), /model geometry/);
 });
 
 test('filters inherited values and merges adjacent equivalent ranges', () => {
@@ -116,19 +138,22 @@ test('filters inherited values and merges adjacent equivalent ranges', () => {
         cap.ranges[0].changes.map(change => [change.key, change.value]),
         [
             ['sparse_infill_density', '40%'],
-            ['wall_loops', '6'],
+            ['wall_loops', '4'],
         ]
     );
-    assert.equal(container.ranges.length, 2);
-    assert.equal(container.ranges[1].minZ, 0.6);
-    assert.equal(container.ranges[1].maxZ, 7.8);
-    assert.equal(container.ranges[1].sourceRangeCount, 2);
+    assert.equal(cap.ranges.length, 2);
+    assert.equal(cap.ranges[1].minZ, 0.6);
+    assert.equal(cap.ranges[1].maxZ, 7.8);
+    assert.equal(cap.ranges[1].sourceRangeCount, 2);
+    assert.equal(container.ranges.at(-1).minZ, 41);
+    assert.equal(container.ranges.at(-1).maxZ, 99);
+    assert.ok(!cap.ranges.some(range => range.minZ === 41));
 });
 
 test('retains unknown slicer-specific settings instead of allow-listing keys', () => {
     const metadata = sampleMetadata();
     metadata.modelSettings.objects[0].settings.future_vendor_setting = 'enabled-mode';
-    metadata.rangeGroups[0].ranges[0].settings.future_range_setting = '17';
+    metadata.rangeGroups[1].ranges[0].settings.future_range_setting = '17';
 
     const guide = buildPrintGuide(metadata);
     const cap = guide.objects.find(object => object.id === '4');
@@ -143,6 +168,6 @@ test('generates a copyable Markdown guide', () => {
     assert.match(markdown, /# SpoolPod — Print Guide/);
     assert.match(markdown, /### cap\.stl/);
     assert.match(markdown, /\*\*0\.00 mm–0\.60 mm\*\*/);
-    assert.match(markdown, /\(`wall_loops`\): 6/);
-    assert.match(markdown, /matched by project order/);
+    assert.match(markdown, /\(`wall_loops`\): 4/);
+    assert.match(markdown, /matched using the object’s physical Z height/);
 });

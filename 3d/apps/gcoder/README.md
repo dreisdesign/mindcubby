@@ -73,6 +73,8 @@ The filter is intentionally agnostic: inherited or redundant values are removed,
 
 GCODER reads `Metadata/project_settings.config`, `Metadata/model_settings.config`, and `Metadata/layer_config_ranges.xml`. A plate G-code entry is optional for print-guide generation, so project-only 3MF exports work without first slicing to disk.
 
+Range groups are matched with object/part IDs and the physical Z height of each mesh. If a vendor file uses a wrapper ID that differs from the mesh/modifier ID, GCODER prefers the physically plausible object and shows a review note rather than silently relying on list order.
+
 Stable route and data identifiers remain unchanged:
 
 - Route: `/3d/apps/gcoder/`

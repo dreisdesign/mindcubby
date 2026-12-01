@@ -136,7 +136,7 @@
                 parts.push({
                     id: partElement.getAttribute('id') || '',
                     name: partMetadata.name || '',
-                    sourceFile: partMetadata.source_file || '',
+                    sourceFile: partMetadata.source_file || partMetadata.name || '',
                 });
             }
 
@@ -152,10 +152,11 @@
                 .filter((value, index, all) => all.indexOf(value) === index);
 
             objects.push({
-                id: objectElement.getAttribute('id') || '',
+                id: safeKey(objectElement.getAttribute('id')) || '',
                 name: objectMetadata.name || parts[0]?.name || sourceFiles[0] || `Object ${objects.length + 1}`,
                 settings,
                 sourceFiles,
+                partIds: parts.map(part => part.id).filter(Boolean),
             });
         }
 
@@ -164,6 +165,7 @@
             const plateMetadata = metadataFor(plateElement);
             const objectIds = directChildren(plateElement, 'model_instance')
                 .map(instance => metadataFor(instance).object_id)
+                .filter(safeKey)
                 .filter(Boolean);
             plates.push({
                 id: plateMetadata.plater_id || '',
@@ -199,16 +201,16 @@
             }
 
             groups.push({
-                id: objectElement.getAttribute('id') || '',
+                id: safeKey(objectElement.getAttribute('id')) || '',
                 ranges,
             });
         }
         return groups;
     }
 
-    function parseCoreMetadata(modelXml) {
+    function parseCoreModel(modelXml) {
         const rootElement = parseXml(modelXml, '3D/3dmodel.model');
-        if (!rootElement) return {};
+        if (!rootElement) return { metadata: {}, objectHeights: {}, objectAliases: {} };
 
         const metadata = {};
         for (const element of directChildren(rootElement, 'metadata')) {
@@ -216,7 +218,63 @@
             if (name) metadata[name] = element.textContent?.trim() || '';
         }
 
-        return metadata;
+        const resourcesElement = directChildren(rootElement, 'resources')[0];
+        const meshHeights = Object.create(null);
+        const componentIds = Object.create(null);
+
+        for (const objectElement of directChildren(resourcesElement, 'object')) {
+            const objectId = safeKey(objectElement.getAttribute('id'));
+            if (!objectId) continue;
+            const verticesElement = directChildren(directChildren(objectElement, 'mesh')[0], 'vertices')[0];
+            let minZ = Number.POSITIVE_INFINITY;
+            let maxZ = Number.NEGATIVE_INFINITY;
+            for (const vertex of directChildren(verticesElement, 'vertex')) {
+                const z = Number(vertex.getAttribute('z'));
+                if (!Number.isFinite(z)) continue;
+                minZ = Math.min(minZ, z);
+                maxZ = Math.max(maxZ, z);
+            }
+            if (Number.isFinite(minZ) && Number.isFinite(maxZ)) {
+                meshHeights[objectId] = maxZ - minZ;
+            }
+
+            const componentsElement = directChildren(objectElement, 'components')[0];
+            componentIds[objectId] = directChildren(componentsElement, 'component')
+                .map(component => safeKey(component.getAttribute('objectid')))
+                .filter(Boolean);
+        }
+
+        const objectHeights = Object.create(null);
+        const objectAliases = Object.create(null);
+        const visiting = new Set();
+
+        function resolveObject(objectId) {
+            const aliases = new Set(objectId ? [String(objectId)] : []);
+            if (!objectId) return aliases;
+            if (visiting.has(objectId)) return aliases;
+            if (objectAliases[objectId]) return new Set(objectAliases[objectId]);
+
+            visiting.add(objectId);
+            for (const componentId of componentIds[objectId] || []) {
+                for (const alias of resolveObject(componentId)) aliases.add(alias);
+            }
+            visiting.delete(objectId);
+
+            objectAliases[objectId] = [...aliases];
+            return aliases;
+        }
+
+        for (const objectId of Object.keys({ ...meshHeights, ...componentIds })) {
+            const aliases = resolveObject(objectId);
+            const heights = [...aliases]
+                .map(alias => meshHeights[alias])
+                .filter(Number.isFinite);
+            if (heights.length > 0) {
+                objectHeights[objectId] = Math.max(...heights);
+            }
+        }
+
+        return { metadata, objectHeights, objectAliases };
     }
 
     function parseProjectSettings(projectSettingsContent) {
@@ -225,7 +283,12 @@
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
             throw new Error('project_settings.config must contain a JSON object');
         }
-        return parsed;
+        const safeSettings = {};
+        for (const [key, value] of Object.entries(parsed)) {
+            const normalizedKey = safeKey(key);
+            if (normalizedKey) safeSettings[normalizedKey] = value;
+        }
+        return safeSettings;
     }
 
     function getPlateNames(plates, objectId) {
@@ -235,19 +298,120 @@
             .filter(Boolean);
     }
 
+    function geometryScore(model, group) {
+        const height = Number(model.height);
+        if (!Number.isFinite(height) || height <= 0) return null;
+
+        let score = 0;
+        for (const range of group.ranges || []) {
+            const start = Number(range.minZ);
+            if (!Number.isFinite(start)) continue;
+            const tolerance = Math.max(0.2, height * 0.02);
+            if (start > height + tolerance) {
+                score += 1_000_000 + ((start - height) / Math.max(height, 1));
+            }
+        }
+        return score;
+    }
+
+    function aliasScore(model, group) {
+        const groupId = String(group.id || '');
+        const aliases = new Set((model.rangeAliases || []).map(String));
+        if (!groupId) return 4;
+        if (aliases.has(groupId)) return 0;
+        if (String(model.id) === groupId) return 1;
+        return 4;
+    }
+
+    function bestRangeAssignment(models, rangeGroups) {
+        if (models.length === 0 || rangeGroups.length === 0) return new Map();
+        const cost = rangeGroups.map(group => models.map(model => {
+            const geometry = geometryScore(model, group);
+            return {
+                geometry: geometry ?? 0,
+                alias: aliasScore(model, group),
+                hasGeometry: geometry !== null,
+            };
+        }));
+
+        let bestScore = Number.POSITIVE_INFINITY;
+        let bestAssignment = new Map();
+        const maxAssignmentDepth = Math.min(rangeGroups.length, models.length);
+
+        function search(groupIndex, usedModels, current, scoreGeometry, scoreAlias) {
+            if (groupIndex >= maxAssignmentDepth) {
+                const score = scoreGeometry * 10 + scoreAlias;
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestAssignment = new Map(current);
+                }
+                return;
+            }
+
+            const candidates = models
+                .map((model, modelIndex) => ({ model, modelIndex, candidate: cost[groupIndex][modelIndex] }))
+                .filter(item => !usedModels.has(item.modelIndex))
+                .sort((left, right) => (
+                    left.candidate.geometry - right.candidate.geometry
+                    || left.candidate.alias - right.candidate.alias
+                ));
+
+            for (const { model, modelIndex, candidate } of candidates) {
+                usedModels.add(modelIndex);
+                current.set(groupIndex, model.id);
+                search(
+                    groupIndex + 1,
+                    usedModels,
+                    current,
+                    scoreGeometry + candidate.geometry,
+                    scoreAlias + candidate.alias
+                );
+                current.delete(groupIndex);
+                usedModels.delete(modelIndex);
+            }
+        }
+
+        if (maxAssignmentDepth <= 7) {
+            search(0, new Set(), new Map(), 0, 0);
+            return bestAssignment;
+        }
+
+        const remaining = new Set(models.map((_, index) => index));
+        for (let groupIndex = 0; groupIndex < maxAssignmentDepth; groupIndex += 1) {
+            const modelIndex = [...remaining].sort((left, right) => (
+                cost[groupIndex][left].geometry - cost[groupIndex][right].geometry
+                || cost[groupIndex][left].alias - cost[groupIndex][right].alias
+            ))[0];
+            if (modelIndex === undefined) break;
+            bestAssignment.set(groupIndex, models[modelIndex].id);
+            remaining.delete(modelIndex);
+        }
+        return bestAssignment;
+    }
+
     function assignRangeGroups(models, rangeGroups) {
         const assignments = new Map();
         const assignedModels = new Set();
         const assignedGroups = new Set();
         const warnings = [];
+        const geometryAssignments = bestRangeAssignment(models, rangeGroups);
 
-        for (let index = 0; index < rangeGroups.length; index += 1) {
+        for (const [index, modelId] of geometryAssignments) {
             const group = rangeGroups[index];
-            const modelMatches = models.filter(model => String(model.id) === String(group.id));
-            if (modelMatches.length === 1 && !assignedModels.has(modelMatches[0].id)) {
-                assignments.set(modelMatches[0].id, group);
-                assignedModels.add(modelMatches[0].id);
+            const model = models.find(item => String(item.id) === String(modelId));
+            if (model) {
+                assignments.set(model.id, group);
+                assignedModels.add(model.id);
                 assignedGroups.add(index);
+                if (!model.rangeAliases?.map(String).includes(String(group.id))
+                    && String(model.id) !== String(group.id)) {
+                    const modelHeight = Number(model.height);
+                    const firstRangeStart = Number(group.ranges?.[0]?.minZ);
+                    const method = Number.isFinite(modelHeight) && Number.isFinite(firstRangeStart)
+                        ? 'model geometry'
+                        : 'best available metadata';
+                    warnings.push(`Height ranges ${group.id || '(blank)'} were matched to “${model.name}” using ${method}; verify the association before sharing the guide.`);
+                }
             }
         }
 
@@ -370,14 +534,44 @@
         return String(filename || '3MF Project').replace(/\.(3mf|zip)$/i, '');
     }
 
+    function associationMethod(model, rangeGroup) {
+        if (!rangeGroup) return 'none';
+        if (String(rangeGroup.id) === String(model.id)) return 'exact';
+        if ((model.rangeAliases || []).map(String).includes(String(rangeGroup.id))) return 'component-id';
+        if (Number.isFinite(Number(model.height))) return 'geometry';
+        return 'project-order';
+    }
+
     function buildPrintGuide({
         filename,
         globalSettings = {},
         modelSettings = { objects: [], plates: [] },
         rangeGroups = [],
-        coreMetadata = {},
+        coreModel = { metadata: {}, objectHeights: {}, objectAliases: {} },
     }) {
-        const models = modelSettings.objects || [];
+        const models = (modelSettings.objects || []).map(model => {
+            const ownAliases = [model.id, ...(model.partIds || [])]
+                .map(String)
+                .filter(Boolean);
+            const aliases = new Set(ownAliases);
+            const heights = [];
+
+            for (const alias of ownAliases) {
+                for (const coreAlias of coreModel.objectAliases?.[alias] || []) aliases.add(String(coreAlias));
+                const height = Number(coreModel.objectHeights?.[alias]);
+                if (Number.isFinite(height)) heights.push(height);
+                for (const coreAlias of coreModel.objectAliases?.[alias] || []) {
+                    const aliasHeight = Number(coreModel.objectHeights?.[coreAlias]);
+                    if (Number.isFinite(aliasHeight)) heights.push(aliasHeight);
+                }
+            }
+
+            return {
+                ...model,
+                height: heights.length > 0 ? Math.max(...heights) : null,
+                rangeAliases: [...aliases],
+            };
+        });
         const plates = modelSettings.plates || [];
         const { assignments, warnings } = assignRangeGroups(models, rangeGroups);
         const guideObjects = [];
@@ -401,9 +595,7 @@
                 baseOverrides,
                 ranges,
                 rangeGroupId: rangeGroup?.id ?? null,
-                association: rangeGroup
-                    ? (String(rangeGroup.id) === String(model.id) ? 'exact' : 'project-order')
-                    : 'none',
+                association: associationMethod(model, rangeGroup),
             });
         }
 
@@ -433,11 +625,11 @@
         }
 
         return {
-            version: 1,
+            version: 2,
             projectName: projectNameFromFilename(filename),
             sourceFilename: filename || '',
-            slicer: coreMetadata.Application || '',
-            orcaVersion: coreMetadata.OrcaSlicer || '',
+            slicer: coreModel.metadata?.Application || '',
+            orcaVersion: coreModel.metadata?.OrcaSlicer || '',
             printer: canonicalValue(globalSettings.printer_model),
             nozzleDiameter: canonicalValue(globalSettings.nozzle_diameter),
             layerHeight: canonicalValue(globalSettings.layer_height),
@@ -460,7 +652,7 @@
         const globalSettings = parseProjectSettings(projectSettingsContent);
         const modelSettings = parseModelSettings(modelSettingsContent);
         const rangeGroups = parseLayerRanges(layerRangesContent);
-        const coreMetadata = parseCoreMetadata(modelXmlContent);
+        const coreModel = parseCoreModel(modelXmlContent);
 
         if (modelSettings.objects.length === 0 && rangeGroups.length === 0) return null;
 
@@ -469,7 +661,7 @@
             globalSettings,
             modelSettings,
             rangeGroups,
-            coreMetadata,
+            coreModel,
         });
     }
 
@@ -556,6 +748,8 @@
             }
             if (object.association === 'project-order') {
                 lines.push('- **Mapping note:** Height modifiers were matched by project order. Verify this object association before sharing.');
+            } else if (object.association === 'geometry') {
+                lines.push('- **Mapping note:** Height modifiers were matched using the object’s physical Z height. Verify this object association before sharing.');
             }
 
             lines.push('', '#### Object settings', '');
@@ -606,6 +800,7 @@
         heightText,
         parseLayerRanges,
         parseModelSettings,
+        parseCoreModel,
         settingLabel,
     };
 });
