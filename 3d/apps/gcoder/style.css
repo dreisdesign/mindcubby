@@ -82,6 +82,10 @@ h1 {
     align-items: center;
 }
 
+.file-label-title {
+    white-space: nowrap;
+}
+
 .file-label-formats {
     font-size: 0.9em;
     font-weight: 600;
@@ -100,6 +104,8 @@ input[type="file"] {
     margin-top: 10px;
     font-style: italic;
     color: #666;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .hidden {
@@ -119,23 +125,34 @@ input[type="file"] {
 }
 
 .button-spacer {
-    flex-grow: 1;
+    flex: 1 1 auto;
+}
+
+.results-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 24px;
 }
 
 .reprocess-group {
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    white-space: nowrap;
+    min-width: 0;
+    margin-left: auto;
 }
 
 .process-time {
     font-size: 12px;
     color: #666;
     text-align: right;
+    max-width: 14rem;
     margin: 0;
     padding: 0;
+    overflow-wrap: anywhere;
 }
 
 button {
@@ -202,4 +219,36 @@ footer a {
 
 footer a:hover {
     text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .results-actions {
+        align-items: stretch;
+    }
+
+    .results-actions > .button-spacer {
+        display: none;
+    }
+
+    .results-actions > .secondary-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .reprocess-group {
+        flex: 1 1 100%;
+        flex-direction: column;
+        width: 100%;
+        margin-left: 0;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .process-time {
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: none;
+        text-align: left;
+    }
 }

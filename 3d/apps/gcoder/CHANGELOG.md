@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Kept the GCODER heading on one line and gave the upload control responsive padding at phone widths, preventing the title from wrapping onto overlapping lines. Clarified the primary action as “Select GCODE” with `.gcode or .3mf` directly underneath.
+- Wrapped the results actions, processed timestamp, and long restored filenames on phone widths so GCODER no longer overflows the viewport after loading a file.
 
 ### Changed
 - Renamed the public display name to **GCODER** while retaining stable `gcoder` routes, asset filenames, package identifiers, and legacy `g-coder_*` localStorage keys for compatibility.
