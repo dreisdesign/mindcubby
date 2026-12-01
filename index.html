@@ -375,7 +375,7 @@
         import '/libs/smoothie-design-system/v3.0/src/components/labs-grid.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-icon.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-footer.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=88';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=90';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-mobile-menu.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-overlay.js?v=87';
@@ -729,10 +729,11 @@
 
                 <labs-grid id="featured-3d-grid">
                     <!-- Rotater -->
-                    <labs-product-card>
-                        <img slot="image" src="/assets/logos/mindcubby--3d-apps--rotater.svg" alt="Rotater">
-                        <div slot="title">Rotater: 3D Model Visualizer &amp; Animated GIF, MP4, and PNG Exporter
-                        </div>
+                    <labs-product-card prefer-secondary>
+                        <img slot="primary" src="/assets/logos/mindcubby--3d-apps--rotater.svg" alt="Rotater logo">
+                        <img slot="secondary" src="/assets/previews/3d-apps/rotater-mobile-preview.jpg" alt="Rotater mobile app preview">
+                        <div slot="title">Rotater</div>
+                        <p slot="description">3D model visualizer with animated GIF, MP4, and PNG export tools.</p>
                         <div slot="actions">
                             <labs-button variant="primary" onclick="window.open('/3d/apps/rotater/', '_blank')">
                                 <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
@@ -742,10 +743,11 @@
                     </labs-product-card>
 
                     <!-- G-coder -->
-                    <labs-product-card>
-                        <img slot="image" src="/assets/logos/mindcubby--3d-apps--gcoder.svg" alt="G-coder">
-                        <div slot="title">G-coder: Printables Specifications &amp; Estimate Generator from Sliced
-                            G-code</div>
+                    <labs-product-card prefer-secondary>
+                        <img slot="primary" src="/assets/logos/mindcubby--3d-apps--gcoder.svg" alt="G-coder logo">
+                        <img slot="secondary" src="/assets/previews/3d-apps/gcoder-mobile-preview.jpg" alt="G-coder mobile app preview">
+                        <div slot="title">G-coder</div>
+                        <p slot="description">Generate printer specs and estimate details directly from sliced G-code files.</p>
                         <div slot="actions">
                             <labs-button variant="primary" onclick="window.open('/3d/apps/gcoder/', '_blank')">
                                 <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
@@ -755,10 +757,11 @@
                     </labs-product-card>
 
                     <!-- Spooler -->
-                    <labs-product-card>
-                        <img slot="image" src="/assets/logos/mindcubby--3d-apps--spooler.svg" alt="Spooler">
-                        <div slot="title">Spooler: 3D Printing Filament Inventory, Spool Tracker &amp; RFID
-                            Manager</div>
+                    <labs-product-card prefer-secondary>
+                        <img slot="primary" src="/assets/logos/mindcubby--3d-apps--spooler.svg" alt="Spooler logo">
+                        <img slot="secondary" src="/assets/previews/3d-apps/spooler-mobile-preview.jpg" alt="Spooler mobile app preview">
+                        <div slot="title">Spooler</div>
+                        <p slot="description">Track filament inventory, spool records, and RFID workflows in one place.</p>
                         <div slot="actions">
                             <labs-button variant="primary" onclick="window.open('/3d/apps/spooler/', '_blank')">
                                 <labs-icon slot="icon-left" name="open_in_new"></labs-icon>

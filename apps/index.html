@@ -45,7 +45,7 @@
         .page-title {
             font-family: 'Commissioner', sans-serif;
             font-weight: 900;
-            font-size: clamp(1rem, 4vw, 3.5rem);
+            font-size: clamp(1rem, 3vw, 2.4rem);
             display: flex;
             align-items: center;
             gap: clamp(0.25rem, 1vw, 0.5rem);
@@ -53,6 +53,10 @@
             color: var(--color-primary);
             margin: 0;
             text-decoration: none;
+            flex-wrap: nowrap;
+            white-space: nowrap;
+            line-height: 1;
+            min-width: 0;
         }
 
         .page-title a {
@@ -67,6 +71,8 @@
             font-size: 0.6em;
             opacity: 0.85;
             font-weight: 700;
+            white-space: nowrap;
+            display: inline-flex;
         }
 
         .header-controls {
@@ -210,7 +216,7 @@
         import '/libs/smoothie-design-system/v3.0/src/components/labs-container.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-grid.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-icon.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=88';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=90';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-overlay.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-modal-card.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=90';
@@ -254,9 +260,11 @@
 
                     <labs-grid class="app-grid">
                         <!-- Rotater -->
-                        <labs-product-card>
-                            <img slot="image" src="/assets/logos/mindcubby--3d-apps--rotater.svg" alt="Rotater">
-                            <div slot="title">Rotater:  3D Model Visualizer &amp; Animated GIF, MP4, and PNG Exporter</div>
+                        <labs-product-card prefer-secondary>
+                            <img slot="primary" src="/assets/logos/mindcubby--3d-apps--rotater.svg" alt="Rotater logo">
+                            <img slot="secondary" src="/assets/previews/3d-apps/rotater-mobile-preview.jpg" alt="Rotater mobile app preview">
+                            <div slot="title">Rotater</div>
+                            <p slot="description">3D model visualizer with animated GIF, MP4, and PNG export tools.</p>
                             <div slot="actions">
                                 <labs-button variant="primary" onclick="window.open('/3d/apps/rotater/', '_blank')">
                                     <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
@@ -266,9 +274,11 @@
                         </labs-product-card>
 
                         <!-- G-coder -->
-                        <labs-product-card>
-                            <img slot="image" src="/assets/logos/mindcubby--3d-apps--gcoder.svg" alt="G-coder">
-                            <div slot="title">G-coder:  Printables Specifications &amp; Estimate Generator from Sliced G-code</div>
+                        <labs-product-card prefer-secondary>
+                            <img slot="primary" src="/assets/logos/mindcubby--3d-apps--gcoder.svg" alt="G-coder logo">
+                            <img slot="secondary" src="/assets/previews/3d-apps/gcoder-mobile-preview.jpg" alt="G-coder mobile app preview">
+                            <div slot="title">G-coder</div>
+                            <p slot="description">Generate printer specs and estimate details directly from sliced G-code files.</p>
                             <div slot="actions">
                                 <labs-button variant="primary" onclick="window.open('/3d/apps/gcoder/', '_blank')">
                                     <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
@@ -278,9 +288,11 @@
                         </labs-product-card>
 
                         <!-- Spooler -->
-                        <labs-product-card>
-                            <img slot="image" src="/assets/logos/mindcubby--3d-apps--spooler.svg" alt="Spooler">
-                            <div slot="title">Spooler:  3D Printing Filament Inventory, Spool Tracker &amp; RFID Manager</div>
+                        <labs-product-card prefer-secondary>
+                            <img slot="primary" src="/assets/logos/mindcubby--3d-apps--spooler.svg" alt="Spooler logo">
+                            <img slot="secondary" src="/assets/previews/3d-apps/spooler-mobile-preview.jpg" alt="Spooler mobile app preview">
+                            <div slot="title">Spooler</div>
+                            <p slot="description">Track filament inventory, spool records, and RFID workflows in one place.</p>
                             <div slot="actions">
                                 <labs-button variant="primary" onclick="window.open('/3d/apps/spooler/', '_blank')">
                                     <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
@@ -297,9 +309,11 @@
 
                     <labs-grid class="app-grid">
                         <!-- Focus Timer -->
-                        <labs-product-card>
-                            <img slot="image" src="/assets/logos/mindcubby--labs-apps--focus-timer.svg" alt="Focus Timer">
-                            <div slot="title">Focus Timer:  Minimal Pomodoro timer for focused work sessions with numeric countdown</div>
+                        <labs-product-card prefer-secondary>
+                            <img slot="primary" src="/assets/logos/mindcubby--labs-apps--focus-timer.svg" alt="Focus Timer logo">
+                            <img slot="secondary" src="/assets/previews/labs-apps/focus-timer-mobile-preview.jpg" alt="Focus Timer mobile app preview">
+                            <div slot="title">Focus Timer</div>
+                            <p slot="description">Minimal Pomodoro timer for focused work sessions with a bold numeric countdown.</p>
                             <div slot="actions">
                                 <labs-button variant="primary" onclick="window.open('/labs/timer/', '_blank')">
                                     <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
@@ -309,9 +323,11 @@
                         </labs-product-card>
 
                         <!-- DailyNote -->
-                        <labs-product-card>
-                            <img slot="image" src="/assets/logos/mindcubby--labs-apps--daily-note.svg" alt="DailyNote">
-                            <div slot="title">DailyNote:  Daily scratchpad that clears at the end of each day for distraction-free notes</div>
+                        <labs-product-card prefer-secondary>
+                            <img slot="primary" src="/assets/logos/mindcubby--labs-apps--daily-note.svg" alt="DailyNote logo">
+                            <img slot="secondary" src="/assets/previews/labs-apps/daily-note-mobile-preview.jpg" alt="DailyNote mobile app preview">
+                            <div slot="title">DailyNote</div>
+                            <p slot="description">Daily scratchpad that clears at the end of each day for distraction-free notes.</p>
                             <div slot="actions">
                                 <labs-button variant="primary" onclick="window.open('/labs/note/', '_blank')">
                                     <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
@@ -321,9 +337,11 @@
                         </labs-product-card>
 
                         <!-- Tracker -->
-                        <labs-product-card>
-                            <img slot="image" src="/assets/logos/mindcubby--labs-apps--tracker.svg" alt="Tracker">
-                            <div slot="title">Tracker:  Activity and habit counter with instant timestamped event logging</div>
+                        <labs-product-card prefer-secondary>
+                            <img slot="primary" src="/assets/logos/mindcubby--labs-apps--tracker.svg" alt="Tracker logo">
+                            <img slot="secondary" src="/assets/previews/labs-apps/tracker-mobile-preview.jpg" alt="Tracker mobile app preview">
+                            <div slot="title">Tracker</div>
+                            <p slot="description">Activity and habit counter with instant timestamped event logging.</p>
                             <div slot="actions">
                                 <labs-button variant="primary" onclick="window.open('/labs/tracker/', '_blank')">
                                     <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
@@ -333,9 +351,11 @@
                         </labs-product-card>
 
                         <!-- Pad -->
-                        <labs-product-card>
-                            <img slot="image" src="/assets/logos/mindcubby--labs-apps--pad.svg" alt="Pad">
-                            <div slot="title">Pad:  Minimalist digital drawing canvas optimized for Apple Pencil and touch</div>
+                        <labs-product-card prefer-secondary>
+                            <img slot="primary" src="/assets/logos/mindcubby--labs-apps--pad.svg" alt="Pad logo">
+                            <img slot="secondary" src="/assets/previews/labs-apps/pad-mobile-preview.jpg" alt="Pad mobile app preview">
+                            <div slot="title">Pad</div>
+                            <p slot="description">Minimalist digital drawing canvas optimized for Apple Pencil and touch.</p>
                             <div slot="actions">
                                 <labs-button variant="primary" onclick="window.open('/labs/pad/', '_blank')">
                                     <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
@@ -345,9 +365,11 @@
                         </labs-product-card>
 
                         <!-- Today List -->
-                        <labs-product-card>
-                            <img slot="image" src="/assets/logos/mindcubby--labs-apps--today-list.svg" alt="Today List">
-                            <div slot="title">Today List:  Lightweight local-first daily task manager with simple prioritization</div>
+                        <labs-product-card prefer-secondary>
+                            <img slot="primary" src="/assets/logos/mindcubby--labs-apps--today-list.svg" alt="Today List logo">
+                            <img slot="secondary" src="/assets/previews/labs-apps/today-list-mobile-preview.jpg" alt="Today List mobile app preview">
+                            <div slot="title">Today List</div>
+                            <p slot="description">Lightweight local-first daily task manager with simple prioritization.</p>
                             <div slot="actions">
                                 <labs-button variant="primary" onclick="window.open('/labs/today-list/', '_blank')">
                                     <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
@@ -357,9 +379,11 @@
                         </labs-product-card>
 
                         <!-- Posts for Pause -->
-                        <labs-product-card>
-                            <img slot="image" src="/assets/logos/mindcubby--labs-apps--posts-for-pause.svg" alt="Posts for Pause">
-                            <div slot="title">Posts for Pause:  Minimalist designs encouraging mindfulness, reflection, and intentional pauses</div>
+                        <labs-product-card prefer-secondary>
+                            <img slot="primary" src="/assets/logos/mindcubby--labs-apps--posts-for-pause.svg" alt="Posts for Pause logo">
+                            <img slot="secondary" src="/assets/previews/labs-apps/posts-for-pause-mobile-preview.jpg" alt="Posts for Pause mobile app preview">
+                            <div slot="title">Posts for Pause</div>
+                            <p slot="description">Minimalist designs encouraging mindfulness, reflection, and intentional pauses.</p>
                             <div slot="actions">
                                 <labs-button variant="primary" onclick="window.open('/labs/postsforpause/', '_blank')">
                                     <labs-icon slot="icon-left" name="open_in_new"></labs-icon>

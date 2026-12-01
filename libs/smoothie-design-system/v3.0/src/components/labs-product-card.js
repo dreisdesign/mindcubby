@@ -3,14 +3,18 @@
  * Purpose-built for product showcases (Etsy-style listings)
  * 
  * Container query responsive:
- * - Narrow cards (<280px): image left, content right
- * - Wide cards (≥280px): image full-width top
+ * - Narrow cards: image full-width top
+ * - Wide cards (≥320px): image left, content right
  * 
- * @slot image - Product image (optional)
+ * @slot image - Legacy product image (optional fallback)
+ * @slot primary - Primary image (logo/cover)
+ * @slot secondary - Secondary image (app preview screenshot)
  * @slot title - Product title/name
+ * @slot description - Optional supporting description text
  * @slot actions - Action buttons (e.g., "Order on Etsy", "Buy Files")
  * 
  * @attr [no-image] - Hide image slot (useful for text-only products)
+ * @attr [prefer-secondary] - Always prioritize secondary image when both primary and secondary are provided
  * 
  * @cssprop --product-card-gap - Internal spacing (default: 1rem)
  * @cssprop --product-card-radius - Border radius (default: 0.5rem)
@@ -24,26 +28,52 @@ class LabsProductCard extends HTMLElement {
     super();
     this.attachShadow({ mode: 'open' });
     this.render();
-    this.setupVideoDetection();
+    this.slotListeners = [];
+    this.updateState = this.updateState.bind(this);
   }
 
-  setupVideoDetection() {
-    const videoSlot = this.shadowRoot.querySelector('slot[name="video"]');
-    if (videoSlot) {
-      videoSlot.addEventListener('slotchange', () => {
-        const hasVideo = this.querySelector('[slot="video"]') !== null;
-        if (hasVideo) {
-          this.setAttribute('has-video', '');
-        } else {
-          this.removeAttribute('has-video');
-        }
-      });
-      // Check on initial load
-      const hasVideo = this.querySelector('[slot="video"]') !== null;
-      if (hasVideo) {
-        this.setAttribute('has-video', '');
-      }
+  connectedCallback() {
+    this.setupSlotListeners();
+    this.updateState();
+  }
+
+  disconnectedCallback() {
+    for (const { slot, handler } of this.slotListeners) {
+      slot.removeEventListener('slotchange', handler);
     }
+    this.slotListeners = [];
+  }
+
+  setupSlotListeners() {
+    this.disconnectedCallback();
+    const slotNames = ['video', 'image', 'primary', 'secondary', 'description'];
+
+    for (const name of slotNames) {
+      const slot = this.shadowRoot.querySelector(`slot[name="${name}"]`);
+      if (!slot) continue;
+
+      const handler = this.updateState;
+      slot.addEventListener('slotchange', handler);
+      this.slotListeners.push({ slot, handler });
+    }
+  }
+
+  hasSlottedContent(slotName) {
+    return this.querySelector(`[slot="${slotName}"]`) !== null;
+  }
+
+  updateState() {
+    const hasVideo = this.hasSlottedContent('video');
+    const hasImage = this.hasSlottedContent('image');
+    const hasPrimary = this.hasSlottedContent('primary');
+    const hasSecondary = this.hasSlottedContent('secondary');
+    const hasDescription = this.hasSlottedContent('description');
+
+    this.toggleAttribute('has-video', hasVideo);
+    this.toggleAttribute('has-image', hasImage);
+    this.toggleAttribute('has-primary', hasPrimary);
+    this.toggleAttribute('has-secondary', hasSecondary);
+    this.toggleAttribute('has-description', hasDescription);
   }
 
   render() {
@@ -79,11 +109,67 @@ class LabsProductCard extends HTMLElement {
           border-radius: calc(var(--product-card-radius) * 0.5);
         }
 
-        .product-image ::slotted(*) {
+        .media {
+          width: 100%;
+          height: 100%;
+          display: none;
+        }
+
+        .media ::slotted(*) {
           width: 100%;
           height: 100%;
           object-fit: cover;
           display: block;
+        }
+
+        .media-legacy {
+          display: block;
+        }
+
+        .media-secondary {
+          align-items: center;
+          justify-content: center;
+          padding: var(--space-xs, 0.5rem);
+          box-sizing: border-box;
+        }
+
+        .phone-frame {
+          width: min(62%, 184px);
+          aspect-ratio: 9 / 16;
+          border-radius: 1.125rem;
+          border: 2px solid var(--color-outline-variant, #c8c0ff);
+          box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+          background: var(--color-surface, #fff);
+          overflow: hidden;
+        }
+
+        .phone-frame ::slotted(*) {
+          object-position: top center;
+        }
+
+        :host([has-primary]) .media-legacy,
+        :host([has-secondary]) .media-legacy {
+          display: none;
+        }
+
+        :host([has-primary]) .media-primary {
+          display: block;
+        }
+
+        :host([has-secondary]) .media-secondary {
+          display: flex;
+        }
+
+        :host([has-primary][has-secondary]) .media-primary {
+          display: none;
+        }
+
+        :host([prefer-secondary][has-secondary]) .media-primary {
+          display: none;
+        }
+
+        :host([prefer-secondary][has-secondary]) .media-secondary {
+          display: flex;
         }
 
         :host([no-image]) .product-image {
@@ -92,6 +178,13 @@ class LabsProductCard extends HTMLElement {
 
         :host([no-image]) {
           grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr;
+        }
+
+        :host([no-image]) .product-content,
+        :host([no-image]) .product-actions {
+          grid-column: 1;
+          width: 100%;
         }
 
         .product-video {
@@ -117,7 +210,7 @@ class LabsProductCard extends HTMLElement {
         }
 
         :host([has-video]) .product-image,
-        :host([has-video]) .product-title,
+        :host([has-video]) .product-content,
         :host([has-video]) .product-actions {
           display: none;
         }
@@ -128,9 +221,16 @@ class LabsProductCard extends HTMLElement {
           display: block;
         }
 
-        .product-title {
+        .product-content {
           grid-column: 1;
           grid-row: 2;
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-xs, 0.5rem);
+          min-width: 0;
+        }
+
+        .product-title {
           font-size: var(--font-size-h4, 1rem);
           font-weight: 600;
           line-height: 1.3;
@@ -144,11 +244,27 @@ class LabsProductCard extends HTMLElement {
           display: block;
         }
 
+        .product-description {
+          display: none;
+          color: var(--color-on-surface-variant, #535353);
+          font-size: var(--font-size-sm, 0.9375rem);
+          line-height: 1.4;
+          margin: 0;
+        }
+
+        .product-description ::slotted(*) {
+          margin: 0;
+        }
+
+        :host([has-description]) .product-description {
+          display: block;
+        }
+
         .product-actions {
           grid-column: 1;
           grid-row: 3;
           display: flex;
-          gap: 1rem;
+          gap: var(--space-sm, 0.75rem);
           flex-wrap: wrap;
           align-content: flex-end;
           margin-top: auto;
@@ -182,7 +298,7 @@ class LabsProductCard extends HTMLElement {
             width: var(--product-image-size);
           }
 
-          .product-title {
+          .product-content {
             grid-column: 2;
             grid-row: 1;
           }
@@ -192,19 +308,60 @@ class LabsProductCard extends HTMLElement {
             grid-row: 2;
             row-gap: calc(var(--product-card-gap) * 0.5);
           }
+
+          :host([has-primary][has-secondary]) .media-primary {
+            display: block;
+          }
+
+          :host([has-primary][has-secondary]) .media-secondary {
+            display: none;
+          }
+
+          :host([prefer-secondary][has-secondary]) .media-primary {
+            display: none;
+          }
+
+          :host([prefer-secondary][has-secondary]) .media-secondary {
+            display: flex;
+          }
+
+          :host([no-image]) {
+            grid-template-columns: 1fr;
+            grid-template-rows: auto 1fr;
+          }
+
+          :host([no-image]) .product-content,
+          :host([no-image]) .product-actions {
+            grid-column: 1;
+          }
         }
       </style>
 
       <div class="product-image">
-        <slot name="image"></slot>
+        <div class="media media-primary">
+          <slot name="primary"></slot>
+        </div>
+        <div class="media media-secondary">
+          <div class="phone-frame">
+            <slot name="secondary"></slot>
+          </div>
+        </div>
+        <div class="media media-legacy">
+          <slot name="image"></slot>
+        </div>
       </div>
 
       <div class="product-video">
         <slot name="video"></slot>
       </div>
 
-      <div class="product-title">
-        <slot name="title"></slot>
+      <div class="product-content">
+        <div class="product-title">
+          <slot name="title"></slot>
+        </div>
+        <div class="product-description">
+          <slot name="description"></slot>
+        </div>
       </div>
 
       <div class="product-actions">

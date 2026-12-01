@@ -5,6 +5,13 @@ All notable changes to G-coder will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-01
+
+### Security
+- Escaped imported G-code and 3MF setting names/values before rendering the Settings hierarchy, preventing uploaded content from becoming executable HTML.
+- Validated and sanitized session data restored from `localStorage`; unsafe object keys and malformed persisted payloads are now rejected and legacy bad state is cleared.
+- Neutralized spreadsheet formula prefixes in exported CSV cells, protecting downloaded settings files from formula injection in spreadsheet applications.
+
 ## [0.5.0] - 2026-08-15
 
 ### Added

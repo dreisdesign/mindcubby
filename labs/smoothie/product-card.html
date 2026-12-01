@@ -28,7 +28,7 @@
         import '/libs/smoothie-design-system/v3.0/src/components/labs-theme-button.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-theme-toggle.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-icon.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=87';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=90';
     </script>
 </head>
 
@@ -53,6 +53,22 @@
         </labs-header>
 
         <main>
+            <section>
+                <h2>App Preview Example (Primary + Secondary + Description)</h2>
+                <labs-grid>
+                    <labs-product-card prefer-secondary>
+                        <img slot="primary" src="/assets/logos/mindcubby--3d-apps--rotater.svg" alt="Rotater logo">
+                        <img slot="secondary" src="/assets/previews/3d-apps/rotater-mobile-preview.jpg" alt="Rotater app preview">
+                        <div slot="title">Rotater</div>
+                        <p slot="description">3D model visualizer with animated GIF, MP4, and PNG export tools.</p>
+                        <labs-button slot="actions" variant="primary">
+                            <labs-icon slot="icon-left" name="open_in_new"></labs-icon>
+                            Open App
+                        </labs-button>
+                    </labs-product-card>
+                </labs-grid>
+            </section>
+
             <section>
                 <h2>Single Button Example</h2>
                 <labs-grid>

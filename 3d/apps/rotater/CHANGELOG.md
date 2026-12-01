@@ -1,3 +1,8 @@
+## [Unreleased] - 2026-12-01
+
+### Fixed
+- **Export workspace close redraw**: Restore the frame once the export workspace finishes resizing and redraw the crop/export frame after layout settles, while preserving the existing second `syncCanvasSize()` resize pass for both open and close transitions.
+
 ## [Unreleased] - 2026-10-31
 
 ### Fixed

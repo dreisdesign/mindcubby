@@ -121,6 +121,76 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentSpecs = null;
     let currentFileContent = null;
 
+    function isSafeObjectKey(key) {
+        return typeof key === 'string' && key.length > 0 && !['__proto__', 'prototype', 'constructor'].includes(key);
+    }
+
+    function sanitizeStoredString(value, maxLength = 10000) {
+        return String(value ?? '')
+            .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+            .slice(0, maxLength);
+    }
+
+    function sanitizeStoredData(value, depth = 0) {
+        if (depth > 20) return null;
+
+        if (typeof value === 'string') {
+            return sanitizeStoredString(value);
+        }
+
+        if (typeof value === 'number') {
+            return Number.isFinite(value) ? value : null;
+        }
+
+        if (typeof value === 'boolean' || value === null) {
+            return value;
+        }
+
+        if (Array.isArray(value)) {
+            return value.slice(0, 2000).map(item => sanitizeStoredData(item, depth + 1));
+        }
+
+        if (value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+            const sanitized = {};
+            for (const [rawKey, rawVal] of Object.entries(value)) {
+                if (!isSafeObjectKey(rawKey)) continue;
+                const safeKey = sanitizeStoredString(rawKey, 120);
+                if (!isSafeObjectKey(safeKey)) continue;
+                sanitized[safeKey] = sanitizeStoredData(rawVal, depth + 1);
+            }
+            return sanitized;
+        }
+
+        return null;
+    }
+
+    function normalizeSpecsForStorage(specs) {
+        const sanitizedSpecs = sanitizeStoredData(specs);
+        if (!sanitizedSpecs || typeof sanitizedSpecs !== 'object') return null;
+
+        if (!sanitizedSpecs.hierarchy || typeof sanitizedSpecs.hierarchy !== 'object') {
+            sanitizedSpecs.hierarchy = {};
+        }
+
+        if (!sanitizedSpecs.hierarchy.global_settings || typeof sanitizedSpecs.hierarchy.global_settings !== 'object') {
+            sanitizedSpecs.hierarchy.global_settings = {};
+        }
+
+        if (!sanitizedSpecs.hierarchy.object_level_settings || typeof sanitizedSpecs.hierarchy.object_level_settings !== 'object') {
+            sanitizedSpecs.hierarchy.object_level_settings = {};
+        }
+
+        if (!Array.isArray(sanitizedSpecs.hierarchy.layer_ranges)) {
+            sanitizedSpecs.hierarchy.layer_ranges = [];
+        }
+
+        if (!Array.isArray(sanitizedSpecs.usedExtruders)) {
+            sanitizedSpecs.usedExtruders = [];
+        }
+
+        return sanitizedSpecs;
+    }
+
     // === RESTORE STATE FROM LOCALSTORAGE ===
     function restoreSession() {
         try {
@@ -128,9 +198,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const savedFilename = localStorage.getItem('g-coder_filename');
 
             if (savedSpecs && savedFilename) {
-                const specs = JSON.parse(savedSpecs);
-                currentFileName = savedFilename;
-                fileNameDisplay.textContent = savedFilename + ' (Restored)';
+                const parsedSpecs = JSON.parse(savedSpecs);
+                const specs = normalizeSpecsForStorage(parsedSpecs);
+                const safeFilename = sanitizeStoredString(savedFilename, 200);
+
+                if (!specs || !safeFilename) {
+                    throw new Error('Stored session data failed validation');
+                }
+
+                currentFileName = safeFilename;
+                fileNameDisplay.textContent = `${safeFilename} (Restored)`;
                 displayResults(specs);
             }
         } catch (e) {
@@ -143,8 +220,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function displayResults(specs) {
         currentSpecs = specs;  // Store specs globally
         const settingsHTML = generateSettingsHTML(specs);
-
-        settingsArea.innerHTML = settingsHTML;
+        settingsArea.replaceChildren();
+        const template = document.createElement('template');
+        template.innerHTML = settingsHTML;
+        settingsArea.appendChild(template.content.cloneNode(true));
 
         statusMessage.classList.add('hidden');
         resultsSection.classList.remove('hidden');
@@ -154,8 +233,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // === SAVE STATE TO LOCALSTORAGE ===
     function saveSession(specs, filename) {
         try {
-            localStorage.setItem('g-coder_specs', JSON.stringify(specs));
-            localStorage.setItem('g-coder_filename', filename);
+            const safeSpecs = normalizeSpecsForStorage(specs);
+            const safeFilename = sanitizeStoredString(filename, 200);
+
+            if (!safeSpecs || !safeFilename) {
+                throw new Error('Session payload failed validation');
+            }
+
+            localStorage.setItem('g-coder_specs', JSON.stringify(safeSpecs));
+            localStorage.setItem('g-coder_filename', safeFilename);
         } catch (e) {
             console.error('Failed to save session:', e);
         }
@@ -299,6 +385,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 2000);
     }
 
+    function sanitizeCsvCell(value) {
+        const raw = String(value ?? '');
+        const neutralized = /^[\s]*[=+\-@]/.test(raw) ? `'${raw}` : raw;
+        return neutralized.replace(/"/g, '""');
+    }
+
     // Helper function to format print time
     function formatTime(seconds) {
         if (!seconds) return null;
@@ -333,7 +425,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     for (const [subcategory, settingsList] of Object.entries(subcategories)) {
                         categorizedSettings[category][subcategory] = [];
                         for (const setting of settingsList) {
-                            if (objectSettings.hasOwnProperty(setting)) {
+                            if (Object.prototype.hasOwnProperty.call(objectSettings, setting)) {
                                 const val = objectSettings[setting];
                                 const displayValue = formatSettingValue(val, currentSpecs.usedExtruders);
                                 categorizedSettings[category][subcategory].push({ setting, value: displayValue });
@@ -413,7 +505,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (const [category, subcategories] of Object.entries(SETTING_CATEGORIES)) {
                     for (const [subcategory, settingsList] of Object.entries(subcategories)) {
                         for (const setting of settingsList) {
-                            if (objectSettings.hasOwnProperty(setting)) {
+                            if (Object.prototype.hasOwnProperty.call(objectSettings, setting)) {
                                 profileSettings[setting] = objectSettings[setting];
                             }
                         }
@@ -471,17 +563,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (row.type === 'section_header') {
                     // Add blank line before section
                     csvContent += '\n';
-                    csvContent += `${row.label}\n`;
+                    csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
                 } else if (row.type === 'category_header') {
-                    csvContent += `${row.label}\n`;
+                    csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
                 } else if (row.type === 'subcategory_header') {
-                    csvContent += `${row.label}\n`;
+                    csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
                 } else if (row.type === 'range_header') {
-                    csvContent += `${row.label}\n`;
+                    csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
                 } else if (row.type === 'setting') {
-                    // Escape quotes in values for CSV
-                    const escapedValue = String(row.value).replace(/"/g, '""');
-                    csvContent += `"${row.key}","${escapedValue}"\n`;
+                    const safeKey = sanitizeCsvCell(row.key);
+                    const safeValue = sanitizeCsvCell(row.value);
+                    csvContent += `"${safeKey}","${safeValue}"\n`;
                 }
             }
 
@@ -502,6 +594,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function escapeHtml(text) {
+        const safeText = String(text ?? '');
         const map = {
             '&': '&amp;',
             '<': '&lt;',
@@ -509,7 +602,7 @@ document.addEventListener('DOMContentLoaded', () => {
             '"': '&quot;',
             "'": '&#039;'
         };
-        return text.replace(/[&<>"']/g, m => map[m]);
+        return safeText.replace(/[&<>"']/g, m => map[m]);
     }
 
     // --- PARSING LOGIC (Ported from Python) ---
@@ -564,6 +657,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         while ((match = settingsRegex.exec(content)) !== null) {
             const key = match[1];
+            if (!isSafeObjectKey(key)) continue;
             const value = match[2].trim();
             const rawLine = match[0];  // Full extracted line
             allSettings[key] = value;
@@ -578,7 +672,9 @@ document.addEventListener('DOMContentLoaded', () => {
             // (e.g., ; OBJECT_wall_loops = 3)
             if (key.startsWith('OBJECT_')) {
                 const actualKey = key.substring(7);  // Remove 'OBJECT_' prefix
-                objectLevelSettings[actualKey] = value;
+                if (isSafeObjectKey(actualKey)) {
+                    objectLevelSettings[actualKey] = value;
+                }
             }
 
             // Map key settings to specs object for Printables output
@@ -629,8 +725,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 .filter(s => s.length > 0);
 
             for (const overrideKey of differentSettingsList) {
+                if (!isSafeObjectKey(overrideKey)) continue;
                 // Find matching settings by checking various naming conventions
-                if (allSettings[overrideKey]) {
+                if (Object.prototype.hasOwnProperty.call(allSettings, overrideKey)) {
                     objectLevelSettings[overrideKey] = allSettings[overrideKey];
                 }
                 // Also check for alternate names
@@ -900,6 +997,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const config = JSON.parse(configContent);
                 // Filter out null/empty values for cleaner display
                 for (const [key, value] of Object.entries(config)) {
+                    if (!isSafeObjectKey(key)) continue;
                     if (value !== null && value !== undefined && value !== '' && value !== []) {
                         specs.hierarchy.global_settings[key] = value;
                     }
@@ -940,7 +1038,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     options.forEach(optEl => {
                         const key = optEl.getAttribute('opt_key');
                         const value = optEl.textContent.trim();
-                        if (key && value) {
+                        if (isSafeObjectKey(key) && value) {
                             rangeData.merged_effective[key] = value;
                         }
                     });
@@ -1167,6 +1265,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return "<p>No settings found.</p>";
         }
 
+        const safe = (value) => escapeHtml(value);
         let html = '';
         let totalSettings = 0;
         let globalCount = 0;
@@ -1184,7 +1283,7 @@ document.addEventListener('DOMContentLoaded', () => {
         html += `<div style="margin-bottom: 2rem;">
             <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">Summary</h3>
             <div style="font-family: monospace; font-size: 0.9em; line-height: 1.6; color: #333;">
-                <strong>Global:</strong> ${globalCount} | <strong>Profiles:</strong> ${objectCount} | <strong>Ranges:</strong> ${rangeCount} | <strong>Total:</strong> ${totalSettings}
+                <strong>Global:</strong> ${safe(globalCount)} | <strong>Profiles:</strong> ${safe(objectCount)} | <strong>Ranges:</strong> ${safe(rangeCount)} | <strong>Total:</strong> ${safe(totalSettings)}
             </div>
         </div>`;
 
@@ -1200,7 +1299,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     for (const [subcategory, settingsList] of Object.entries(subcategories)) {
                         categorizedSettings[category][subcategory] = [];
                         for (const setting of settingsList) {
-                            if (objectSettings.hasOwnProperty(setting)) {
+                            if (Object.prototype.hasOwnProperty.call(objectSettings, setting)) {
                                 const val = objectSettings[setting];
                                 const displayValue = formatSettingValue(val, specs.usedExtruders);
                                 categorizedSettings[category][subcategory].push({ setting, value: displayValue });
@@ -1224,7 +1323,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const categoryCount = Object.values(subcategories).reduce((sum, items) => sum + items.length, 0);
 
                     html += `<div style="margin-bottom: 2rem;">
-                        <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">${category} Profile (${categoryCount})</h3>
+                        <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">${safe(category)} Profile (${safe(categoryCount)})</h3>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0; font-size: 0.9em; border-bottom: 2px solid #333; width: 100%;">
                             <div style="padding: 8px; font-weight: 600; background: #f0f0f0; border-bottom: 2px solid #333; text-align: left;">Setting</div>
                             <div style="padding: 8px; font-weight: 600; background: #f0f0f0; border-bottom: 2px solid #333; text-align: left;">Value</div>`;
@@ -1236,12 +1335,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             html += `<div style="grid-column: 1 / -1; height: 1px; background: #e0e0e0; padding: 0;"></div>`;
                         }
                         html += `<div style="grid-column: 1 / -1; padding: 6px 8px; font-size: 0.85em; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; white-space: nowrap; overflow: hidden;">
-                            ${subcategory}
+                            ${safe(subcategory)}
                         </div>`;
 
                         for (const { setting, value } of settings) {
-                            html += `<div style="padding: 6px 8px; font-family: monospace; color: #333; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${setting}</div>
-                            <div style="padding: 6px 8px; font-family: monospace; color: #666; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${value}</div>`;
+                            html += `<div style="padding: 6px 8px; font-family: monospace; color: #333; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${safe(setting)}</div>
+                            <div style="padding: 6px 8px; font-family: monospace; color: #666; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${safe(value)}</div>`;
                         }
 
                         isFirstSubcategory = false;
@@ -1261,15 +1360,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 const settingsCount = Object.keys(range.merged_effective || {}).length;
 
                 html += `<div style="margin-bottom: 2rem;">
-                    <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">Layer Range ${min_z}–${max_z}mm (${settingsCount})</h3>
+                    <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">Layer Range ${safe(min_z)}–${safe(max_z)}mm (${safe(settingsCount)})</h3>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0; font-size: 0.9em; border-bottom: 2px solid #333; width: 100%;">
                         <div style="padding: 8px; font-weight: 600; background: #f0f0f0; border-bottom: 2px solid #333; text-align: left;">Setting</div>
                         <div style="padding: 8px; font-weight: 600; background: #f0f0f0; border-bottom: 2px solid #333; text-align: left;">Value</div>`;
 
                 for (const [key, value] of Object.entries(range.merged_effective || {})) {
                     const displayValue = formatSettingValue(value, specs.usedExtruders);
-                    html += `<div style="padding: 6px 8px; font-family: monospace; color: #333; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${key}</div>
-                    <div style="padding: 6px 8px; font-family: monospace; color: #666; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${displayValue}</div>`;
+                    html += `<div style="padding: 6px 8px; font-family: monospace; color: #333; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${safe(key)}</div>
+                    <div style="padding: 6px 8px; font-family: monospace; color: #666; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${safe(displayValue)}</div>`;
                 }
                 html += `</div></div>`;
             }
@@ -1280,15 +1379,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const globalSettings = specs.hierarchy.global_settings;
             if (Object.keys(globalSettings).length > 0) {
                 html += `<div style="margin-bottom: 2rem;">
-                    <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">Global Settings (${Object.keys(globalSettings).length})</h3>
+                    <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">Global Settings (${safe(Object.keys(globalSettings).length)})</h3>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0; font-size: 0.9em; border-bottom: 2px solid #333; width: 100%;">
                         <div style="padding: 8px; font-weight: 600; background: #f0f0f0; border-bottom: 2px solid #333; text-align: left;">Setting</div>
                         <div style="padding: 8px; font-weight: 600; background: #f0f0f0; border-bottom: 2px solid #333; text-align: left;">Value</div>`;
 
                 for (const [key, value] of Object.entries(globalSettings)) {
                     const displayValue = formatSettingValue(value, specs.usedExtruders);
-                    html += `<div style="padding: 6px 8px; font-family: monospace; color: #333; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${key}</div>
-                    <div style="padding: 6px 8px; font-family: monospace; color: #666; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${displayValue}</div>`;
+                    html += `<div style="padding: 6px 8px; font-family: monospace; color: #333; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${safe(key)}</div>
+                    <div style="padding: 6px 8px; font-family: monospace; color: #666; white-space: nowrap; overflow: hidden; border-bottom: 1px solid #eee; text-align: left;">${safe(displayValue)}</div>`;
                 }
                 html += `</div></div>`;
             }
