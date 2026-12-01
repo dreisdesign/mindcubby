@@ -1,9 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {
-    buildPrintGuide,
-    generateMarkdown,
-} = require('../print-guide.js');
+const { buildPrintGuide, generateMarkdown } = require('../print-guide.js');
 
 function sampleMetadata() {
     return {
@@ -188,12 +185,28 @@ test('retains unknown slicer-specific settings instead of allow-listing keys', (
     assert.ok(cap.ranges[0].changes.some(entry => entry.key === 'future_range_setting'));
 });
 
-test('generates a copyable Markdown guide', () => {
-    const markdown = generateMarkdown(buildPrintGuide(sampleMetadata()));
+test('produces structured object summaries for export', () => {
+    const guide = buildPrintGuide(sampleMetadata());
 
-    assert.match(markdown, /# SpoolPod — Print Guide/);
-    assert.match(markdown, /### cap\.stl/);
-    assert.match(markdown, /\*\*0\.00 mm–0\.60 mm\*\*/);
+    assert.deepEqual(
+        guide.objects.map(object => object.name),
+        ['cap.stl', 'container.stl']
+    );
+    assert.equal(guide.objects[0].ranges.length, 4);
+    assert.equal(guide.objects[1].ranges.length, 4);
+    assert.equal(guide.objects[0].sourceFiles[0], 'cap.stl');
+    assert.equal(guide.objects[1].sourceFiles[0], 'container.stl');
+});
+
+test('generates a shareable Markdown setup summary', () => {
+    const metadata = sampleMetadata();
+    const markdown = generateMarkdown(buildPrintGuide(metadata), metadata.globalSettings);
+
+    assert.match(markdown, /# SpoolPod — 3MF Setup Summary/);
+    assert.match(markdown, /## cap\.stl/);
+    assert.match(markdown, /#### 0\.00 mm–0\.60 mm/);
     assert.match(markdown, /\(`wall_loops`\): 4/);
-    assert.match(markdown, /matched using the object’s physical Z height/);
+    assert.match(markdown, /#### 41\.00 mm–99\.00 mm/);
+    assert.match(markdown, /## Complete global settings/);
+    assert.match(markdown, /JSON\/CSV keep the same data/);
 });

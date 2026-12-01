@@ -114,13 +114,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const btnCopyRich = document.getElementById('btnCopyRich');
     const btnDownload = document.getElementById('btnDownload');
-    const btnExportPrintGuide = document.getElementById('btnExportPrintGuide');
+    const btnExportMarkdown = document.getElementById('btnExportMarkdown');
+    const btnExportZIP = document.getElementById('btnExportZIP');
     const btnReprocess = document.getElementById('btnReprocess');
     const processTime = document.getElementById('processTime');
 
     let currentFileName = '';
     let currentSpecs = null;
     let currentFileContent = null;
+    let currentOriginalFile = null;
 
     function isSafeObjectKey(key) {
         return typeof key === 'string' && key.length > 0 && !['__proto__', 'prototype', 'constructor'].includes(key);
@@ -208,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (specs.source_format === '3mf' && specs.print_guide?.version !== 3) {
                     clearSession();
-                    statusMessage.textContent = 'GCODER updated its 3MF mapping. Select the 3MF again to rebuild the Print Guide.';
+                    statusMessage.textContent = 'GCODER updated its 3MF mapping. Select the 3MF again to rebuild the summary.';
                     statusMessage.classList.remove('hidden');
                     return;
                 }
@@ -232,8 +234,20 @@ document.addEventListener('DOMContentLoaded', () => {
         template.innerHTML = settingsHTML;
         settingsArea.appendChild(template.content.cloneNode(true));
 
-        if (btnExportPrintGuide) {
-            btnExportPrintGuide.classList.toggle('hidden', !specs?.print_guide);
+        if (btnExportZIP) {
+            const canExportOriginal = currentOriginalFile instanceof File;
+            btnExportZIP.disabled = !canExportOriginal;
+            btnExportZIP.title = canExportOriginal
+                ? (specs?.print_guide
+                    ? 'Download Markdown, JSON, CSV, and the original 3MF together'
+                    : 'Download JSON, CSV, and the original G-code together')
+                : 'Re-select the original file to include it in a ZIP export';
+        }
+        if (btnExportMarkdown) {
+            btnExportMarkdown.disabled = !specs?.print_guide;
+            btnExportMarkdown.title = specs?.print_guide
+                ? 'Download a human-readable 3MF setup summary'
+                : 'Select a 3MF project to export its setup summary';
         }
 
         statusMessage.classList.add('hidden');
@@ -269,7 +283,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function parseCurrentFile(fileContents) {
         if (fileContents.kind === 'gcode') {
-            return parseGcode(fileContents.gcodeContent, currentFileName, null, null);
+            const specs = parseGcode(fileContents.gcodeContent, currentFileName, null, null);
+            specs.source_format = 'gcode';
+            return specs;
         }
 
         if (fileContents.kind !== '3mf') {
@@ -284,7 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
         if (!window.GCODERPrintGuide) {
-            throw new Error('GCODER print-guide parser is unavailable.');
+            throw new Error('GCODER 3MF parser is unavailable.');
         }
 
         specs.print_guide = window.GCODERPrintGuide.extractPrintGuide({
@@ -361,6 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!file) return;
 
         const extension = file.name.split('.').pop()?.toLowerCase();
+        currentOriginalFile = file;
         currentFileName = file.name;
         fileNameDisplay.textContent = file.name;
         statusMessage.textContent = 'Processing...';
@@ -389,6 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } catch (err) {
                 console.error(err);
+                currentOriginalFile = null;
                 statusMessage.textContent = 'Error processing file: ' + err.message;
                 clearSession();
             }
@@ -450,10 +468,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (previewArea) previewArea.style.display = 'none';
 
     function showToast(element, msg) {
-        const originalText = element.textContent;
-        element.textContent = msg;
+        const textNode = Array.from(element.childNodes)
+            .reverse()
+            .find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        if (!textNode) return;
+
+        const originalText = textNode.textContent;
+        textNode.textContent = ` ${msg}`;
         setTimeout(() => {
-            element.textContent = originalText;
+            textNode.textContent = originalText;
         }, 2000);
     }
 
@@ -483,6 +506,53 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!currentSpecs) return [];
 
         const rows = [];
+
+        if (currentSpecs.print_guide) {
+            rows.push({ type: 'section_header', label: 'STL Files' });
+            for (const object of currentSpecs.print_guide.objects || []) {
+                for (const sourceFile of object.sourceFiles || []) {
+                    rows.push({ type: 'setting', key: 'stl_file', value: sourceFile, section: 'STL Files' });
+                }
+            }
+
+            for (const object of currentSpecs.print_guide.objects || []) {
+                rows.push({ type: 'section_header', label: `Object: ${object.name}` });
+                rows.push({ type: 'subcategory_header', label: 'Object Overrides' });
+                for (const entry of object.baseOverrides || []) {
+                    rows.push({
+                        type: 'setting',
+                        key: entry.key,
+                        value: formatSettingValue(entry.value, currentSpecs.usedExtruders),
+                        section: `${object.name}: Object Overrides`,
+                    });
+                }
+
+                rows.push({ type: 'subcategory_header', label: 'Object Height Range Modifiers' });
+                for (const range of object.ranges || []) {
+                    const rangeLabel = `${Number(range.minZ).toFixed(2)}–${Number(range.maxZ).toFixed(2)}mm`;
+                    rows.push({ type: 'range_header', label: rangeLabel });
+                    for (const entry of range.changes || []) {
+                        rows.push({
+                            type: 'setting',
+                            key: entry.key,
+                            value: formatSettingValue(entry.value, currentSpecs.usedExtruders),
+                            section: `${object.name}: ${rangeLabel}`,
+                        });
+                    }
+                }
+            }
+
+            rows.push({ type: 'section_header', label: 'Global Settings' });
+            for (const [key, value] of Object.entries(currentSpecs.hierarchy?.global_settings || {})) {
+                rows.push({
+                    type: 'setting',
+                    key,
+                    value: formatSettingValue(value, currentSpecs.usedExtruders),
+                    section: 'Global Settings',
+                });
+            }
+            return rows;
+        }
 
         // === PROFILE SETTINGS (from object_level_settings) ===
         if (currentSpecs.hierarchy && currentSpecs.hierarchy.object_level_settings) {
@@ -560,134 +630,202 @@ document.addEventListener('DOMContentLoaded', () => {
         return rows;
     }
 
-    // Export as JSON (hierarchical, matching display)
-    const btnExportJSON = document.getElementById('btnExportJSON');
-    if (btnExportJSON) {
-        btnExportJSON.addEventListener('click', () => {
-            if (!currentSpecs) {
-                alert('No settings available. Parse a G-code file first.');
-                return;
-            }
+    function safeExportBaseName() {
+        return sanitizeStoredString(currentFileName, 200)
+            .replace(/[\\/:*?"<>|]/g, '_') || 'gcoder-export';
+    }
 
-            // Build profile settings using same categorization as display
-            const profileSettings = {};
-            if (currentSpecs.hierarchy && currentSpecs.hierarchy.object_level_settings) {
-                const objectSettings = currentSpecs.hierarchy.object_level_settings;
+    function exportObjectSummaries() {
+        return (currentSpecs?.print_guide?.objects || []).map(object => ({
+            name: object.name,
+            source_files: object.sourceFiles || [],
+            plates: object.plates || [],
+            object_overrides: Object.fromEntries(
+                (object.baseOverrides || []).map(entry => [entry.key, entry.value])
+            ),
+            height_range_modifiers: (object.ranges || []).map(range => ({
+                min_z: range.minZ,
+                max_z: range.maxZ,
+                settings: Object.fromEntries(
+                    (range.changes || []).map(entry => [entry.key, entry.value])
+                ),
+            })),
+            association: object.association || 'none',
+        }));
+    }
 
-                // Use SETTING_CATEGORIES to filter/organize (matching display exactly)
-                for (const [category, subcategories] of Object.entries(SETTING_CATEGORIES)) {
-                    for (const [subcategory, settingsList] of Object.entries(subcategories)) {
-                        for (const setting of settingsList) {
-                            if (Object.prototype.hasOwnProperty.call(objectSettings, setting)) {
-                                profileSettings[setting] = objectSettings[setting];
-                            }
+    function buildJSONExport() {
+        const profileSettings = {};
+        if (currentSpecs.hierarchy && currentSpecs.hierarchy.object_level_settings) {
+            const objectSettings = currentSpecs.hierarchy.object_level_settings;
+            for (const subcategories of Object.values(SETTING_CATEGORIES)) {
+                for (const settingsList of Object.values(subcategories)) {
+                    for (const setting of settingsList) {
+                        if (Object.prototype.hasOwnProperty.call(objectSettings, setting)) {
+                            profileSettings[setting] = objectSettings[setting];
                         }
                     }
                 }
             }
+        }
 
-            // Build layer ranges with same settings as display
-            const layerRanges = (currentSpecs.hierarchy?.layer_ranges || []).map(r => ({
-                z_range: r.z_range,
-                object_id: r.object_id || null,
-                object_name: r.object_name || null,
-                settings: r.merged_effective || {}
-            }));
+        const layerRanges = (currentSpecs.hierarchy?.layer_ranges || []).map(range => ({
+            z_range: range.z_range,
+            object_id: range.object_id || null,
+            object_name: range.object_name || null,
+            settings: range.merged_effective || {},
+        }));
 
-            // Convert to hierarchical JSON structure
-            const hierarchicalJSON = {
-                file: currentFileName,
-                slicer: currentSpecs.slicer || 'Unknown',
-                printer: currentSpecs.printer_model || 'Unknown',
-                hierarchy: {
-                    profile_settings: profileSettings,
-                    layer_ranges: layerRanges,
-                    global_settings: currentSpecs.hierarchy?.global_settings || {}
-                },
-                print_guide: currentSpecs.print_guide || null
-            };
+        return {
+            file: currentFileName,
+            source_format: currentSpecs.source_format || 'gcode',
+            object_modifiers_complete: currentSpecs.source_format === '3mf',
+            slicer: currentSpecs.slicer || 'Unknown',
+            printer: currentSpecs.printer_model || 'Unknown',
+            objects: exportObjectSummaries(),
+            mapping_warnings: currentSpecs.print_guide?.warnings || [],
+            hierarchy: {
+                profile_settings: profileSettings,
+                layer_ranges: layerRanges,
+                global_settings: currentSpecs.hierarchy?.global_settings || {},
+            },
+        };
+    }
 
-            const pureJSON = JSON.stringify(hierarchicalJSON, null, 2);
-            const blob = new Blob([pureJSON], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = currentFileName.replace(/\.(gcode|3mf)$/i, '') + '_SETTINGS.json';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+    function buildJSONContent() {
+        return JSON.stringify(buildJSONExport(), null, 2);
+    }
+
+    function buildCSVContent() {
+        const exportRows = buildHierarchicalExportData();
+        let csvContent = 'Setting,Value\n';
+
+        for (const row of exportRows) {
+            if (row.type === 'section_header') {
+                csvContent += '\n';
+                csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
+            } else if (row.type === 'category_header') {
+                csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
+            } else if (row.type === 'subcategory_header') {
+                csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
+            } else if (row.type === 'range_header') {
+                csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
+            } else if (row.type === 'setting') {
+                csvContent += `"${sanitizeCsvCell(row.key)}","${sanitizeCsvCell(row.value)}"\n`;
+            }
+        }
+        return csvContent;
+    }
+
+    function buildMarkdownContent() {
+        if (!currentSpecs?.print_guide || !window.GCODERPrintGuide) return '';
+        return window.GCODERPrintGuide.generateMarkdown(
+            currentSpecs.print_guide,
+            currentSpecs.hierarchy?.global_settings || {}
+        );
+    }
+
+    function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        URL.revokeObjectURL(url);
+    }
+
+    const btnExportJSON = document.getElementById('btnExportJSON');
+    if (btnExportJSON) {
+        btnExportJSON.addEventListener('click', () => {
+            if (!currentSpecs) {
+                alert('No settings available. Parse a .gcode or .3mf file first.');
+                return;
+            }
+
+            downloadBlob(
+                new Blob([buildJSONContent()], { type: 'application/json' }),
+                `${safeExportBaseName()}_SETTINGS.json`
+            );
             showToast(btnExportJSON, 'Downloaded!');
         });
     }
 
-    // Export as CSV (hierarchical, matching display order)
     const btnExportCSV = document.getElementById('btnExportCSV');
     if (btnExportCSV) {
         btnExportCSV.addEventListener('click', () => {
             if (!currentSpecs) {
-                alert('No settings available. Parse a G-code file first.');
+                alert('No settings available. Parse a .gcode or .3mf file first.');
                 return;
             }
 
-            const exportRows = buildHierarchicalExportData();
-
-            // Build CSV matching display structure
-            let csvContent = 'Setting,Value\n';
-
-            for (const row of exportRows) {
-                if (row.type === 'section_header') {
-                    // Add blank line before section
-                    csvContent += '\n';
-                    csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
-                } else if (row.type === 'category_header') {
-                    csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
-                } else if (row.type === 'subcategory_header') {
-                    csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
-                } else if (row.type === 'range_header') {
-                    csvContent += `"${sanitizeCsvCell(row.label)}"\n`;
-                } else if (row.type === 'setting') {
-                    const safeKey = sanitizeCsvCell(row.key);
-                    const safeValue = sanitizeCsvCell(row.value);
-                    csvContent += `"${safeKey}","${safeValue}"\n`;
-                }
-            }
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = currentFileName.replace(/\.(gcode|3mf)$/i, '') + '_SETTINGS.csv';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            downloadBlob(
+                new Blob([buildCSVContent()], { type: 'text/csv;charset=utf-8;' }),
+                `${safeExportBaseName()}_SETTINGS.csv`
+            );
             showToast(btnExportCSV, 'Downloaded!');
         });
     }
 
-    if (btnExportPrintGuide) {
-        btnExportPrintGuide.addEventListener('click', () => {
+    if (btnExportMarkdown) {
+        btnExportMarkdown.addEventListener('click', () => {
             if (!currentSpecs?.print_guide) {
-                alert('No 3MF print guide is available for this file.');
-                return;
-            }
-            if (!window.GCODERPrintGuide) {
-                alert('The print-guide exporter could not be loaded.');
+                alert('Select a 3MF project to export a structured setup summary.');
                 return;
             }
 
-            const markdown = window.GCODERPrintGuide.generateMarkdown(currentSpecs.print_guide);
-            const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = currentFileName.replace(/\.(gcode|3mf)$/i, '') + '_PRINT-GUIDE.md';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast(btnExportPrintGuide, 'Downloaded!');
+            downloadBlob(
+                new Blob([buildMarkdownContent()], { type: 'text/markdown;charset=utf-8;' }),
+                `${safeExportBaseName()}_SETUP.md`
+            );
+            showToast(btnExportMarkdown, 'Downloaded!');
+        });
+    }
+
+    if (btnExportZIP) {
+        btnExportZIP.addEventListener('click', async () => {
+            if (!currentSpecs) {
+                alert('No settings available. Parse a .gcode or .3mf file first.');
+                return;
+            }
+            if (!(currentOriginalFile instanceof File)) {
+                alert('Re-select the original file before creating a ZIP export.');
+                return;
+            }
+            if (typeof JSZip === 'undefined') {
+                alert('ZIP export could not be loaded. Refresh and try again.');
+                return;
+            }
+
+            btnExportZIP.disabled = true;
+            try {
+                const baseName = safeExportBaseName();
+                const zip = new JSZip();
+                const markdownContent = buildMarkdownContent();
+                if (markdownContent) {
+                    zip.file(`${baseName}_SETUP.md`, markdownContent);
+                }
+                zip.file(`${baseName}_SETTINGS.json`, buildJSONContent());
+                zip.file(`${baseName}_SETTINGS.csv`, buildCSVContent());
+                zip.file(currentOriginalFile.name, await currentOriginalFile.arrayBuffer(), {
+                    binary: true,
+                    compression: 'STORE',
+                });
+
+                const blob = await zip.generateAsync({
+                    type: 'blob',
+                    compression: 'DEFLATE',
+                    compressionOptions: { level: 6 },
+                });
+                downloadBlob(blob, `${baseName}_GCODER.zip`);
+                showToast(btnExportZIP, 'Downloaded!');
+            } catch (error) {
+                console.error('Failed to create ZIP export:', error);
+                alert(`Could not create ZIP export: ${error.message}`);
+            } finally {
+                btnExportZIP.disabled = !(currentOriginalFile instanceof File);
+            }
         });
     }
 
@@ -1361,84 +1499,117 @@ document.addEventListener('DOMContentLoaded', () => {
         return name;
     }
 
-    function generatePrintGuideHTML(guide) {
-        if (!guide || !Array.isArray(guide.objects) || guide.objects.length === 0) return '';
+    function renderSettingTable(entries, emptyText = 'No settings.') {
+        if (!entries || entries.length === 0) {
+            return `<p class="settings-empty">${escapeHtml(emptyText)}</p>`;
+        }
+
         const api = window.GCODERPrintGuide;
-        if (!api) return '';
+        return `
+            <table class="settings-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Setting</th>
+                        <th scope="col">Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${entries.map(entry => `
+                        <tr>
+                            <td>
+                                <span>${escapeHtml(api.settingLabel(entry.key))}</span>
+                                <code>${escapeHtml(entry.key)}</code>
+                            </td>
+                            <td>${escapeHtml(api.formatValue(entry.key, entry.value))}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
 
+    function generate3MFSummaryHTML(specs) {
+        const guide = specs.print_guide;
+        if (!guide || !Array.isArray(guide.objects) || guide.objects.length === 0) return '';
+        if (!window.GCODERPrintGuide) return '';
+
+        const api = window.GCODERPrintGuide;
         const safe = (value) => escapeHtml(value);
-        const renderSettingList = (entries, emptyText) => {
-            if (!entries || entries.length === 0) {
-                return `<p class="print-guide-empty">${safe(emptyText)}</p>`;
-            }
-            return `<ul class="print-guide-settings">${entries.map(entry => `
-                <li>
-                    <strong>${safe(api.settingLabel(entry.key))}</strong>
-                    <code>${safe(entry.key)}</code>
-                    <span>${safe(api.formatValue(entry.key, entry.value))}</span>
-                </li>
-            `).join('')}</ul>`;
-        };
-
+        const sourceFiles = guide.objects
+            .flatMap(object => object.sourceFiles?.length ? object.sourceFiles : [object.name])
+            .filter(Boolean)
+            .filter((value, index, all) => all.indexOf(value) === index);
+        const objectOverrideCount = guide.objects.reduce(
+            (total, object) => total + (object.baseOverrides?.length || 0),
+            0
+        );
+        const rangeCount = guide.objects.reduce(
+            (total, object) => total + (object.ranges?.length || 0),
+            0
+        );
+        const globalEntries = Object.entries(specs.hierarchy?.global_settings || {})
+            .map(([key, value]) => ({ key, value: String(value ?? '') }));
         const projectFacts = [
             ['Slicer', [guide.slicer, guide.orcaVersion].filter(Boolean).join(' / ')],
             ['Printer', guide.printer],
-            ['Nozzle', guide.nozzleDiameter ? `${guide.nozzleDiameter} mm` : ''],
             ['Layer height', guide.layerHeight ? `${guide.layerHeight} mm` : ''],
             ['Filament', [guide.filament, guide.filamentProfile].filter(Boolean).join(' — ')],
-            ['Profile', guide.printProfile],
         ].filter(([, value]) => value);
 
-        const objectsHTML = guide.objects.map(object => `
-            <article class="print-guide-object">
-                <div class="print-guide-object-heading">
+        const objectsHTML = guide.objects.map(object => {
+            const rangesHTML = (object.ranges || []).map(range => `
+                <section class="height-range">
+                    <h5>${safe(api.heightText(range.minZ))}–${safe(api.heightText(range.maxZ))}</h5>
+                    ${renderSettingTable(range.changes, 'No explicit settings in this range.')}
+                </section>
+            `).join('');
+
+            return `
+                <section class="object-summary">
                     <h4>${safe(object.name)}</h4>
-                    ${['project-order', 'geometry'].includes(object.association)
-                        ? '<span class="print-guide-match-note">Verify object match</span>'
+                    ${object.plates?.length > 0
+                        ? `<p class="object-meta">Plate: ${object.plates.map(safe).join(', ')}</p>`
                         : ''}
-                </div>
-                ${object.sourceFiles?.length > 0
-                    ? `<p class="print-guide-source"><strong>STL:</strong> ${object.sourceFiles.map(file => `<code>${safe(file)}</code>`).join(', ')}</p>`
-                    : ''}
-                ${object.plates?.length > 0
-                    ? `<p class="print-guide-source"><strong>Plate:</strong> ${object.plates.map(safe).join(', ')}</p>`
-                    : ''}
-                <div class="print-guide-section">
-                    <h5>Object settings</h5>
-                    ${renderSettingList(object.baseOverrides, 'Use the project defaults.')}
-                </div>
-                <div class="print-guide-section">
-                    <h5>Height modifiers</h5>
-                    ${object.ranges?.length > 0
-                        ? `<ol class="print-guide-ranges">${object.ranges.map(range => `
-                            <li>
-                                <strong>${safe(api.heightText(range.minZ))}–${safe(api.heightText(range.maxZ))}</strong>
-                                ${renderSettingList(range.changes, 'No effective change from the object or project defaults.')}
-                            </li>
-                        `).join('')}</ol>`
-                        : '<p class="print-guide-empty">No height modifiers found.</p>'}
-                </div>
-            </article>
-        `).join('');
+                    <section class="summary-group">
+                        <h5>Object Overrides</h5>
+                        ${renderSettingTable(object.baseOverrides, 'No object overrides.')}
+                    </section>
+                    <section class="summary-group">
+                        <h5>Object Height Range Modifiers</h5>
+                        ${rangesHTML || '<p class="settings-empty">No height range modifiers.</p>'}
+                    </section>
+                </section>
+            `;
+        }).join('');
 
         const warningsHTML = guide.warnings?.length > 0
-            ? `<div class="print-guide-warnings"><strong>Review:</strong><ul>${guide.warnings.map(warning => `<li>${safe(warning)}</li>`).join('')}</ul></div>`
+            ? `<aside class="summary-note"><strong>Review:</strong><ul>${guide.warnings.map(warning => `<li>${safe(warning)}</li>`).join('')}</ul></aside>`
             : '';
 
         return `
-            <section class="print-guide">
-                <div class="print-guide-heading">
-                    <div>
-                        <span class="print-guide-eyebrow">3MF print instructions</span>
-                        <h3>Print Guide</h3>
-                    </div>
-                    <span class="print-guide-object-count">${safe(guide.objects.length)} object${guide.objects.length === 1 ? '' : 's'}</span>
-                </div>
-                <div class="print-guide-facts">
-                    ${projectFacts.map(([label, value]) => `<span><strong>${safe(label)}</strong>${safe(value)}</span>`).join('')}
-                </div>
-                <p class="print-guide-intro">Import each listed raw STL, apply its object settings, then add the height modifiers from bottom to top. Leave every unlisted setting at the project default.</p>
-                <div class="print-guide-objects">${objectsHTML}</div>
+            <section class="structured-summary">
+                <h3>Summary</h3>
+                <p class="summary-counts">
+                    <strong>${safe(sourceFiles.length)}</strong> STL file${sourceFiles.length === 1 ? '' : 's'}
+                    <span aria-hidden="true"> | </span>
+                    <strong>${safe(objectOverrideCount)}</strong> object override${objectOverrideCount === 1 ? '' : 's'}
+                    <span aria-hidden="true"> | </span>
+                    <strong>${safe(rangeCount)}</strong> height range modifier${rangeCount === 1 ? '' : 's'}
+                    <span aria-hidden="true"> | </span>
+                    <strong>${safe(globalEntries.length)}</strong> global setting${globalEntries.length === 1 ? '' : 's'}
+                </p>
+                ${projectFacts.length > 0
+                    ? `<p class="summary-context">${projectFacts.map(([label, value]) => `<strong>${safe(label)}:</strong> ${safe(value)}`).join(' <span aria-hidden="true">|</span> ')}</p>`
+                    : ''}
+                <section class="summary-files">
+                    <h4>STL Files</h4>
+                    <ul>${sourceFiles.map(file => `<li><code>${safe(file)}</code></li>`).join('')}</ul>
+                </section>
+                <div class="summary-objects">${objectsHTML}</div>
+                <details class="global-settings">
+                    <summary>Global Settings <span>${safe(globalEntries.length)} entries</span></summary>
+                    ${renderSettingTable(globalEntries, 'No global settings found.')}
+                </details>
                 ${warningsHTML}
             </section>
         `;
@@ -1448,6 +1619,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!specs) {
             return "<p>No settings found.</p>";
         }
+        if (specs.print_guide) {
+            return generate3MFSummaryHTML(specs);
+        }
 
         const safe = (value) => escapeHtml(value);
         let html = '';
@@ -1455,7 +1629,6 @@ document.addEventListener('DOMContentLoaded', () => {
         let globalCount = 0;
         let objectCount = 0;
         let rangeCount = 0;
-        const printGuideHTML = generatePrintGuideHTML(specs.print_guide);
 
         if (specs.hierarchy) {
             globalCount = Object.keys(specs.hierarchy.global_settings || {}).length;
@@ -1465,6 +1638,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // === SUMMARY ===
+        if (specs.source_format === 'gcode' || /\.gcode$/i.test(specs.filename || '')) {
+            html += `<aside class="source-limitation">
+                <strong>G-code summary:</strong> This view cannot reliably reconstruct object names, per-STL overrides, or height-range modifiers. Upload the source 3MF for complete object-level instructions.
+            </aside>`;
+        }
         html += `<div style="margin-bottom: 2rem;">
             <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">Summary</h3>
             <div style="font-family: monospace; font-size: 0.9em; line-height: 1.6; color: #333;">
@@ -1579,14 +1757,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        if (!printGuideHTML) return html;
-
-        return `${printGuideHTML}
-            <details class="raw-settings">
-                <summary>Advanced raw settings <span>${safe(totalSettings + rangeCount)} entries</span></summary>
-                <div class="raw-settings-content">${html}</div>
-            </details>
-        `;
+        return html;
     }
 
     // === COPY HIERARCHY TO CLIPBOARD ===

@@ -55,13 +55,18 @@ GCODER automatically extracts and formats:
 
 ---
 
-## 3MF Print Guides
+## 3MF Hierarchy Summary
 
-GCODER can now turn OrcaSlicer/ElegooSlicer 3MF project metadata into a manual replication guide for raw STL files.
+GCODER can turn OrcaSlicer/ElegooSlicer 3MF project metadata into a concise hierarchy for raw STL files.
 
-The **Print Guide** appears above the raw settings after a compatible `.3mf` is loaded, and the **Print Guide** action downloads the same guide as Markdown.
+After a compatible `.3mf` is loaded, GCODER shows one summary in this order:
 
-For each object, GCODER communicates:
+1. STL filenames
+2. Object-level overrides
+3. Object height-range modifiers
+4. Global settings (collapsed by default)
+
+For each object, GCODER includes:
 
 - The source STL filename and plate
 - Object-level settings that differ from project defaults
@@ -71,9 +76,17 @@ For each object, GCODER communicates:
 
 The filter is intentionally agnostic: only known per-range boilerplate (`extruder` and unchanged `layer_height`) is removed. Explicit non-boilerplate values and unknown slicer/vendor keys are retained, even when they match an object-level default. Values such as `wall_loops`, `sparse_infill_density`, and `top_shell_layers` remain visible by exact technical key as well as readable label.
 
-GCODER reads `Metadata/project_settings.config`, `Metadata/model_settings.config`, and `Metadata/layer_config_ranges.xml`. A plate G-code entry is optional for print-guide generation, so project-only 3MF exports work without first slicing to disk.
+GCODER reads `Metadata/project_settings.config`, `Metadata/model_settings.config`, and `Metadata/layer_config_ranges.xml`. A plate G-code entry is optional for hierarchy extraction, so project-only 3MF exports work without first slicing to disk.
 
 Range groups are matched with object/part IDs and the physical Z height of each mesh. If a vendor file uses a wrapper ID that differs from the mesh/modifier ID, GCODER prefers the physically plausible object and shows a review note rather than silently relying on list order.
+
+Object names, object overrides, and complete height modifiers are a **3MF-only** guarantee. `.gcode` remains useful for global/effective slicer settings, but G-code cannot reliably preserve the structured per-STL relationships required to reconstruct this hierarchy.
+
+The on-screen summary is duplicated as a `_SETUP.md` file for sharing in documentation or marketplace descriptions. The Markdown keeps the readable hierarchy first and includes complete global settings in a collapsible section. JSON/CSV retain the same data in structured form for AI-assisted troubleshooting.
+
+Export names retain the uploaded extension, for example `cube.3mf_SETUP.md`, `cube.3mf_SETTINGS.json`, and `cube.gcode_SETTINGS.csv`. **Export ZIP** packages Markdown (for 3MF), JSON, CSV, and the exact original upload together. Because the original file is intentionally not stored in `localStorage`, ZIP export requires re-selecting the source after a page restore.
+
+For handoff, a recipient can either import the original 3MF as a slicer project for the closest direct parity or use the raw STLs plus `_SETUP.md` to recreate the relevant object and height-range settings manually.
 
 Stable route and data identifiers remain unchanged:
 
@@ -88,7 +101,7 @@ Stable route and data identifiers remain unchanged:
 - **Cura** – Standard export format
 - **PrusaSlicer** – RepRap G-code format
 - **SuperSlicer** – PrusaSlicer derivative
-- **OrcaSlicer** – Full support including sparse infill, spiral mode, and object-level settings
+- **OrcaSlicer/ElegooSlicer `.3mf`** – Full structured support for STL names, per-object overrides, and height-range modifiers
 
 The tool automatically detects the slicer and parses the appropriate metadata comments.
 
@@ -119,8 +132,11 @@ The tool automatically detects the slicer and parses the appropriate metadata co
 
 ## Key Features
 
-### Object-Level Settings Support
-GCODER correctly handles **object-level settings overrides** from post-processing scripts (indicated by `OBJECT_*` prefixes in G-code). For example:
+### Structured 3MF Object Settings
+
+For complete per-object reconstruction, use the source `.3mf`. GCODER maps each STL to its object overrides and height-range modifiers.
+
+GCODER can also read limited **`OBJECT_*`** comments from specially prepared G-code. Those comments do not reliably preserve object names or complete range relationships, so they should not be treated as a full replacement for a 3MF:
 - Wall layers (perimeters) can be set differently per object
 - Top/bottom shell layers respect object-level overrides
 - Fuzzy skin and seam position settings are applied per-object

@@ -8,10 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-12-01
 
 ### Added
-- Added an **on-device 3MF Print Guide** for OrcaSlicer/ElegooSlicer project files. GCODER now maps named STL objects to height-range modifiers, filters boilerplate values, preserves every modifier boundary, shows the guide above raw settings, and downloads a readable Markdown guide.
+- Added an **on-device 3MF hierarchy summary** for OrcaSlicer/ElegooSlicer project files. GCODER now maps named STL objects to height-range modifiers, filters boilerplate values, and preserves every modifier boundary before global settings.
 - Added geometry-aware and component-ID range mapping so modifier groups remain attached to the correct STL even when OrcaSlicer range IDs do not match wrapper object IDs.
-- Invalidated older persisted 3MF print-guide sessions so a one-time re-upload recomputes corrected object/range associations.
+- Invalidated older persisted 3MF hierarchy sessions so a one-time re-upload recomputes corrected object/range associations.
 - Preserved every original height-range boundary and explicit non-boilerplate range option instead of merging adjacent ranges or hiding values inherited from the object defaults.
+- Added **Export MD** for shareable 3MF setup instructions and **Export ZIP**, which contains Markdown (3MF), JSON, CSV, and the exact original upload. Export names now retain `.gcode` or `.3mf`.
 
 ### Security
 - Escaped imported G-code and 3MF setting names/values before rendering the Settings hierarchy, preventing uploaded content from becoming executable HTML.

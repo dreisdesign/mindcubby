@@ -679,89 +679,108 @@
         return normalized;
     }
 
-    function settingMarkdown(entry) {
-        return `- **${settingLabel(entry.key)}** (\`${entry.key}\`): ${settingValueText(entry.key, entry.value)}`;
+    function markdownInline(value) {
+        return String(value ?? '')
+            .replace(/\\/g, '\\\\')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/([*_`[\]])/g, '\\$1')
+            .replace(/\r?\n/g, ' ')
+            .trim();
     }
 
-    function markdownEscape(value) {
-        return String(value ?? '').replace(/\\/g, '\\\\').replace(/\n/g, ' ').trim();
+    function markdownCode(value) {
+        return String(value ?? '').replace(/`/g, '\\`').replace(/\r?\n/g, ' ').trim();
     }
 
-    function generateMarkdown(guide) {
+    function markdownSetting(entry) {
+        return `- **${markdownInline(settingLabel(entry.key))}** (\`${markdownCode(entry.key)}\`): ${markdownInline(settingValueText(entry.key, entry.value))}`;
+    }
+
+    function generateMarkdown(guide, globalSettings = {}) {
         if (!guide) return '';
 
         const lines = [
-            `# ${markdownEscape(guide.projectName)} — Print Guide`,
+            `# ${markdownInline(guide.projectName)} — 3MF Setup Summary`,
             '',
-            `Generated from \`${markdownEscape(guide.sourceFilename)}\` by GCODER.`,
+            `Generated from \`${markdownCode(guide.sourceFilename)}\` by GCODER.`,
             '',
             '## Project setup',
         ];
 
-        if (guide.slicer || guide.orcaVersion) {
-            lines.push(`- **Slicer:** ${[guide.slicer, guide.orcaVersion].filter(Boolean).map(markdownEscape).join(' / ')}`);
+        const projectLines = [
+            ['Slicer', [guide.slicer, guide.orcaVersion].filter(Boolean).join(' / ')],
+            ['Printer', guide.printer],
+            ['Nozzle', guide.nozzleDiameter ? `${guide.nozzleDiameter} mm` : ''],
+            ['Layer height', guide.layerHeight ? `${guide.layerHeight} mm` : ''],
+            ['Filament', [guide.filament, guide.filamentProfile].filter(Boolean).join(' — ')],
+            ['Print profile', guide.printProfile],
+        ];
+        for (const [label, value] of projectLines) {
+            if (value) lines.push(`- **${label}:** ${markdownInline(value)}`);
         }
-        if (guide.printer) lines.push(`- **Printer:** ${markdownEscape(guide.printer)}`);
-        if (guide.nozzleDiameter) lines.push(`- **Nozzle:** ${markdownEscape(guide.nozzleDiameter)} mm`);
-        if (guide.layerHeight) lines.push(`- **Default layer height:** ${markdownEscape(guide.layerHeight)} mm`);
-        if (guide.filament) lines.push(`- **Filament:** ${[guide.filament, guide.filamentProfile].filter(Boolean).map(markdownEscape).join(' — ')}`);
-        if (guide.printProfile) lines.push(`- **Print profile:** ${markdownEscape(guide.printProfile)}`);
 
-        lines.push('', '## Replication steps', '');
-        lines.push('1. Import each raw STL listed below into the slicer.');
-        lines.push('2. Apply the object-level settings exactly as listed.');
-        lines.push('3. Add each height range modifier in ascending Z order and enter the listed changes.');
-        lines.push('4. Leave every unlisted setting at the stated project default.');
-        lines.push('', '## Objects', '');
+        lines.push('', '## STL files', '');
+        for (const object of guide.objects || []) {
+            const sourceFiles = object.sourceFiles?.length ? object.sourceFiles : [object.name];
+            for (const sourceFile of sourceFiles) {
+                lines.push(`- \`${markdownCode(sourceFile)}\`${object.plates?.length ? ` — plate: ${markdownInline(object.plates.join(', '))}` : ''}`);
+            }
+        }
 
         for (const object of guide.objects || []) {
-            lines.push(`### ${markdownEscape(object.name)}`, '');
-            if (object.sourceFiles.length > 0) {
-                lines.push(`- **Raw STL:** ${object.sourceFiles.map(file => `\`${markdownEscape(file)}\``).join(', ')}`);
-            }
-            if (object.plates.length > 0) {
-                lines.push(`- **Plate:** ${object.plates.map(markdownEscape).join(', ')}`);
-            }
-            if (object.association === 'project-order') {
-                lines.push('- **Mapping note:** Height modifiers were matched by project order. Verify this object association before sharing.');
-            } else if (object.association === 'geometry') {
-                lines.push('- **Mapping note:** Height modifiers were matched using the object’s physical Z height. Verify this object association before sharing.');
-            }
-
-            lines.push('', '#### Object settings', '');
-            if (object.baseOverrides.length === 0) {
-                lines.push('- Use the project defaults.');
+            lines.push('', `## ${markdownInline(object.name)}`, '', '### Object overrides', '');
+            if (object.baseOverrides?.length) {
+                object.baseOverrides.forEach(entry => lines.push(markdownSetting(entry)));
             } else {
-                object.baseOverrides.forEach(entry => lines.push(settingMarkdown(entry)));
+                lines.push('- No object overrides.');
             }
 
-            lines.push('', '#### Height modifiers', '');
-            if (object.ranges.length === 0) {
-                lines.push('- No height modifiers were found for this object.');
+            lines.push('', '### Object height range modifiers', '');
+            if (!object.ranges?.length) {
+                lines.push('- No height range modifiers.');
             }
-
-            for (const range of object.ranges) {
-                lines.push(`**${heightText(range.minZ)}–${heightText(range.maxZ)}**`, '');
-                if (range.changes.length === 0) {
-                    lines.push('- No effective change from the object/project defaults; this modifier may be unnecessary.');
+            for (const range of object.ranges || []) {
+                lines.push(`#### ${heightText(range.minZ)}–${heightText(range.maxZ)}`, '');
+                if (range.changes?.length) {
+                    range.changes.forEach(entry => lines.push(markdownSetting(entry)));
                 } else {
-                    range.changes.forEach(entry => lines.push(settingMarkdown(entry)));
+                    lines.push('- No explicit settings in this range.');
                 }
                 lines.push('');
             }
         }
 
-        if (guide.projectDefaults.length > 0) {
+        if (guide.projectDefaults?.length) {
             lines.push('## Referenced project defaults', '');
-            guide.projectDefaults.forEach(entry => lines.push(settingMarkdown(entry)));
+            guide.projectDefaults.forEach(entry => lines.push(markdownSetting(entry)));
         }
 
-        if (guide.warnings.length > 0) {
+        const globalEntries = Object.entries(globalSettings)
+            .map(([key, value]) => ({ key, value }))
+            .filter(entry => safeKey(entry.key));
+        if (globalEntries.length > 0) {
+            lines.push(
+                '',
+                '## Complete global settings',
+                '',
+                `<details>`,
+                `<summary>${globalEntries.length} settings</summary>`,
+                ''
+            );
+            globalEntries.forEach(entry => lines.push(markdownSetting(entry)));
+            lines.push('', '</details>');
+        }
+
+        if (guide.warnings?.length) {
             lines.push('', '## Review notes', '');
-            guide.warnings.forEach(warning => lines.push(`- ${markdownEscape(warning)}`));
+            guide.warnings.forEach(warning => lines.push(`- ${markdownInline(warning)}`));
         }
 
-        lines.push('', '> Generated locally in GCODER. Verify the final sliced preview before printing.');
+        lines.push(
+            '',
+            '> Object-level fidelity is based on the source 3MF. JSON/CSV keep the same data in structured form for troubleshooting or AI analysis.'
+        );
         return `${lines.join('\n').trim()}\n`;
     }
 
