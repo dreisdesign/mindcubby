@@ -1,4 +1,4 @@
-#### <img src="3d/apps/mindcubby-logo.png" width="128">
+#### <img src="assets/logos/mindcubby--official-icecream-logo.png" width="128">
 # MindCubby
 
 #### [<img src="3d/apps/rotater/rotater.png" width="128">](https://dreisdesign.github.io/mindcubby/3d/apps/rotater/)
@@ -14,7 +14,7 @@
 
 ---
 
-#### [<img src="3d/apps/gcoder/gcoder.png" width="128">](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
+#### [<img src="3d/apps/gcoder/assets/branding/gcoder.png" width="128">](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
 **GCODER: Extract G-code settings and portable 3MF setup guides.**
 
 #### [**Try GCODER Now**](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
@@ -35,9 +35,9 @@
 
 ---
 
-## Labs
+## Apps
 
-Experimental tools and applications exploring different workflows and features.
+Browser-based tools and applications exploring different workflows and features. The links below retain legacy routes until the website-consolidation URL migration is deployed.
 
 #### [**Timer**](https://mindcubby.com/labs/timer/)
 Simple, elegant interval timer for focused work sessions
@@ -57,10 +57,10 @@ Daily task list that resets each morning
 #### [**Posts for Pause**](https://mindcubby.com/labs/postsforpause/)
 Minimalist designs encouraging mindfulness and reflection. An original collection by Dan Reis exploring stress, awareness, kindness, and living in the moment.
 
-**Migration complete:** `postsforpause.com` now redirects to `mindcubby.com/labs/postsforpause/` via 301 redirect.
+**Legacy domain status:** the `postsforpause.com` root redirects to the current MindCubby path, but deep pages are still hosted from the old domain. A renewal/catch-all-redirect decision is required before the domain expires.
 
 #### [**Smoothie Design System**](https://mindcubby.com/smoothie/)
-Component library and design documentation for the Labs design system
+Component library and design documentation for the Smoothie design system
 
 ---
 
@@ -70,12 +70,13 @@ Component library and design documentation for the Labs design system
 Logos are centralized in `assets/logos/` for consistent management:
 ```
 assets/logos/
-├── 3d-apps/          # 3D Creator Tools app icons
-├── labs-apps/        # Labs applications icons  
-└── design-system/    # Smoothie Design System logo
+├── mindcubby--*.{svg,png}  # Active brand and app assets
+└── _archive/               # Ignored local-only source/export history
 ```
 
-All app logos are SVG format for responsive scaling across different screen sizes and contexts (homescreen, browser tabs, etc.).
+Active app logos generally use SVG for responsive scaling, with PNG variants where PWA and browser requirements need raster sizes.
+
+The current usage audit and archive candidates are documented in [assets/logos/README.md](assets/logos/README.md).
 
 ---
 
@@ -116,12 +117,12 @@ When a PNG exists under that directory, the pre-commit hook:
 
 Run `npm run optimize-previews` to optimize every local preview PNG without committing. FFmpeg must be installed.
 
-### Labs Apps Architecture
+### Smoothie App Architecture
 
-All Labs apps (Timer, Note, Pad, Tracker, Today-list) have been migrated to **Smoothie Design System v3.0**, a lightweight web component library with automatic theme management, intelligent service worker caching, and git-based version control.
+The productivity apps (Timer, Note, Pad, Tracker, and Today List) use **Smoothie Design System v3.0**, a lightweight web component library with theme management and app-specific service-worker behavior. Their current `/labs/` URLs are implementation-era legacy routes scheduled for website consolidation.
 
 **Quick Start:**
-- See **[SMOOTHIE-SYSTEM-GUIDE.md](labs/SMOOTHIE-SYSTEM-GUIDE.md)** for complete system documentation
+- See the [Smoothie contributor guides](docs/guides/smoothie/README.md) for system documentation and quick references
 - Component registration patterns, CSS token system, and service worker caching strategy
 - Best practices for future feature development
 - Troubleshooting common issues
@@ -140,6 +141,8 @@ All Labs apps (Timer, Note, Pad, Tracker, Today-list) have been migrated to **Sm
 The `3d/scripts/` folder contains local development scripts, Blender files, and build artifacts. This folder is **not tracked in the public repository** to keep the repo size lean. These files are preserved locally for development purposes.
 
 If cloning this repo, you'll need to recreate any project-specific scripts from the source documentation or configuration files.
+
+Repository-level scripts are documented in [scripts/README.md](scripts/README.md). Current project plans and the idea roadmap start at [docs/README.md](docs/README.md).
 
 ---
 
