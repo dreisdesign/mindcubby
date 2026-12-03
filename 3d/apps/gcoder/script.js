@@ -212,9 +212,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!specs || !safeFilename) {
                     throw new Error('Stored session data failed validation');
                 }
-                if (specs.source_format === '3mf' && specs.print_guide?.version !== 3) {
+                if (specs.source_format === '3mf' && specs.print_guide?.version !== 4) {
                     clearSession();
-                    statusMessage.textContent = 'GCODER updated its 3MF mapping. Select the 3MF again to rebuild the summary.';
+                    statusMessage.textContent = 'GCODER updated its 3MF summary. Select the 3MF again to rebuild the summary.';
                     statusMessage.classList.remove('hidden');
                     return;
                 }

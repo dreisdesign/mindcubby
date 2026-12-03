@@ -608,7 +608,7 @@
         }
 
         return {
-            version: 3,
+            version: 4,
             projectName: projectNameFromFilename(filename),
             sourceFilename: filename || '',
             slicer: coreModel.metadata?.Application || '',

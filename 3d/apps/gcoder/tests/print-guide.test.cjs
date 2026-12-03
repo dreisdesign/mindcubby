@@ -129,7 +129,7 @@ test('maps height ranges to objects using component-aware geometry', () => {
     const cap = guide.objects.find(object => object.id === '4');
     const container = guide.objects.find(object => object.id === '2');
 
-    assert.equal(guide.version, 3);
+    assert.equal(guide.version, 4);
     assert.equal(cap.association, 'geometry');
     assert.equal(cap.rangeGroupId, '2');
     assert.equal(container.association, 'component-id');
