@@ -271,9 +271,9 @@ font-size: clamp(12px, 1.8vw, 14px);
   - **Note**: Codes are firmware-specific; incorrect codes or wrong firmware selection will cause printer to show wrong material
 - **Color encoding** (Page 14): RGB hex value (6 digits) + padding (`RRGGBB00`)
 - **Output format**: Comma-space separated page writes (e.g., `A2:04:0103A00C, A2:05:34030FD1, ...`)
-- **Verification**: Use [PRINTER-MENU-VERIFICATION.md](./PRINTER-MENU-VERIFICATION.md) to verify your printer's actual menu order
+- **Verification**: Use [printer menu verification](../reference/printer-menu-verification.md) to verify your printer's actual menu order
 - **Sources**: 
-  - Official Elegoo-RFID-HEX-FILAMENT-CODES.md (Elegoo firmware reference)
+  - [Official Elegoo RFID hex reference](../reference/elegoo-rfid-hex-filament-codes.md)
   - User testing and community feedback (Generic firmware variants)
 
 ### Real-Time Preview (v1.0.1)

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 
 /**
- * Validate that CSV files and SPOOLER code config match
- * Run: node validate-config.cjs
+ * Archived duplicate validator. The CommonJS .cjs copy was previously the
+ * intended runner, but both versions predate the current config syntax.
  */
 
 const fs = require('fs');
 const path = require('path');
+const appRoot = path.resolve(__dirname, '../..');
 
 // Parse CSV file
 function parseCSV(filePath) {
@@ -126,9 +127,9 @@ function compare(csvData, config, configName) {
 try {
     console.log('🔍 Validating SPOOLER config against CSV files...\n');
 
-    const htmlPath = path.join(__dirname, 'index.html');
-    const genericCsvPath = path.join(__dirname, 'CSV', 'COMPLETE-MATERIAL-REFERENCE_GENERIC csv 5f1d26cb4d86839da51381c82f16af1d.csv');
-    const elegooCsvPath = path.join(__dirname, 'CSV', 'COMPLETE-MATERIAL-REFERENCE_ELEGOO csv 3cad26cb4d8680b8959dc6eea48c37c0.csv');
+    const htmlPath = path.join(appRoot, 'index.html');
+    const genericCsvPath = path.join(appRoot, 'data', 'reference', 'materials-generic.csv');
+    const elegooCsvPath = path.join(appRoot, 'data', 'reference', 'materials-elegoo.csv');
 
     // Parse CSVs
     const genericCsv = parseCSV(genericCsvPath);

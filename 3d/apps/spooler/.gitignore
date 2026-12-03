@@ -24,4 +24,5 @@ dist/
 build/
 
 # Archives
-_ARCHIVE/
+_ARCHIVE/  # Legacy casing support
+_archive/  # Canonical local archive casing

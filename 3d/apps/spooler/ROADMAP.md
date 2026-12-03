@@ -99,7 +99,7 @@ PLA,Rapid PLA+,#FF5733,A2:04:0103A00C A2:05:34030FD1 ...,03:28 PM
 - Use Smoothie buttons, inputs, cards, layout components
 - Modernize without breaking existing NFC functionality
 
-**Phase Strategy:**
+**Migration sequence:**
 1. v1.1 – Smoothie token adoption (colors, spacing)
 2. v1.2 – Component migration (buttons, inputs, cards)
 3. v2.0 – Full design refresh with inventory features

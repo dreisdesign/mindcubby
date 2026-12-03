@@ -1,4 +1,7 @@
 # Spooler App - Chat History Cross-Check Review (CORRECTED)
+
+> **ARCHIVED / HISTORICAL**
+> This records a past validation review. Current supported behavior and open work are in the [README](../../README.md) and [ROADMAP](../../ROADMAP.md).
 **Date:** Fri Aug 30 11:00 AM  
 **Status:** ✅ LOGIC CORRECT — Documentation Already Accurate
 

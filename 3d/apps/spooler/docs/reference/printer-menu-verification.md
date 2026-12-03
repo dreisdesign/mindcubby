@@ -9,7 +9,7 @@
 ## Quick Start: Use the Comparison Spreadsheet
 
 **👉 Open this file in Excel/Google Sheets/Numbers:**
-- [FIRMWARE-COMPARISON.csv](./FIRMWARE-COMPARISON.csv) — Side-by-side comparison of Elegoo vs Generic firmware menus
+- [FIRMWARE-COMPARISON.csv](./firmware-comparison.csv) — Side-by-side comparison of Elegoo vs Generic firmware menus
 
 **Columns:**
 1. **Position** — Menu slot on the printer (1-16)
@@ -95,10 +95,10 @@ When you select "Rapid PLA+":
 
 ## Files in This Folder
 
-- **[FIRMWARE-COMPARISON.csv](./FIRMWARE-COMPARISON.csv)** — Main comparison spreadsheet (open in Excel/Sheets)
+- **[firmware-comparison.csv](./firmware-comparison.csv)** — Main comparison spreadsheet (open in Excel/Sheets)
 - **[printer-menu-verification.csv](./printer-menu-verification.csv)** — Simple single-firmware checklist
-- **[PRINTER-MENU-VERIFICATION.md](./PRINTER-MENU-VERIFICATION.md)** — This file (instructions)
-- **[Elegoo-RFID-HEX-FILAMENT-CODES.md](./Elegoo-RFID-HEX-FILAMENT-CODES.md)** — Official Elegoo firmware reference
+- **[printer-menu-verification.md](./printer-menu-verification.md)** — This file (instructions)
+- **[elegoo-rfid-hex-filament-codes.md](./elegoo-rfid-hex-filament-codes.md)** — Official Elegoo firmware reference
 
 ---
 

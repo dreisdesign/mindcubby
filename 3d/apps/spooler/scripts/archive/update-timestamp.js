@@ -9,13 +9,14 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+// Archived incomplete duplicate. Kept for history only; use ../update-timestamp.mjs.
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 minute: '2-digit',
     hour12: true
 }).replace(',', '');
 
-const filePath = path.join(__dirname, 'index.html');
+const filePath = path.join(__dirname, '..', '..', 'index.html');
 
 // Read the HTML file
 let content = fs.readFileSync(filePath, 'utf-8');

@@ -1,4 +1,7 @@
 # Spooler App - Final Cross-Check Summary
+
+> **ARCHIVED / HISTORICAL**
+> This is a completed testing snapshot, not a current test command or support guarantee. See the [README](../../README.md) and reference material under `docs/reference/`.
 **Date:** Fri Aug 30  
 **Status:** ✅ All 16 Materials Verified & Working
 
@@ -171,7 +174,7 @@ PET  (position 16) → prefix 0F
 ## Old Documentation Removed
 
 - ✅ Deleted: `REVIEW_CHAT_CROSS_CHECK.md` (original, incorrect analysis)
-- ✅ Kept: `REVIEW_CHAT_CROSS_CHECK_CORRECTED.md` (accurate reference)
+- ✅ Kept as `review-cross-check.md` in this archive
 
 ---
 

@@ -57,12 +57,15 @@ Track filament inventory using NFC tags. Write spool info to tags, log usage, ex
 
 ## Documentation
 
-- **[Complete Material Reference](./COMPLETE-MATERIAL-REFERENCE.csv)** – **START HERE:** All 16 material types with all available variants (Type, Name, hex codes, descriptions)
-- **[Firmware Comparison](./FIRMWARE-COMPARISON.csv)** – Side-by-side Elegoo vs Generic menu comparison
-- **[Printer Menu Verification](./PRINTER-MENU-VERIFICATION.md)** – Guide to verify your printer's menu order matches the firmware configuration
-- **[Design Decisions](./DESIGN-DECISIONS.md)** – UX & styling rationale, technical decisions, architecture notes
-- **[Elegoo RFID Codes](./Elegoo-RFID-HEX-FILAMENT-CODES.md)** – Official firmware material/variant mappings
+- **[Generic material reference](./data/reference/materials-generic.csv)** – Complete printer-menu material and variant reference
+- **[Elegoo material reference](./data/reference/materials-elegoo.csv)** – Elegoo-brand subset used by the app
+- **[Firmware comparison](./docs/reference/firmware-comparison.csv)** – Side-by-side Elegoo vs Generic menu comparison
+- **[Printer menu verification](./docs/reference/printer-menu-verification.md)** – Guide to verify the printer's menu order
+- **[Design decisions](./docs/guides/design-decisions.md)** – UX, technical, and architecture rationale
+- **[Elegoo RFID codes](./docs/reference/elegoo-rfid-hex-filament-codes.md)** – Firmware material/variant mappings
 - **[Roadmap](./ROADMAP.md)** – Planned features and improvements
+- **[Documentation index](./docs/README.md)** – Guides, source references, and archived validation notes
+- **[Script index](./scripts/README.md)** – Active and archived developer utilities
 
 ---
 

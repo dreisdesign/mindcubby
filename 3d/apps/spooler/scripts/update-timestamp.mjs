@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const appRoot = path.resolve(__dirname, '..');
 
 // Generate timestamp in format: "Fri Aug 28 12:29 PM"
 const date = new Date().toLocaleString('en-US', {
@@ -17,7 +18,7 @@ const date = new Date().toLocaleString('en-US', {
     hour12: true
 }).split(',').join('').trim();
 
-const filePath = path.join(__dirname, 'index.html');
+const filePath = path.join(appRoot, 'index.html');
 
 // Read the HTML file
 let content = fs.readFileSync(filePath, 'utf-8');
