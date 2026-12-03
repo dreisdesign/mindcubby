@@ -1,27 +1,29 @@
-# Labs Public Homepage & Apps
+# Productivity Apps
 
-Welcome to the Labs suite of productivity web applications and design system.
+Welcome to the MindCubby productivity web applications and the Smoothie design system.
 
 ## 🌐 Live Apps
 
-- [Labs Homepage](https://dreisdesign.github.io/labs/)
-- [Focus Timer](https://dreisdesign.github.io/labs/timer/) — Minimal, distraction-free Pomodoro timer with bold numeric countdown, modular overlays for reset confirmation, and seamless theme support. Optimized for desktop and mobile, with installable PWA and offline support.
-- [Daily Tracker](https://dreisdesign.github.io/labs/tracker/)
-- [Daily Note](https://dreisdesign.github.io/labs/note/)
-- [Today List](https://dreisdesign.github.io/labs/today-list/)
-- [Design System (Storybook)](https://dreisdesign.github.io/labs/design-system/)
+- [Apps catalog](../apps/)
+- Focus Timer — Minimal, distraction-free Pomodoro timer with modular overlays and PWA support.
+- Tracker
+- DailyNote
+- Pad
+- Today List
+- Posts for Pause
+- [Smoothie Design System](../smoothie/)
 
 ## About
 
-Labs is a collection of modern, responsive productivity apps and a shared design system. All apps are installable as PWAs and optimized for desktop and mobile.
+The productivity collection uses shared Smoothie components. The current `/labs/` runtime paths are legacy implementation paths that the website-consolidation workstream will migrate without changing app storage keys.
 
 ## Documentation
 
 **For Developers:**
-- [Development Workflow](DEVELOPMENT.md) — Local setup, build process, deployment
-- [Global Monorepo README](../README.md) — Project structure and overview
-- [Design System](../design-system/README.md) — Component library and tokens
-- [Smoothie Design System Philosophy](../design-system/smoothie.md) — Design metaphor and concepts
+- [Repository README](../README.md) — project structure and overview
+- [Smoothie contributor guides](../docs/guides/smoothie/README.md) — components, caching, and implementation patterns
+- [Website Consolidation](../docs/planning/website-consolidation/README.md) — route and public-terminology migration
+- [Labs runtime archive](./docs/README.md) — historical notes kept for the legacy runtime tree
 
 **For Users:**
 - All apps support PWA installation (use install button in browser address bar)
@@ -38,4 +40,4 @@ Labs is a collection of modern, responsive productivity apps and a shared design
 
 ---
 
-For recent changes, see [Release Notes](../_docs/releases/) and [CHANGELOG](../CHANGELOG.md).
+For recent app changes, use each app's `CHANGELOG.md`. Cross-app ideas are tracked in the [MindCubby roadmap](../docs/ROADMAP.md).

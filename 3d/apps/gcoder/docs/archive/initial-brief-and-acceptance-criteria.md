@@ -1,5 +1,8 @@
 # GCODER - Project Brief & Acceptance Criteria
 
+> **ARCHIVED / HISTORICAL**
+> This initial brief is retained for context. Current behavior and scope are defined in the [README](../../README.md), [ROADMAP](../../ROADMAP.md), and website-consolidation plan.
+
 ## 1. Project Overview
 **App Name:** GCODER
 **Purpose:** A browser-based tool that extracts effective settings from G-code and generates portable setup guides from OrcaSlicer/ElegooSlicer 3MF projects.

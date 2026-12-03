@@ -23,7 +23,7 @@ A simple daily activity and habit tracking app that helps you monitor your habit
 - **iOS home screen installation** support
 - **State persistence** across browser sessions
 - **Keyboard accessibility** improvements
-- **Design system integration** with Labs components
+- **Design system integration** with Smoothie components
 
 ### Recent Updates
 - **Previously Tracked Accordion**: The Tracker now includes a collapsible summary for previously tracked days so users can see recent totals without crowding the main list.
@@ -62,7 +62,7 @@ Simply open `index.html` in your browser to use the app locally.
 
 ### Component Structure
 ```
-docs/tracker/
+labs/tracker/
 ├── index.html              # Main app shell with layout and styling
 ├── js/
 │   └── main.js             # Application logic and state management
@@ -72,7 +72,7 @@ docs/tracker/
 
 ### Key Technologies
 - **Web Components** with Shadow DOM encapsulation
-- **Design System** (Labs components: container, card, button, icon, list-item, etc.)
+- **Design System** (Smoothie components: container, card, button, icon, list-item, etc.)
 - **localStorage** for state persistence and theme preferences
 - **Service Worker** for PWA functionality
 - **Vanilla JavaScript** (no frameworks)
@@ -90,6 +90,7 @@ The app uses a modern flexbox layout with:
 
 ## 📚 Related Documentation
 
-- [Labs Design System](../../design-system/README.md) — Component library and tokens
-- [Daily Note App](../note/README.md) — Similar daily-reset note-taking app
-- [Labs Homepage](../) — Overview of all apps
+- [Smoothie contributor guides](../../docs/guides/smoothie/README.md) — component library and tokens
+- [DailyNote](../note/README.md) — similar daily-reset note-taking app
+- [Tracker roadmap](./ROADMAP.md) — incomplete ideas and validation work
+- [Documentation index](./docs/README.md) — active and archived references

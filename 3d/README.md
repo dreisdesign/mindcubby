@@ -20,22 +20,23 @@ Extract effective settings from G-code and generate structured 3MF setup guides 
 
 ## Scripts
 
-Blender scripts and command-line tools for batch 3D asset processing.
+> [!NOTE]
+> These Blender and catalog utilities are currently maintained in the local-only `3d/scripts/` workspace and are intentionally not tracked in the public repository. The descriptions below document the workflow without claiming that a fresh clone contains the source files.
 
-### [convert-svg-to-stl](scripts/convert-svg-to-stl/)
+### convert-svg-to-stl
 Batch convert 2D vector graphics (.svg) to print-ready 3D models (.stl). Optimized for face-down multi-color printing and text-based models.
 
-**Usage:** Paste script into Blender's Scripting workspace and run. [Docs](scripts/convert-svg-to-stl/README.md)
+**Usage:** Paste the local script into Blender's Scripting workspace and run it.
 
-### [drop-and-center-stl](scripts/drop-and-center-stl/)
+### drop-and-center-stl
 Center 3D models on the build plate (XY center at origin, Z at bottom).
 
-**Usage:** Paste script into Blender's Scripting workspace and run. [Docs](scripts/drop-and-center-stl/README.md)
+**Usage:** Paste the local script into Blender's Scripting workspace and run it.
 
-### [generate-thumbnails](scripts/generate-thumbnails/)
+### generate-thumbnails
 Batch render 3D STL models to PNG thumbnails via Blender with customizable lighting, camera, and color schemes.
 
-**Usage:** Paste script into Blender's Scripting workspace and run (Blender 3.0+). [Docs](scripts/generate-thumbnails/README.md)
+**Usage:** Paste the local script into Blender's Scripting workspace and run it (Blender 3.0+).
 
 **Features:**
 - Smart color-coding based on part properties (texture, position, type)
@@ -43,10 +44,10 @@ Batch render 3D STL models to PNG thumbnails via Blender with customizable light
 - Organized output matching input structure (variants/positions)
 - Skips already-rendered images
 
-### [build-pdf-catalog](scripts/build-pdf-catalog/)
+### build-pdf-catalog
 Generate multi-page PDF catalogs from thumbnail images organized by variant and position.
 
-**Usage:** `python3 build-pdf-catalog.py` (Python 3.7+, requires PIL and ReportLab). [Docs](scripts/build-pdf-catalog/README.md)
+**Usage:** Run the local `python3 build-pdf-catalog.py` utility (Python 3.7+, requires PIL and ReportLab).
 
 **Features:**
 - Automatic metadata extraction from filenames

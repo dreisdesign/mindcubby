@@ -1,9 +1,9 @@
 # Today List — Roadmap
 
 **Last reviewed**: November 16, 2025  
-**Status**: Phase 1 migration complete; planning Phase 2 features
+**Status**: Smoothie migration complete; future enhancements are captured by outcome and dependency
 
-This document tracks longer-term enhancements, component improvements, and future feature ideas beyond current sprint priorities. See `TODO.md` for current priority work.
+This document is the source of truth for incomplete work and future ideas. Completed work belongs in `CHANGELOG.md`.
 
 ## Completed Design System Components ✅
 
@@ -55,6 +55,6 @@ This document tracks longer-term enhancements, component improvements, and futur
 
 ## Related Documentation
 
-- **Current priorities**: `TODO.md`
-- **Migration process**: `_dev/_documents/APP-MIGRATION-PROCESS.md`
-- **Design system reference**: `design-system/README.md`
+- **Current priorities**: This roadmap
+- **Migration record**: `docs/archive/migration-2025-10-09.md`
+- **Design system reference**: `../../docs/guides/smoothie/README.md`

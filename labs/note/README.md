@@ -23,7 +23,7 @@ A simple yet powerful note-taking app that clears at the end of each day. Perfec
 - **iOS home screen installation** support
 - **State persistence** across browser sessions
 - **Keyboard accessibility** improvements
-- **Design system integration** with Labs components
+- **Design system integration** with Smoothie components
 
 ## 🚀 Getting Started
 
@@ -61,7 +61,7 @@ Simply open `index.html` in your browser to use the app locally.
 
 ### Component Structure
 ```
-docs/note/
+labs/note/
 ├── index.html              # Main app shell
 ├── components/
 │   └── note-input-card.js  # Custom web component for note editing
@@ -73,7 +73,7 @@ docs/note/
 
 ### Key Technologies
 - **Web Components** with Shadow DOM encapsulation
-- **Design System** (Labs components: container, card, button, icon, etc.)
+- **Design System** (Smoothie components: container, card, button, icon, etc.)
 - **localStorage** for state persistence
 - **Service Worker** for PWA functionality
 - **Vanilla JavaScript** (no frameworks)
@@ -138,7 +138,7 @@ Old notes from previous days are automatically cleaned up on load to save storag
 
 Run the functionality test suite:
 ```bash
-node test-functionality.js
+node _tests/test-functionality.js
 ```
 
 Tests cover:
@@ -150,7 +150,7 @@ Tests cover:
 
 ## 📋 Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for detailed version history.
+See [CHANGELOG.md](CHANGELOG.md) for detailed version history and [ROADMAP.md](ROADMAP.md) for incomplete ideas.
 
 ### Latest (v5.0.0)
 - ✨ Expand/collapse fullscreen button
@@ -160,10 +160,8 @@ See [CHANGELOG.md](CHANGELOG.md) for detailed version history.
 - 🔄 Design system component integration (container, card, button, icon)
 - 📱 Full responsive and PWA support
 
-## 🤝 Contributing
+## Documentation
 
-See [../../CONTRIBUTING.md](../../CONTRIBUTING.md) for contribution guidelines.
-
-## 📄 License
-
-This project is part of the Labs repository. See [LICENSE](../../LICENSE) for details.
+- [Component API](docs/guides/component-api.md)
+- [Documentation index](docs/README.md)
+- [Shared Smoothie guides](../../docs/guides/smoothie/README.md)

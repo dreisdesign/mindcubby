@@ -44,4 +44,4 @@ All notable changes to the Tracker app will be documented in this file.
 - **Phase 4**: Polish & production-ready (Complete Oct 8, 2025)
 
 ### 📁 Reference
-- **Migration Details**: See `_archive/MIGRATION-2025-10-08.md` for complete migration documentation
+- **Migration Details**: See `docs/archive/migration-2025-10-08.md` for complete migration documentation

@@ -214,14 +214,9 @@ For detailed information about how your data is handled, see the [Privacy Policy
 
 ---
 
-## Future Roadmap
+## Roadmap
 
-- [ ] Drag-and-drop file support
-- [ ] Batch processing (multiple files at once)
-- [ ] Additional 3MF layouts outside Orca/Elegoo project conventions
-- [ ] Custom template editor for output formatting
-- [ ] Preset management for different printer profiles
-- [ ] Integration with Printables API
+Incomplete ideas and dependencies are tracked in [ROADMAP.md](./ROADMAP.md). Product rename and route work live in the repository-wide [Website Consolidation Plan](../../../docs/planning/website-consolidation/README.md).
 
 ---
 
@@ -235,6 +230,9 @@ For detailed information about how your data is handled, see the [Privacy Policy
 ├── script.js           # Upload, state, rendering, and export logic
 ├── print-guide.js      # 3MF hierarchy parser and Markdown generator
 ├── tests/              # Parser and export tests
+├── docs/               # Documentation index and historical brief
+├── assets/             # Branding plus tracked historical icon sources
+├── ROADMAP.md          # Open ideas and dependencies
 ├── CHANGELOG.md        # Version history
 ├── PRIVACY.md          # Local data handling policy
 └── README.md           # This file
@@ -266,7 +264,7 @@ Found a bug? Want to suggest a feature? Open an issue or reach out!
 
 ## Naming Compatibility
 
-The public display name is **GCODER**. Stable technical identifiers remain `gcoder` (including `/3d/apps/gcoder/`, asset filenames, and the package slug). Existing `g-coder_*` localStorage keys are intentionally retained so saved sessions continue to restore.
+The current public display name is **GCODER**. The planned user-facing rename to **3MF Reader** is documented separately from technical identifiers. Stable technical identifiers remain `gcoder` until the route migration (including `/3d/apps/gcoder/`, asset filenames, and the package slug), and existing `g-coder_*` localStorage keys are intentionally retained so saved sessions continue to restore.
 
 ---
 

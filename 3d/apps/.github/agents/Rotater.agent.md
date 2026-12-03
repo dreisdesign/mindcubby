@@ -14,7 +14,7 @@ This agent is designed to assist with the development and maintenance of the Rot
 1. Before each commit, update documentation that reflects the change scope:
 	- CHANGELOG.md (Unreleased or version section)
 	- README.md (if behavior, workflow, controls, or version notes changed)
-	- REFACTOR_PROGRESS.md (when extraction/module work is advanced)
+	- docs/planning/code-refactor.md (when extraction/module work is advanced)
 
 2. Before each commit, update build metadata in index.html:
 	- ROTATER_BUILD

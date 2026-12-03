@@ -44,7 +44,7 @@ All notable changes to the DailyNote app will be documented in this file.
 
 ### 📚 Documentation
 - Comprehensive README with feature list and usage guide
-- New COMPONENT.md with complete API documentation
+- New component API documentation (now at `docs/guides/component-api.md`)
 - Updated CHANGELOG with version history
 
 ### 🧹 Cleanup

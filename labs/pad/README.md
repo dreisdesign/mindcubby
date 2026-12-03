@@ -6,7 +6,7 @@ A minimalist digital drawing pad optimized for Apple Pencil on iPad/iOS devices.
 
 - **Apple Pencil Support**: Pressure-sensitive drawing with variable line width
 - **Touch Events**: Full support for touch and stylus input
-- **Design System Integration**: Uses Labs Design System color tokens
+- **Design System Integration**: Uses Smoothie Design System color tokens
 - **Responsive Canvas**: Automatically adapts to screen size with high-DPI support
 - **Smooth Drawing**: Quadratic curve smoothing for natural drawing feel
 
@@ -26,7 +26,7 @@ A minimalist digital drawing pad optimized for Apple Pencil on iPad/iOS devices.
 ### Design System Integration
 - Uses `--color-surface` for background
 - Uses `--color-on-surface` for drawing color
-- Imports design system CSS from `../../design-system/src/styles/main.css`
+- Imports design system CSS from `/libs/smoothie-design-system/v3.0/styles/`
 - "Pad V0" label styled with design tokens
 
 ### Browser Support
@@ -37,9 +37,12 @@ A minimalist digital drawing pad optimized for Apple Pencil on iPad/iOS devices.
 ## File Structure
 
 ```
-docs/pad/
-├── index.html          # Main application (single file)
-└── README.md          # This documentation
+labs/pad/
+├── index.html
+├── README.md
+├── ROADMAP.md
+├── js/
+└── docs/
 ```
 
 ## Usage
@@ -51,9 +54,4 @@ docs/pad/
 
 ## Future Enhancements
 
-- [ ] Color palette selector
-- [ ] Brush size controls
-- [ ] Undo/Redo functionality
-- [ ] Save/Export drawings
-- [ ] Multiple drawing tools (pen, marker, eraser)
-- [ ] Layer support
+Open and deferred ideas are maintained in [ROADMAP.md](./ROADMAP.md).

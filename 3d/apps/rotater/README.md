@@ -8,19 +8,19 @@ Documentation sync: 2026-10-30
 - **Thumbnail quality progression system (latest)**: Implemented 3-stage progressive thumbnail rendering (0.4 → 0.8 → 1.2 DPR) for optimal balance of speed and quality. Thumbnails render instantly at ultra-low resolution, upgrade to mid-resolution after 300ms, then reach high-resolution after 700ms. Each stage resets on user interaction. Maintains 60 FPS with proper memory management (garbage collection healthy, no accumulating listeners).
 - **Logo branding fix**: Updated icon logos (canvas and sidebar) to use rotater.svg (circular background) instead of favicon.svg for consistent visual identity throughout UI.
 - **Performance & UI polish**: Fixed two critical memory leaks in event listener management (model part action menus and selector cards using event delegation instead of per-element listeners). Centered FPS display at top-center between undo/redo and fullscreen buttons for better UI clarity. All settings/utility buttons now visible on all screen sizes.
-- **Lighting configuration system**: All lighting parameters now configurable via `lighting-config.json` with slider_default and range_multiplier (replacing old min/max/step/neutral complexity). Normalized value system (0-1 mapping) allows per-preset lighting customization via `presets.json`. New `lighting-effects.js` module provides centralized calculations with methods for exposure, shadow updates, and normalized conversions. See [LIGHTING_CONFIG.md](LIGHTING_CONFIG.md) for details.
+- **Lighting configuration system**: All lighting parameters now configurable via `lighting-config.json` with slider_default and range_multiplier (replacing old min/max/step/neutral complexity). Normalized value system (0-1 mapping) allows per-preset lighting customization via `presets.json`. New `lighting-effects.js` module provides centralized calculations with methods for exposure, shadow updates, and normalized conversions. See [lighting configuration](docs/guides/lighting-config.md) for details.
 - **Crop mode persistence**: Crop mode state now persists via localStorage across hard refreshes. Radio button selections properly clear when exiting crop mode.
 - **Previous update (2026-10-29)**: Color picker positioning improved by moving sidebar to left side of desktop viewport. Better multi-touch support.
 
-Current development note: Model quick presets now use authoritative config-driven tone defaults via `presetShadeDefaults.model` in `color-rules.json`, so model preset shade positions can be controlled centrally (overriding preset URL `op` when configured). See [_IGNORE/ROADMAP.md](_IGNORE/ROADMAP.md) and [_IGNORE/Cleanup V3 - May 7 2026/cleanup-v3](_IGNORE/Cleanup%20V3%20-%20May%207%202026/cleanup-v3).
+Current development note: Model quick presets now use authoritative config-driven tone defaults via `presetShadeDefaults.model` in `color-rules.json`, so model preset shade positions can be controlled centrally (overriding preset URL `op` when configured). See [ROADMAP.md](ROADMAP.md).
 
-Note: `_IGNORE/ROADMAP.md` is now an open-items-only roadmap; completed work has been moved to `CHANGELOG.md`.
+Note: `ROADMAP.md` is the active open-items roadmap; completed work belongs in `CHANGELOG.md`. The local ignored `_IGNORE/` folder is not a source of truth.
 
 Note: UI label update — The in-app panel label and quick-action buttons now read `Export` again. The underlying export/share functionality (Copy Link, Save Project ZIP, format options) is unchanged.
 
 ## Refactor Progress (C1)
 
-Refactor progress is tracked in [REFACTOR_PROGRESS.md](REFACTOR_PROGRESS.md).
+Refactor progress is tracked in [docs/planning/code-refactor.md](docs/planning/code-refactor.md).
 
 Current extracted modules:
 
@@ -186,7 +186,7 @@ If you want to change startup defaults and card reset behavior in code, these ar
 - **Background** and **Build Plate** now default to `Model Sync` with Auto Brightness enabled for new visitors
 - **Load 3D Benchy** is available in App Settings for a quick test-model reset
 
-See also: [_IGNORE/ROADMAP.md](_IGNORE/ROADMAP.md)
+See also: [ROADMAP.md](ROADMAP.md) and [documentation index](docs/README.md).
 
 ### App Settings controls
 

@@ -129,5 +129,5 @@ Resolved decision:
 ## Execution Notes
 
 - Run smoke checks: npm run test:smoke
-- Install optional pre-commit smoke hook: npm run setup:precommit-smoke
+- Enable the repository hook: run `npm run setup:git-hooks` from the repository root (or use Rotater's compatibility alias, `npm run setup:precommit-smoke`)
 - Remove optional pre-commit smoke hook: npm run remove:precommit-smoke

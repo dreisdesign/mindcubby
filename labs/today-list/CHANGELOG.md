@@ -59,7 +59,7 @@ All notable changes to the Today List app will be documented in this file.
 - ✅ Design system token usage (no hardcoded colors)
 
 ### 🔧 Technical
-- **Migration**: Phase 1 complete Oct 9, 2025
+- **Migration**: Smoothie migration completed Oct 9, 2025
   - HTML reduced from 281 → 138 lines
   - Removed custom styling and layout hacks
   - Implemented `labs-footer-with-settings` overlay

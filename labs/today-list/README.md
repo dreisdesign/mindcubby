@@ -1,18 +1,5 @@
 # Today List App
 
----
-## 🛠️ Development Workflow & AI Chat Policy
-
-For development, use the menu-driven workflow for consistency and automation:
-
-```bash
-echo "1" | npm run menu
-```
-
-See [Development Workflow Instructions](../../.github/instructions/development-workflow.instructions.md) for the latest workflow and AI Chat task continuation policy. All contributors should follow the explicit options and completion logic described there.
-
----
-
 A simple daily checklist application that combines the best features of the Tracker and Note apps with a focused, minimalist approach to daily task management.
 
 ## 🎯 Concept Overview
@@ -55,7 +42,7 @@ A simple daily checklist application that combines the best features of the Trac
 
 ### Note entry pattern
 
-Below are small, copy-pasteable patterns for a single note/list entry used in the Today List app. Each example shows the Labs button/icon markup used in the app.
+Below are small, copy-pasteable patterns for a single note/list entry used in the Today List app. Each example shows the Smoothie button/icon markup used in the app.
 
 Example — unchecked (mark done button, left aligned):
 
@@ -184,14 +171,13 @@ The app uses a modern flexbox layout with:
 ```
 today-list/
 ├── index.html          # Main app structure
-├── manifest.json       # PWA configuration
-├── sw.js              # Service worker
 ├── favicon.svg        # App icon
-├── styles/
-│   └── main.css       # All styles (MVP approach)
 ├── js/
 │   └── main.js        # Core functionality
-└── README.md          # This documentation
+├── docs/
+├── CHANGELOG.md
+├── ROADMAP.md
+└── README.md
 ```
 
 ## 🎨 Design Principles (V1 Focus)
@@ -225,111 +211,20 @@ today-list/
 - **Complete Task**: Click checkbox to toggle checked/unchecked state
 - **Settings Access**: Click settings button in footer to open overlay
 - **Theme Toggle**: Switch between light/dark modes from settings
-- **Navigation**: "All Apps" link to return to Labs homepage
+- **Navigation**: "All Apps" link returns to the apps catalog
 - **Visual Feedback**: Checked items show completed state, placeholder guides first entry
 - **Keyboard Navigation**: Tab through items, Space to toggle checkboxes, Enter to edit
 - **History**: After the current day has been reset - the previous tasks become "archived" and become read only with the caveat that there's a button on hover that allows you to copy it to the current day. Just like the tracker app the previous day gets shown as a list below the current day, but in a grayed out state to indicate it's not editable.
 
-## 🚀 Future Enhancements (Post-MVP)
+## 🚀 Future Enhancements
 
-### Phase 2: Enhanced Functionality
+Incomplete ideas, dependencies, and release sequencing are maintained in [ROADMAP.md](ROADMAP.md). Historical implementation notes are under [docs/archive/](docs/archive/).
 
-- **Dynamic Item Count**: Setting to choose 3-10 items per day
-- **Add/Remove Items**: Plus/minus buttons for daily customization
-- **Task Categories**: Optional color coding or icons
-- **Quick Actions**: Keyboard shortcuts for common operations
+## Development and Documentation
 
-### Phase 3: Advanced Features
+- Completed work: [CHANGELOG.md](CHANGELOG.md)
+- Incomplete ideas and dependencies: [ROADMAP.md](ROADMAP.md)
+- Archived migration and TODO snapshots: [docs/archive/](docs/archive/)
+- Shared component guidance: [Smoothie contributor guides](../../docs/guides/smoothie/README.md)
 
-- **Progress Tracking**: Weekly/monthly completion statistics
-- **Template Lists**: Save frequently used task lists
-- **Theme System**: Full dark/light mode integration
-- **Export Options**: Share or backup completed lists
-
-### Phase 4: Integration
-
-- **Cross-App Navigation**: Seamless switching between Lab apps
-- **Unified Theming**: Consistent design language across all apps
-- **Data Insights**: Connection with Tracker for habit correlation
-
-## 🛠️ Development Plan
-
-### Step 1: Foundation (Week 1)
-
-- [ ] Create basic HTML structure with timestamp header (day/date format)
-- [ ] Build 5 checkbox/text pairs with proper semantics
-- [ ] Add "add note" placeholder to first input field
-- [ ] Implement CSS layout system (Grid-based, fixed height)
-- [ ] Set up color system and basic theming from Tracker app
-- [ ] Add basic JavaScript for checkbox state management
-- [ ] Set up localStorage for same-day persistence
-
-### Step 2: Core Functionality (Week 2)
-
-- [ ] Implement daily reset logic and date handling
-- [ ] Create edit overlay system (adapted from Note app)
-- [ ] Add text input functionality with overlay editing
-- [ ] Build settings overlay with theme toggle and all apps link
-- [ ] Implement light/dark mode switching
-- [ ] Create responsive breakpoints
-- [ ] Basic keyboard navigation support
-
-### Step 3: Polish & Integration (Week 3)
-
-- [ ] Add footer with settings button (Tracker app style)
-- [ ] Implement consistent button animations and interactions
-- [ ] Add service worker for offline functionality
-- [ ] Implement PWA manifest
-- [ ] Cross-browser testing and fixes
-- [ ] Accessibility audit and improvements
-
-### Step 4: Deployment & Labs Integration (Week 4)
-
-- [ ] Add to Labs homepage with consistent styling
-- [ ] Create navigation elements and favicon
-- [ ] Final testing across devices and themes
-- [ ] Documentation and deployment
-- [ ] User testing and refinements
-
-## 📊 Success Metrics
-
-### Version 1.0 Goals
-
-- **Functionality**: All 5 checkboxes work reliably with toggle states
-- **Header**: Dynamic timestamp showing current day and date
-- **Editing**: Smooth overlay editing system for individual items
-- **Settings**: Complete settings menu with theme toggle and navigation
-- **Theming**: Seamless light/dark mode switching
-- **Responsiveness**: Clean layout on mobile/tablet/desktop
-- **Performance**: Instant load times, smooth interactions
-- **Reliability**: Daily reset works consistently
-- **Accessibility**: Screen reader compatible, keyboard navigable
-- **Integration**: Consistent with other Labs apps styling and behavior
-
-### Technical Requirements
-
-- **Load Time**: < 1 second on 3G
-- **Bundle Size**: < 50KB total (HTML + CSS + JS)
-- **Browser Support**: Modern browsers (last 2 versions)
-- **Offline**: Basic functionality without internet
-
-## 🔄 Integration with Existing Labs
-
-### Homepage Integration
-
-```markdown
-- **[Today List](today-list/)** - Simple daily checklist with automatic reset
-```
-
-### Shared Components
-
-- Use existing favicon pattern (`icon-labs--today-list.svg`)
-- Leverage Labs color system and typography
-- Consistent PWA setup and service worker patterns
-- Shared navigation elements for cross-app movement
-
----
-
-**Development Priority**: Start with reliable functionality, add beauty later.
-**Timeline**: 4-week development cycle for MVP
-**Philosophy**: Simple, focused, and dependable daily productivity tool.
+The runtime remains in this app folder during website consolidation; route changes are tracked separately.

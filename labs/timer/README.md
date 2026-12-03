@@ -27,9 +27,9 @@
 
 ## How to Edit
 
-- Edit layout and styles in `docs/timer/index.html`.
-- Edit timer logic and dynamic text in `docs/timer/timer.js`.
-- All design tokens are defined in `../design-system/tokens/typography.css` and `../design-system/tokens/colors.css`.
+- Edit layout and styles in `index.html`.
+- Edit timer logic and dynamic text in `timer.js`.
+- Shared design tokens come from `/libs/smoothie-design-system/v3.0/styles/tokens/`.
 
 ## Best Practices
 
@@ -39,4 +39,4 @@
 
 ---
 
-For more, see the main [Labs Documentation](../README.md) and [Development Workflow](../DEVELOPMENT.md).
+See the [app roadmap](ROADMAP.md), [documentation index](docs/README.md), and shared [Smoothie guides](../../docs/guides/smoothie/README.md).
