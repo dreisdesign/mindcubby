@@ -259,6 +259,7 @@ button:disabled:hover {
 .settings-table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
     font-size: 0.88rem;
 }
 
@@ -280,6 +281,13 @@ button:disabled:hover {
 .settings-table th:last-child {
     width: 34%;
     text-align: right;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.settings-table td:first-child,
+.settings-table th:first-child {
+    width: 66%;
 }
 
 .settings-table td code {
