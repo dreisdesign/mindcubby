@@ -1,3 +1,8 @@
+---
+description: MindCubby Smoothie component and design-system conventions
+applyTo: "smoothie/**,libs/smoothie-design-system/**,labs/**,apps/**,index.html"
+---
+
 # MindCubby Design System Agent Rules
 
 ## Component Usage Rules

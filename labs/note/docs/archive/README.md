@@ -9,5 +9,6 @@ These documents record completed Smoothie migration work and old planning decisi
 - [Migration quick reference](./migration-quick-reference.md)
 - [Planning complete summary](./planning-complete.md)
 - `main.css.old` — preserved stylesheet snapshot
+- `main.js.backup` — preserved pre-migration script snapshot
 
 Use the current [DailyNote docs](../README.md) for active guidance.

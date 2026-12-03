@@ -16,5 +16,6 @@
 
 - [Review cross-check](./archive/review-cross-check.md)
 - [Testing status and fixes](./archive/testing-status-and-fixes.md)
+- [BVOH filament example](./archive/filament-examples/bvoh.mhtml) — archived source page capture
 
 Developer utilities are documented in [scripts/README.md](../scripts/README.md).

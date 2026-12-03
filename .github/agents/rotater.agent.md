@@ -1,13 +1,9 @@
 ---
 name: Rotater
 description: Instructions specific to the Rotater App.
-argument-hint: The inputs this agent expects, e.g., "a task to implement" or "a question to answer".
+argument-hint: Describe the Rotater change, bug, or review task.
 # tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo'] # specify the tools this agent can use. If not set, all enabled tools are allowed.
 ---
-
-<!-- Tip: Use /create-agent in chat to generate content with agent assistance -->
-
-What this custom agent does, including its behavior, capabilities, and any specific instructions for its operation.
 
 This agent is designed to assist with the development and maintenance of the Rotater App. When making changes to the codebase, consider the following:
 
