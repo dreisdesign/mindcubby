@@ -101,6 +101,13 @@
         return String(unwrapped).trim();
     }
 
+    function hasMeaningfulValue(value) {
+        if (value === null || value === undefined) return false;
+        if (typeof value === 'string') return value.trim().length > 0;
+        if (Array.isArray(value)) return value.some(item => hasMeaningfulValue(item));
+        return true;
+    }
+
     function settingValuesEqual(left, right) {
         const normalizedLeft = canonicalValue(left);
         const normalizedRight = canonicalValue(right);
@@ -758,7 +765,7 @@
 
         const globalEntries = Object.entries(globalSettings)
             .map(([key, value]) => ({ key, value }))
-            .filter(entry => safeKey(entry.key));
+            .filter(entry => safeKey(entry.key) && hasMeaningfulValue(entry.value));
         if (globalEntries.length > 0) {
             lines.push(
                 '',
@@ -788,6 +795,7 @@
         buildPrintGuide,
         extractPrintGuide,
         formatValue: settingValueText,
+        hasMeaningfulValue,
         generateMarkdown,
         heightText,
         parseLayerRanges,

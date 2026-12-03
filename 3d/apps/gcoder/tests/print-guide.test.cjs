@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildPrintGuide, generateMarkdown } = require('../print-guide.js');
+const { buildPrintGuide, generateMarkdown, hasMeaningfulValue } = require('../print-guide.js');
 
 function sampleMetadata() {
     return {
@@ -209,4 +209,30 @@ test('generates a shareable Markdown setup summary', () => {
     assert.match(markdown, /#### 41\.00 mm–99\.00 mm/);
     assert.match(markdown, /## Complete global settings/);
     assert.match(markdown, /JSON\/CSV keep the same data/);
+});
+
+test('filters recursively empty setting values while retaining valid falsy values', () => {
+    assert.equal(hasMeaningfulValue(null), false);
+    assert.equal(hasMeaningfulValue(''), false);
+    assert.equal(hasMeaningfulValue('   '), false);
+    assert.equal(hasMeaningfulValue([]), false);
+    assert.equal(hasMeaningfulValue(['']), false);
+    assert.equal(hasMeaningfulValue(['', [], [null]]), false);
+    assert.equal(hasMeaningfulValue(['value']), true);
+    assert.equal(hasMeaningfulValue(0), true);
+    assert.equal(hasMeaningfulValue(false), true);
+});
+
+test('omits empty global array values from Markdown', () => {
+    const metadata = sampleMetadata();
+    const markdown = generateMarkdown(buildPrintGuide(metadata), {
+        ...metadata.globalSettings,
+        default_filament_colour: [''],
+        filament_notes: ['', null],
+        sparse_infill_density: ['15%'],
+    });
+
+    assert.doesNotMatch(markdown, /default_filament_colour/);
+    assert.doesNotMatch(markdown, /filament_notes/);
+    assert.match(markdown, /Sparse infill density/);
 });

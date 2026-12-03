@@ -178,6 +178,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!sanitizedSpecs.hierarchy.global_settings || typeof sanitizedSpecs.hierarchy.global_settings !== 'object') {
             sanitizedSpecs.hierarchy.global_settings = {};
         }
+        sanitizedSpecs.hierarchy.global_settings = Object.fromEntries(
+            Object.entries(sanitizedSpecs.hierarchy.global_settings)
+                .filter(([, value]) => window.GCODERPrintGuide.hasMeaningfulValue(value))
+        );
 
         if (!sanitizedSpecs.hierarchy.object_level_settings || typeof sanitizedSpecs.hierarchy.object_level_settings !== 'object') {
             sanitizedSpecs.hierarchy.object_level_settings = {};
@@ -542,8 +546,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            rows.push({ type: 'section_header', label: 'Global Settings' });
-            for (const [key, value] of Object.entries(currentSpecs.hierarchy?.global_settings || {})) {
+            const meaningfulGlobalSettings = Object.entries(
+                currentSpecs.hierarchy?.global_settings || {}
+            ).filter(([, value]) => window.GCODERPrintGuide.hasMeaningfulValue(value));
+            if (meaningfulGlobalSettings.length > 0) {
+                rows.push({ type: 'section_header', label: 'Global Settings' });
+            }
+            for (const [key, value] of meaningfulGlobalSettings) {
                 rows.push({
                     type: 'setting',
                     key,
@@ -617,7 +626,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // === GLOBAL SETTINGS ===
         if (currentSpecs.hierarchy && currentSpecs.hierarchy.global_settings) {
-            const globalSettings = currentSpecs.hierarchy.global_settings;
+            const globalSettings = Object.fromEntries(
+                Object.entries(currentSpecs.hierarchy.global_settings)
+                    .filter(([, value]) => window.GCODERPrintGuide.hasMeaningfulValue(value))
+            );
             if (Object.keys(globalSettings).length > 0) {
                 rows.push({ type: 'section_header', label: 'Global Settings' });
                 for (const [key, value] of Object.entries(globalSettings)) {
@@ -687,7 +699,10 @@ document.addEventListener('DOMContentLoaded', () => {
             hierarchy: {
                 profile_settings: profileSettings,
                 layer_ranges: layerRanges,
-                global_settings: currentSpecs.hierarchy?.global_settings || {},
+                global_settings: Object.fromEntries(
+                    Object.entries(currentSpecs.hierarchy?.global_settings || {})
+                        .filter(([, value]) => window.GCODERPrintGuide.hasMeaningfulValue(value))
+                ),
             },
         };
     }
@@ -1237,12 +1252,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Filter out null/empty values for cleaner display
                 for (const [key, value] of Object.entries(config)) {
                     if (!isSafeObjectKey(key)) continue;
-                    if (
-                        value !== null &&
-                        value !== undefined &&
-                        value !== '' &&
-                        (!Array.isArray(value) || value.length > 0)
-                    ) {
+                    if (window.GCODERPrintGuide.hasMeaningfulValue(value)) {
                         specs.hierarchy.global_settings[key] = value;
                     }
                 }
@@ -1553,6 +1563,7 @@ document.addEventListener('DOMContentLoaded', () => {
             0
         );
         const globalEntries = Object.entries(specs.hierarchy?.global_settings || {})
+            .filter(([, value]) => api.hasMeaningfulValue(value))
             .map(([key, value]) => ({ key, value: String(value ?? '') }));
         const projectFacts = [
             ['Slicer', [guide.slicer, guide.orcaVersion].filter(Boolean).join(' / ')],
