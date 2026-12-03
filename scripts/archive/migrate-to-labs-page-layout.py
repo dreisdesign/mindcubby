@@ -104,7 +104,8 @@ def migrate_page(filepath):
         return False
 
 def main():
-    smoothie_dir = Path('/Users/danielreis/mindcubby/smoothie')
+    root = Path(__file__).resolve().parents[2]
+    smoothie_dir = root / 'smoothie'
     pages = sorted(smoothie_dir.glob('**/index.html'))
     
     # Skip home page and already migrated theme-toggle

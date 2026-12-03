@@ -9,7 +9,7 @@
 
 ## Testing
 
-- [Functionality checks](../_tests/test-functionality.js)
+- [Functionality checks](../tests/test-functionality.js)
 
 ## Archive
 

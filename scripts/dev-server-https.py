@@ -6,7 +6,8 @@ from pathlib import Path
 import os
 import sys
 
-os.chdir('/Users/danielreis/mindcubby')
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
 
 class MyHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):

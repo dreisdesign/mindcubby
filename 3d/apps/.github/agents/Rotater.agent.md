@@ -25,7 +25,7 @@ This agent is designed to assist with the development and maintenance of the Rot
 	- Quick capture: `npm run shots` (default state only, captures mobile/tablet/desktop)
 	- Full states: `npm run shots:states` (captures default, export-open, sidebar-collapsed states across all viewports)
 	- Output saved to `.screenshots/YYYY-MM-DD-HH-MM-SS/` with browser-viewable index.html for side-by-side review
-	- Optional: Setup pre-commit hook with `npm run setup:precommit-screenshots` (auto-captures on CSS/HTML/JS changes before each commit)
+	- Use the repository hook: run `npm run setup:git-hooks` from the repository root (enables preview optimization and Rotater smoke checks)
 	- When UI/layout changes are committed: store screenshots in branch for review during PR
 	- Tip: Screenshots are not committed; they're dev artifacts for validation. Include visual validation notes in commit message if testing multiple viewports was required.
 

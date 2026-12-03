@@ -35,7 +35,9 @@ _ignore/
 _IGNORE/
 **/_IGNORE/
 _ARCHIVE/
-**/_ARCHIVE/
+**/_ARCHIVE/   # Legacy casing support
+_archive/
+**/_archive/   # Canonical local archive casing
 LOCAL/
 **/LOCAL/
 SCRIPT TESTING/

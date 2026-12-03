@@ -1,7 +1,7 @@
 #!/bin/bash
 # test-health.sh
-# Local health check test
-# Usage: npm run test:health
+# Archived: legacy check from a backend-hosting setup.
+# MindCubby is currently static-only and does not expose /api/health-check.
 
 DOMAIN="${1:-https://mindcubby.com}"
 

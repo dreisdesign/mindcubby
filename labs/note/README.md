@@ -138,7 +138,7 @@ Old notes from previous days are automatically cleaned up on load to save storag
 
 Run the functionality test suite:
 ```bash
-node _tests/test-functionality.js
+node tests/test-functionality.js
 ```
 
 Tests cover:
