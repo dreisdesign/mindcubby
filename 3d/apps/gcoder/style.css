@@ -309,6 +309,24 @@ button:disabled:hover {
     border-top: 1px solid var(--border-color);
 }
 
+.profile-overrides {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.profile-overrides-note {
+    margin: 0.35rem 0 1rem;
+    color: #777;
+    font-size: 0.85rem;
+}
+
+.profile-overrides h4 span {
+    color: #777;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
 .global-settings > summary {
     display: flex;
     justify-content: space-between;

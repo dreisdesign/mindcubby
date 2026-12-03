@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!specs || !safeFilename) {
                     throw new Error('Stored session data failed validation');
                 }
-                if (specs.source_format === '3mf' && specs.print_guide?.version !== 4) {
+                if (specs.source_format === '3mf' && specs.print_guide?.version !== 5) {
                     clearSession();
                     statusMessage.textContent = 'GCODER updated its 3MF summary. Select the 3MF again to rebuild the summary.';
                     statusMessage.classList.remove('hidden');
@@ -549,6 +549,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const meaningfulGlobalSettings = Object.entries(
                 currentSpecs.hierarchy?.global_settings || {}
             ).filter(([, value]) => window.GCODERPrintGuide.hasMeaningfulValue(value));
+            for (const group of currentSpecs.print_guide.profileOverrides || []) {
+                if (!group.settings?.length) continue;
+                rows.push({ type: 'section_header', label: `${group.label} Profile Modifications` });
+                for (const entry of group.settings) {
+                    rows.push({
+                        type: 'setting',
+                        key: entry.key,
+                        value: formatSettingValue(entry.value, currentSpecs.usedExtruders),
+                        section: `${group.label} Profile Modifications`,
+                    });
+                }
+            }
             if (meaningfulGlobalSettings.length > 0) {
                 rows.push({ type: 'section_header', label: 'Global Settings' });
             }
@@ -666,6 +678,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }));
     }
 
+    function exportProfileOverrides() {
+        return (currentSpecs?.print_guide?.profileOverrides || []).map(group => ({
+            type: group.id,
+            label: group.label,
+            profile_name: group.profileName || null,
+            modified_from_profile: (group.settings || []).map(entry => ({
+                key: entry.key,
+                current_value: entry.value,
+            })),
+        }));
+    }
+
     function buildJSONExport() {
         const profileSettings = {};
         if (currentSpecs.hierarchy && currentSpecs.hierarchy.object_level_settings) {
@@ -695,6 +719,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slicer: currentSpecs.slicer || 'Unknown',
             printer: currentSpecs.printer_model || 'Unknown',
             objects: exportObjectSummaries(),
+            profile_overrides: exportProfileOverrides(),
             mapping_warnings: currentSpecs.print_guide?.warnings || [],
             hierarchy: {
                 profile_settings: profileSettings,
@@ -1252,6 +1277,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Filter out null/empty values for cleaner display
                 for (const [key, value] of Object.entries(config)) {
                     if (!isSafeObjectKey(key)) continue;
+                    if (key === 'different_settings_to_system') continue;
                     if (window.GCODERPrintGuide.hasMeaningfulValue(value)) {
                         specs.hierarchy.global_settings[key] = value;
                     }
@@ -1562,6 +1588,11 @@ document.addEventListener('DOMContentLoaded', () => {
             (total, object) => total + (object.ranges?.length || 0),
             0
         );
+        const profileOverrideGroups = (guide.profileOverrides || []).filter(group => group.settings?.length);
+        const profileOverrideCount = profileOverrideGroups.reduce(
+            (total, group) => total + group.settings.length,
+            0
+        );
         const globalEntries = Object.entries(specs.hierarchy?.global_settings || {})
             .filter(([, value]) => api.hasMeaningfulValue(value))
             .map(([key, value]) => ({ key, value: String(value ?? '') }));
@@ -1612,6 +1643,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span aria-hidden="true"> | </span>
                     <strong>${safe(rangeCount)}</strong> height range modifier${rangeCount === 1 ? '' : 's'}
                     <span aria-hidden="true"> | </span>
+                    <strong>${safe(profileOverrideCount)}</strong> profile modification${profileOverrideCount === 1 ? '' : 's'}
+                    <span aria-hidden="true"> | </span>
                     <strong>${safe(globalEntries.length)}</strong> global setting${globalEntries.length === 1 ? '' : 's'}
                 </p>
                 ${projectFacts.length > 0
@@ -1622,6 +1655,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     <ul>${sourceFiles.map(file => `<li><code>${safe(file)}</code></li>`).join('')}</ul>
                 </section>
                 <div class="summary-objects">${objectsHTML}</div>
+                ${profileOverrideGroups.length > 0 ? `
+                    <section class="profile-overrides">
+                        <h3>Profile Modifications</h3>
+                        <p class="profile-overrides-note">Current values differ from the selected slicer profile. The 3MF does not store the previous baseline values.</p>
+                        ${profileOverrideGroups.map(group => `
+                            <section class="summary-group">
+                                <h4>${safe(group.label)}${group.profileName ? ` <span>— ${safe(group.profileName)}</span>` : ''}</h4>
+                                ${renderSettingTable(group.settings, 'No modified settings.')}
+                            </section>
+                        `).join('')}
+                    </section>
+                ` : ''}
                 <details class="global-settings">
                     <summary>Global Settings <span>${safe(globalEntries.length)} entries</span></summary>
                     ${renderSettingTable(globalEntries, 'No global settings found.')}

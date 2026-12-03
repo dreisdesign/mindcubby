@@ -517,6 +517,44 @@
         return String(filename || '3MF Project').replace(/\.(3mf|zip)$/i, '');
     }
 
+    function profileOverrides(globalSettings) {
+        const raw = globalSettings.different_settings_to_system;
+        const groups = Array.isArray(raw) ? raw : raw ? [raw] : [];
+        const scopes = [
+            {
+                id: 'process',
+                label: 'Process',
+                profileName: globalSettings.print_settings_id || globalSettings.default_print_profile,
+            },
+            {
+                id: 'filament',
+                label: 'Filament',
+                profileName: globalSettings.filament_settings_id,
+            },
+            {
+                id: 'printer',
+                label: 'Printer',
+                profileName: globalSettings.printer_settings_id,
+            },
+        ];
+
+        return scopes.map((scope, index) => {
+            const keys = String(groups[index] || '')
+                .split(';')
+                .map(key => key.trim())
+                .filter((key, keyIndex, all) => key && all.indexOf(key) === keyIndex);
+            return {
+                id: scope.id,
+                label: scope.label,
+                profileName: canonicalValue(scope.profileName),
+                settings: keys
+                    .filter(key => safeKey(key))
+                    .map(key => settingEntry(key, globalSettings[key] ?? '', null))
+                    .filter(entry => hasMeaningfulValue(entry.value)),
+            };
+        });
+    }
+
     function associationMethod(model, rangeGroup) {
         if (!rangeGroup) return 'none';
         if (String(rangeGroup.id) === String(model.id)) return 'exact';
@@ -608,7 +646,7 @@
         }
 
         return {
-            version: 4,
+            version: 5,
             projectName: projectNameFromFilename(filename),
             sourceFilename: filename || '',
             slicer: coreModel.metadata?.Application || '',
@@ -620,6 +658,7 @@
             filamentProfile: canonicalValue(globalSettings.filament_settings_id),
             printProfile: canonicalValue(globalSettings.print_settings_id || globalSettings.default_print_profile),
             projectDefaults: projectDefaults(globalSettings, relevantKeys),
+            profileOverrides: profileOverrides(globalSettings),
             objects: guideObjects,
             warnings,
         };
@@ -763,6 +802,17 @@
             guide.projectDefaults.forEach(entry => lines.push(markdownSetting(entry)));
         }
 
+        const profileOverrideGroups = (guide.profileOverrides || []).filter(group => group.settings?.length);
+        if (profileOverrideGroups.length) {
+            lines.push('', '## Profile modifications', '');
+            for (const group of profileOverrideGroups) {
+                lines.push(`### ${markdownInline(group.label)}${group.profileName ? ` — ${markdownInline(group.profileName)}` : ''}`, '');
+                lines.push('> Current values differ from the selected profile baseline; the 3MF does not store the previous baseline values.', '');
+                group.settings.forEach(entry => lines.push(markdownSetting(entry)));
+                lines.push('');
+            }
+        }
+
         const globalEntries = Object.entries(globalSettings)
             .map(([key, value]) => ({ key, value }))
             .filter(entry => safeKey(entry.key) && hasMeaningfulValue(entry.value));
@@ -797,6 +847,7 @@
         formatValue: settingValueText,
         hasMeaningfulValue,
         generateMarkdown,
+        profileOverrides,
         heightText,
         parseLayerRanges,
         parseModelSettings,

@@ -129,7 +129,7 @@ test('maps height ranges to objects using component-aware geometry', () => {
     const cap = guide.objects.find(object => object.id === '4');
     const container = guide.objects.find(object => object.id === '2');
 
-    assert.equal(guide.version, 4);
+    assert.equal(guide.version, 5);
     assert.equal(cap.association, 'geometry');
     assert.equal(cap.rangeGroupId, '2');
     assert.equal(container.association, 'component-id');
@@ -235,4 +235,39 @@ test('omits empty global array values from Markdown', () => {
     assert.doesNotMatch(markdown, /default_filament_colour/);
     assert.doesNotMatch(markdown, /filament_notes/);
     assert.match(markdown, /Sparse infill density/);
+});
+
+test('extracts process, filament, and printer modifications from the 3MF profile list', () => {
+    const metadata = sampleMetadata();
+    metadata.globalSettings.print_settings_id = '0.16mm Optimal';
+    metadata.globalSettings.filament_settings_id = ['PLA Matte - PIP'];
+    metadata.globalSettings.printer_settings_id = 'Centauri Carbon 2';
+    metadata.globalSettings.different_settings_to_system = [
+        'initial_layer_speed;outer_wall_speed',
+        'filament_flow_ratio;nozzle_temperature;default_filament_colour',
+        'print_host',
+    ];
+    metadata.globalSettings.initial_layer_speed = '20';
+    metadata.globalSettings.outer_wall_speed = '50';
+    metadata.globalSettings.filament_flow_ratio = ['1.02'];
+    metadata.globalSettings.nozzle_temperature = ['210'];
+    metadata.globalSettings.default_filament_colour = [''];
+    metadata.globalSettings.print_host = 'example.invalid';
+
+    const guide = buildPrintGuide(metadata);
+    assert.deepEqual(
+        guide.profileOverrides.map(group => [group.id, group.profileName, group.settings.map(entry => entry.key)]),
+        [
+            ['process', '0.16mm Optimal', ['initial_layer_speed', 'outer_wall_speed']],
+            ['filament', 'PLA Matte - PIP', ['filament_flow_ratio', 'nozzle_temperature']],
+            ['printer', 'Centauri Carbon 2', ['print_host']],
+        ]
+    );
+
+    const markdown = generateMarkdown(guide, metadata.globalSettings);
+    assert.match(markdown, /## Profile modifications/);
+    assert.match(markdown, /### Process — 0\.16mm Optimal/);
+    assert.match(markdown, /Current values differ from the selected profile baseline/);
+    assert.match(markdown, /\(`initial_layer_speed`\): 20/);
+    assert.doesNotMatch(markdown, /default_filament_colour/);
 });
