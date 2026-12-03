@@ -1237,7 +1237,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Filter out null/empty values for cleaner display
                 for (const [key, value] of Object.entries(config)) {
                     if (!isSafeObjectKey(key)) continue;
-                    if (value !== null && value !== undefined && value !== '' && value !== []) {
+                    if (
+                        value !== null &&
+                        value !== undefined &&
+                        value !== '' &&
+                        (!Array.isArray(value) || value.length > 0)
+                    ) {
                         specs.hierarchy.global_settings[key] = value;
                     }
                 }
