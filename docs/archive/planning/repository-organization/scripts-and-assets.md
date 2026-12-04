@@ -1,5 +1,8 @@
 # Repository Organization — Scripts & Assets
 
+> **ARCHIVED / HISTORICAL**
+> Current status and next steps are in the [MindCubby Master Plan](../../../planning/README.md).
+
 **Parent plan:** [Repository Organization](./README.md)
 
 ## Scripts
@@ -89,4 +92,4 @@ A 2026-12-02 exact-reference scan found:
 - 12 unused PNG app-logo alternates — retain pending external/direct-URL review
 - 1 unreferenced `GCODER-UPLOAD.jpg`
 
-The recommended asset batch moves 25 confirmed source/legacy/orphan files into ignored `_archive/` folders. Each local archive must include a SHA-256 manifest comparing the moved file to its `HEAD` source. The detailed reversible inventory is maintained in [assets/logos/README.md](../../../assets/logos/README.md).
+The recommended asset batch moves 25 confirmed source/legacy/orphan files into ignored `_archive/` folders. Each local archive must include a SHA-256 manifest comparing the moved file to its `HEAD` source. The detailed reversible inventory is maintained in [assets/logos/README.md](../../../../assets/logos/README.md).

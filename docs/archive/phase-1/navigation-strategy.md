@@ -1,7 +1,7 @@
 > [!WARNING]
 > **ARCHIVED / SUPERSEDED**
 > This navigation strategy is retained only for historical context. Its proposals do not override current implementation.
-> Current navigation work is maintained in the [Navigation & Footer Plan](../../planning/website-consolidation/navigation-and-footer.md).
+> Current navigation work is maintained in the [MindCubby Master Plan](../../planning/README.md).
 
 # MindCubby.com Navigation Strategy
 

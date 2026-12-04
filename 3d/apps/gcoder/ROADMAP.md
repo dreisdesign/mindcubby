@@ -1,6 +1,6 @@
 # 3MF Reader Roadmap
 
-**Status:** Product rename and route migration are tracked in the [Website Consolidation Plan](../../../docs/planning/website-consolidation/README.md), not here.
+**Status:** Product rename and route migration are tracked in the [MindCubby Master Plan](../../../docs/planning/README.md), not here.
 
 ## Idea
 

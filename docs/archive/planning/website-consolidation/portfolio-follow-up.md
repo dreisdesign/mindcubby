@@ -1,5 +1,8 @@
 # Website Consolidation — Portfolio Follow-up
 
+> **ARCHIVED / HISTORICAL**
+> Current status and next steps are in the [MindCubby Master Plan](../../../planning/README.md).
+
 **Status:** External / unverified  
 **Parent plan:** [Website consolidation overview](./README.md)
 

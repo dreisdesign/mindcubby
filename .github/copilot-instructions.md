@@ -3,13 +3,13 @@
 ## Start Here
 
 1. Read `docs/README.md` for the repository documentation index.
-2. Use `docs/planning/<workstream>/` for active plans and decisions.
+2. Use `docs/planning/README.md` as the single active cross-project plan and decision log.
 3. Use the nearest app `README.md`, `ROADMAP.md`, and `docs/README.md` for scoped work.
 4. Treat `docs/archive/` and app `docs/archive/` folders as historical context, never current source of truth.
 
 ## Organization Conventions
 
-- Keep cross-project active plans in `docs/planning/`.
+- Keep the current cross-project sequence in `docs/planning/README.md`; archive superseded detail under `docs/archive/planning/`.
 - Keep repository guides in `docs/guides/`.
 - Keep tracked historical documents in lowercase `docs/archive/`.
 - Keep ignored local-only history in lowercase `_archive/`.

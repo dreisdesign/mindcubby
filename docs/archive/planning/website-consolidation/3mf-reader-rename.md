@@ -1,5 +1,8 @@
 # Website Consolidation — 3MF Reader Rename
 
+> **ARCHIVED / HISTORICAL**
+> Current status and next steps are in the [MindCubby Master Plan](../../../planning/README.md).
+
 **Status:** Planning  
 **Parent plan:** [Website consolidation overview](./README.md)
 

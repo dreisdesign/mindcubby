@@ -1,5 +1,8 @@
 # Repository Organization
 
+> **ARCHIVED / HISTORICAL**
+> Current status and next steps are in the [MindCubby Master Plan](../../../planning/README.md).
+
 **Status:** Ready for review  
 **Approach:** Content-preserving cleanup before feature, route, or runtime changes
 
@@ -76,7 +79,7 @@ This policy applies to documents, scripts, assets, temporary outputs, and extern
 - Spooler utility split
 - TODO-to-roadmap consolidation
 - Public “Labs” terminology cleanup in documentation
-- Global idea capture in [ROADMAP.md](../../ROADMAP.md)
+- Global idea capture in [ROADMAP.md](../../../ROADMAP.md)
 
 ## High-Risk Work Deferred
 

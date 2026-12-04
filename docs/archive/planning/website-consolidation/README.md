@@ -1,5 +1,8 @@
 # Website Consolidation — Completion & URL Migration Plan
 
+> **ARCHIVED / HISTORICAL**
+> Current status and next steps are in the [MindCubby Master Plan](../../../planning/README.md).
+
 - **Status:** Active single source of truth for the website-consolidation workstream; planning only — no implementation changes
 - **Scope:** Complete the MindCubby URL/product-name migration, redirects, 3D-app return navigation, and public terminology cleanup
 - **Primary change:** Rename **GCODER** to **3MF Reader**, then migrate all live app destinations to `mindcubby.com/apps/[appname]`.

@@ -1,7 +1,7 @@
 > [!WARNING]
 > **ARCHIVED / SUPERSEDED**
 > This architecture document is retained only for historical context. It is not an active source of project decisions.
-> Current website status and implementation boundaries are maintained in the [Website Consolidation Plan](../../planning/website-consolidation/README.md).
+> Current website status and implementation boundaries are maintained in the [MindCubby Master Plan](../../planning/README.md).
 
 # MindCubby Hub — Sitemap & Architecture
 

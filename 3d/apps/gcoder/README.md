@@ -216,7 +216,7 @@ For detailed information about how your data is handled, see the [Privacy Policy
 
 ## Roadmap
 
-Incomplete ideas and dependencies are tracked in [ROADMAP.md](./ROADMAP.md). Product rename and route work live in the repository-wide [Website Consolidation Plan](../../../docs/planning/website-consolidation/README.md).
+Incomplete ideas and dependencies are tracked in [ROADMAP.md](./ROADMAP.md). Product rename and route work live in the repository-wide [MindCubby Master Plan](../../../docs/planning/README.md).
 
 ---
 

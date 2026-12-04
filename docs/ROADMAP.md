@@ -2,7 +2,7 @@
 
 **Purpose:** Preserve ideas that are not ready for implementation without turning them into competing project plans.
 
-Use this file as the intake and cross-project index. Detailed, approved work belongs in an app-specific `ROADMAP.md` or a focused plan under `docs/planning/`.
+Use this file as the intake and cross-project idea index. Approved cross-project work and its linear status belong in the [Master Plan](./planning/README.md). App-specific work belongs in the nearest app `ROADMAP.md`.
 
 ## Status Language
 
@@ -18,11 +18,10 @@ Use this file as the intake and cross-project index. Detailed, approved work bel
 
 | Workstream | Status | Source of Truth | Why It Comes First |
 |---|---|---|---|
-| Repository documentation and utility organization | Ready for review | [Repository Organization](./planning/repository-organization/README.md) | Reduces ambiguity and broken links before route/code moves |
-| Website consolidation | Ready/Blocked in part | [Website Consolidation](./planning/website-consolidation/README.md) | Needs a verified 301 mechanism before route migration |
-| 3MF Reader naming and route migration | Details | [3MF Reader Rename](./planning/website-consolidation/3mf-reader-rename.md) | Depends on the general website-consolidation order |
-| Smoothie public terminology cleanup | Ready | [Smoothie Terminology](./planning/website-consolidation/smoothie-terminology.md) | Can change copy without renaming the internal API |
-| Portfolio follow-up | Blocked | [Portfolio Follow-up](./planning/website-consolidation/portfolio-follow-up.md) | Requires the separate portfolio repository |
+| 3MF Reader public rename | Ready | [Master Plan — Stage 1](./planning/README.md#1-rename-gcoder-to-3mf-reader-at-the-existing-route) | Public copy only; no route or storage changes |
+| 3D-app return navigation | Ready | [Master Plan — Stage 2](./planning/README.md#2-add-clear-return-navigation) | Low-risk navigation before route moves |
+| Canonical app route migration | Blocked | [Master Plan — Stages 3–7](./planning/README.md#3-confirm-the-hosting-redirect-layer) | Requires a verified 301 mechanism |
+| Portfolio follow-up | Blocked | [Master Plan — Stage 8](./planning/README.md#8-resolve-external-dependencies) | Requires the separate portfolio repository |
 
 ## App Roadmaps
 
@@ -97,5 +96,6 @@ When a new idea appears:
 
 1. Add one concise row or bullet here if it crosses projects or lacks ownership.
 2. Move it to the relevant app roadmap when an owner and outcome are clear.
-3. Create a focused plan only when behavior, edge cases, dependencies, and acceptance criteria are ready.
-4. Do not use a numbered phase as the idea name.
+3. Move approved cross-project work into the [Master Plan](./planning/README.md) when behavior, dependencies, and acceptance criteria are ready.
+4. Create an additional focused spec only when the master-plan entry cannot hold the necessary implementation detail.
+5. Do not use a numbered phase as the idea name.

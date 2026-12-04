@@ -22,7 +22,7 @@ The productivity collection uses shared Smoothie components. The current `/labs/
 **For Developers:**
 - [Repository README](../README.md) — project structure and overview
 - [Smoothie contributor guides](../docs/guides/smoothie/README.md) — components, caching, and implementation patterns
-- [Website Consolidation](../docs/planning/website-consolidation/README.md) — route and public-terminology migration
+- [MindCubby Master Plan](../docs/planning/README.md) — route, navigation, and public-terminology migration
 - [Labs runtime archive](./docs/README.md) — historical notes kept for the legacy runtime tree
 
 **For Users:**

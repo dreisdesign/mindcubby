@@ -17,4 +17,4 @@
 - Multiple drawing tools.
 - Layer support.
 
-The Smoothie v3 integration is complete. Full route and shared-navigation migration is tracked in [Website Consolidation](../../docs/planning/website-consolidation/README.md).
+The Smoothie v3 integration is complete. Full route and shared-navigation migration is tracked in the [MindCubby Master Plan](../../docs/planning/README.md).

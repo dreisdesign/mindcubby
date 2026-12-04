@@ -1,5 +1,8 @@
 # Repository Organization — Documentation Conventions
 
+> **ARCHIVED / HISTORICAL**
+> Current status and next steps are in the [MindCubby Master Plan](../../../planning/README.md).
+
 **Parent plan:** [Repository Organization](./README.md)
 
 ## Root-Level Documents
@@ -66,7 +69,7 @@ Archived implementation plans should start with:
 
 ## Roadmap Intake
 
-1. Capture a vague idea in [docs/ROADMAP.md](../../ROADMAP.md).
+1. Capture a vague idea in [docs/ROADMAP.md](../../../ROADMAP.md).
 2. Move it to an app roadmap when ownership is clear.
 3. Create a focused plan only when acceptance criteria and dependencies are known.
 4. Keep completed work in the changelog, not the roadmap.

@@ -4,10 +4,8 @@ Documentation is grouped by purpose so active decisions do not sit beside histor
 
 ## Current Planning
 
-- [Website consolidation and URL migration](./planning/website-consolidation/README.md)
-- [Repository organization](./planning/repository-organization/README.md)
+- [MindCubby Master Plan](./planning/README.md) — current sequence, status, dependencies, and release gates
 - [MindCubby roadmap](./ROADMAP.md)
-- [Planning index](./planning/README.md)
 
 ## Contributor Guides
 
@@ -18,5 +16,6 @@ Documentation is grouped by purpose so active decisions do not sit beside histor
 ## Historical Material
 
 - [Archive index](./archive/README.md)
+- [Archived split planning detail](./archive/planning/README.md)
 
 Files under `docs/archive/` are retained for context only and must not be used as the source of current product or architecture decisions.

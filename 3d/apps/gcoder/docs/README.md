@@ -7,4 +7,4 @@
 - [Archived initial brief](./archive/initial-brief-and-acceptance-criteria.md) — historical acceptance criteria
 - [Parser/export tests](../tests/) — executable verification
 
-Product rename and URL migration are governed by the repository-wide [Website Consolidation Plan](../../../../docs/planning/website-consolidation/README.md).
+Product rename and URL migration are governed by the repository-wide [MindCubby Master Plan](../../../../docs/planning/README.md).

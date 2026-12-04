@@ -1,5 +1,8 @@
 # Repository Organization — App Folders
 
+> **ARCHIVED / HISTORICAL**
+> Current status and next steps are in the [MindCubby Master Plan](../../../planning/README.md).
+
 **Status:** In progress  
 **Parent plan:** [Repository Organization](./README.md)
 
