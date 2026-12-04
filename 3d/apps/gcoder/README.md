@@ -50,11 +50,11 @@ G-code compatibility still exposes useful effective values such as print time, f
 1. **Visit** https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/
 2. **Choose a file** – Prefer a `.3mf` project for the complete structured workflow; `.gcode` remains available as a compatibility input
 3. **Review the summary** – A 3MF can show STL files, object assignments/overrides, height-range modifiers, profile modifications, and global settings. G-code is limited to effective/global data.
-4. **Choose** an export format:
-   - **Export JSON** – Download structured settings with source format, object data, mapping notes, and global hierarchy
-   - **Export CSV** – Download the visible hierarchy in two-column tabular form
-   - **Export MD** – Download a human-readable reconstruction/setup guide for a 3MF source
-   - **Export ZIP** – Download JSON, CSV, the 3MF Markdown guide when available, and the exact original upload
+4. **Choose a download format:**
+   - **JSON** – Download structured settings with source format, object data, mapping notes, and global hierarchy
+   - **CSV** – Download the visible hierarchy in two-column tabular form
+   - **Markdown** – Download a human-readable reconstruction/setup guide for a 3MF source
+   - **ZIP** – Download JSON, CSV, the 3MF Markdown guide when available, and the exact original upload
 5. **Reprocess** – Re-extract settings with current app version (useful after app updates)
 
 ---
@@ -89,7 +89,7 @@ Object names, object overrides, and complete height modifiers are a **3MF-only**
 
 The same 3MF hierarchy powers the on-screen summary and the optional `_SETUP.md` file for sharing in documentation, troubleshooting, or marketplace descriptions. Markdown keeps the readable hierarchy first and includes complete global settings. JSON/CSV retain the same data in structured form for automation and AI-assisted troubleshooting.
 
-Export names retain the uploaded extension, for example `cube.3mf_SETUP.md`, `cube.3mf_SETTINGS.json`, and `cube.gcode_SETTINGS.csv`. **Export ZIP** packages Markdown (for 3MF), JSON, CSV, and the exact original upload together. Because the original file is intentionally not stored in `localStorage`, ZIP export requires re-selecting the source after a page restore.
+Download names retain the uploaded extension, for example `cube.3mf_SETUP.md`, `cube.3mf_SETTINGS.json`, and `cube.gcode_SETTINGS.csv`. **ZIP** packages Markdown (for 3MF), JSON, CSV, and the exact original upload together. Because the original file is intentionally not stored in `localStorage`, ZIP download requires re-selecting the source after a page restore.
 
 For handoff, a recipient can either import the original 3MF as a slicer project for the closest direct parity or use the raw STLs plus `_SETUP.md` to recreate the relevant object and height-range settings manually.
 
