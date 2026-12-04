@@ -18,7 +18,7 @@ Use this file as the intake and cross-project idea index. Approved cross-project
 
 | Workstream | Status | Source of Truth | Why It Comes First |
 |---|---|---|---|
-| 3MF Reader public rename | Ready | [Master Plan — Stage 1](./planning/README.md#1-rename-gcoder-to-3mf-reader-at-the-existing-route) | Public copy only; no route or storage changes |
+| Grabber public rename | Complete | [Master Plan — Stage 1](./planning/README.md#1-rename-gcoder-to-grabber-at-the-existing-route) | Public copy changed without route or storage changes |
 | 3D-app return navigation | Ready | [Master Plan — Stage 2](./planning/README.md#2-add-clear-return-navigation) | Low-risk navigation before route moves |
 | Canonical app route migration | Blocked | [Master Plan — Stages 3–7](./planning/README.md#3-confirm-the-hosting-redirect-layer) | Requires a verified 301 mechanism |
 | Portfolio follow-up | Blocked | [Master Plan — Stage 8](./planning/README.md#8-resolve-external-dependencies) | Requires the separate portfolio repository |
@@ -27,7 +27,7 @@ Use this file as the intake and cross-project idea index. Approved cross-project
 
 | App | Roadmap | Current Note |
 |---|---|---|
-| 3MF Reader | [3d app roadmap](../3d/apps/gcoder/ROADMAP.md) | Functional parser is complete; future work is extension/UX |
+| Grabber | [3d app roadmap](../3d/apps/gcoder/ROADMAP.md) | Functional parser is complete; future work is extension/UX |
 | Rotater | [Rotater roadmap](../3d/apps/rotater/ROADMAP.md) | Detailed dependency-aware roadmap already exists |
 | Spooler | [Spooler roadmap](../3d/apps/spooler/ROADMAP.md) | Focus on data import/inventory before broad redesign |
 | Focus Timer | [Timer roadmap](../labs/timer/ROADMAP.md) | No detailed feature backlog currently recorded |
@@ -39,7 +39,7 @@ Use this file as the intake and cross-project idea index. Approved cross-project
 
 ## Idea Intake
 
-### 3MF Reader
+### Grabber
 
 - Copy Markdown directly to the clipboard.
 - Drag-and-drop upload.

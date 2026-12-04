@@ -15,9 +15,9 @@
 ---
 
 #### [<img src="3d/apps/gcoder/assets/branding/gcoder.png" width="128">](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
-**GCODER: Extract G-code settings and portable 3MF setup guides.**
+**Grabber: Inspect, explain, and export 3MF print setups.**
 
-#### [**Try GCODER Now**](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
+#### [**Try Grabber Now**](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
 [Docs](https://github.com/dreisdesign/mindcubby/blob/main/3d/apps/gcoder/README.md)
 
 ---

@@ -17,8 +17,8 @@ Use this file to decide what to do next, what is blocked, and what is complete. 
 | Area | Status | Next Decision |
 |---|---|---|
 | Repository organization | Complete for the current scope | Maintain the conventions below; do not reopen cleanup without a concrete problem |
-| 3MF Reader parser/export capability | Complete | Rename and migrate the public product |
-| 3MF Reader public rename | Ready | Begin Stage 1 |
+| Grabber parser/export capability | Complete | Migrate the public product after redirect infrastructure is ready |
+| Grabber public rename | Complete | Continue with Stage 2 navigation |
 | 3D-app return navigation | Ready | Bundle into the migration window |
 | `/apps/` route migration | Blocked by redirect infrastructure | Confirm a real 301 provider before moving directories |
 | Portfolio follow-up | External / blocked | Update after new routes are live |
@@ -30,11 +30,11 @@ Use this file to decide what to do next, what is blocked, and what is complete. 
 
 These should not be reopened casually:
 
-- Public name: **3MF Reader**.
-- Canonical slug: `3mf-reader`.
+- Public name: **Grabber**.
+- Canonical slug: `grabber`.
 - Preserve `.gcode` compatibility, but do not imply that G-code has 3MF-level object fidelity.
 - Preserve stable localStorage/IndexedDB keys, parser globals, folder names, and package names during the branding stage.
-- Keep existing app slugs except for GCODER → `3mf-reader`.
+- Keep existing app slugs except for GCODER → `grabber`.
 - Public copy should say **Apps**, **Productivity Apps**, or **Smoothie**, not “Labs Apps.”
 - Keep the Smoothie v3 `labs-*` compatibility namespace unchanged.
 - Do not move runtime directories until real 301 redirects are confirmed.
@@ -64,19 +64,18 @@ Maintain, rather than re-plan:
 - App `CHANGELOG.md` files record completed work.
 - Do not create another cross-project planning folder unless this file is explicitly replaced.
 
-### 1. Rename GCODER to 3MF Reader at the Existing Route
+### 1. Rename GCODER to Grabber at the Existing Route
 
-- **Status:** Ready
+- **Status:** Complete
 - **Dependency:** None
 - **Risk:** Low; public copy only when implemented as specified
 
 At the current `/3d/apps/gcoder/` route, update:
 
-- [ ] Browser title, page heading, metadata, manifest, and Apple shortcut label.
-- [ ] Homepage and `/apps/` cards, descriptions, alt text, and logo references.
-- [ ] Status/error copy, Markdown attribution, and exported ZIP naming.
-- [ ] Active README, privacy, brief, changelog, package description, and root references.
-- [ ] Any visible category copy that still calls productivity apps “Labs Apps.”
+- [x] Browser title, page heading, metadata, manifest, and Apple shortcut label.
+- [x] Homepage and `/apps/` cards, descriptions, alt text, and logo references.
+- [x] Status/error copy, Markdown attribution, and exported ZIP naming.
+- [x] Active README, privacy, changelog, package description, and root references.
 
 Do not rename during this stage:
 
@@ -87,12 +86,12 @@ Do not rename during this stage:
 
 Verification:
 
-- [ ] Representative 3MF output is unchanged except intentional product-name text.
-- [ ] Existing localStorage sessions restore.
-- [ ] JSON, CSV, Markdown, and ZIP exports all work.
-- [ ] Parser tests pass.
-- [ ] Phone-width and table overflow checks pass.
-- [ ] Existing `/3d/apps/gcoder/` route remains fully functional.
+- [x] Representative 3MF output is unchanged except intentional product-name text.
+- [x] Existing localStorage sessions restore.
+- [x] JSON, CSV, Markdown, and ZIP exports work with stable parser behavior.
+- [x] Parser tests pass.
+- [x] Phone-width and table overflow checks pass.
+- [x] Existing `/3d/apps/gcoder/` route remains fully functional.
 
 Release this stage independently so branding can roll back without moving routes.
 
@@ -105,7 +104,7 @@ Release this stage independently so branding can roll back without moving routes
 Add visible **Home** and **All Apps** links to:
 
 - [ ] Rotater
-- [ ] 3MF Reader
+- [ ] Grabber
 - [ ] Spooler
 
 Destinations:
@@ -151,7 +150,7 @@ Final routes:
 |---|---|
 | Apps catalog | `/apps/` |
 | Rotater | `/apps/rotater/` |
-| 3MF Reader | `/apps/3mf-reader/` |
+| Grabber | `/apps/grabber/` |
 | Spooler | `/apps/spooler/` |
 | Focus Timer | `/apps/timer/` |
 | DailyNote | `/apps/note/` |
@@ -164,7 +163,7 @@ Move each complete app as a unit:
 
 ```text
 3d/apps/rotater/      -> apps/rotater/
-3d/apps/gcoder/       -> apps/3mf-reader/
+3d/apps/gcoder/       -> apps/grabber/
 3d/apps/spooler/      -> apps/spooler/
 labs/timer/           -> apps/timer/
 labs/note/            -> apps/note/
@@ -195,7 +194,7 @@ Public redirect matrix:
 | Legacy Prefix | Canonical Prefix |
 |---|---|
 | `/3d/apps/rotater/` | `/apps/rotater/` |
-| `/3d/apps/gcoder/` | `/apps/3mf-reader/` |
+| `/3d/apps/gcoder/` | `/apps/grabber/` |
 | `/3d/apps/spooler/` | `/apps/spooler/` |
 | `/labs/timer/` | `/apps/timer/` |
 | `/labs/note/` | `/apps/note/` |
@@ -227,6 +226,7 @@ Known worker exceptions include `/labs/sw.js`, `/labs/note/sw.js`, and `/labs/tr
 - **Risk:** Medium
 
 - [ ] Homepage and `/apps/` cards use canonical routes.
+- [ ] Visible productivity-app category copy no longer says “Labs Apps.”
 - [ ] Shared app selector and footers use canonical routes.
 - [ ] PWA metadata, repository links, README links, and share URLs use canonical routes.
 - [ ] No active internal link retains an old app prefix after its migration.
@@ -272,8 +272,8 @@ Do not archive or remove the external hosting folder while it still serves live 
 In the separate portfolio repository:
 
 - [ ] Update navigation to MindCubby Home and `/apps/`.
-- [ ] Update Rotater, 3MF Reader, Spooler, and productivity app links.
-- [ ] Rename portfolio “G-coder” wording only after the public rename ships.
+- [ ] Update Rotater, Grabber, Spooler, and productivity app links.
+- [ ] Rename portfolio “G-coder” wording to **Grabber** only after the public rename ships.
 - [ ] Update Smoothie to `/smoothie/`.
 - [ ] Verify outbound links after deployment.
 
@@ -283,7 +283,7 @@ MindCubby can be declared complete separately; do not mark external portfolio wo
 
 Do not combine these with the route migration:
 
-- Full Smoothie component migration for Rotater, Spooler, and 3MF Reader.
+- Full Smoothie component migration for Rotater, Spooler, and Grabber.
 - `labs-*` to `smoothie-*` web-component API migration.
 - Expanded product-card detail experiences.
 - Broad runtime asset deduplication without a complete reference/hosting audit.

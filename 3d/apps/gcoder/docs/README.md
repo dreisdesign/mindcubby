@@ -1,4 +1,4 @@
-# 3MF Reader Documentation
+# Grabber Documentation
 
 - [README](../README.md) — current behavior and usage
 - [CHANGELOG](../CHANGELOG.md) — completed work

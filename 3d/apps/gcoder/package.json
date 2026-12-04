@@ -1,7 +1,7 @@
 {
   "name": "gcoder",
   "version": "1.0.0",
-  "description": "Extract slicer settings from G-code and structured 3MF projects in the browser",
+  "description": "Inspect and export structured 3MF print setups in the browser",
   "main": "script.js",
   "scripts": {
     "test": "node --test tests/*.test.cjs"

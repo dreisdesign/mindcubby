@@ -749,7 +749,7 @@
         const lines = [
             `# ${markdownInline(guide.projectName)} — 3MF Setup Summary`,
             '',
-            `Generated from \`${markdownCode(guide.sourceFilename)}\` by GCODER.`,
+            `Generated from \`${markdownCode(guide.sourceFilename)}\` by Grabber.`,
             '',
             '## Project setup',
         ];

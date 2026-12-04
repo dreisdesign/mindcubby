@@ -11,10 +11,10 @@ View and export rotating 3D STL models as animated GIF, MP4, or PNG snapshot. Cu
 
 **[Try Rotater](https://dreisdesign.github.io/mindcubby/3d/apps/rotater/)** | [Docs](apps/rotater/README.md) | [Roadmap](apps/rotater/ROADMAP.md)
 
-### [GCODER](apps/gcoder/)
-Extract effective settings from G-code and generate structured 3MF setup guides with STL filenames, object overrides, height-range modifiers, and complete export bundles.
+### [Grabber](apps/gcoder/)
+Inspect structured 3MF print setups with STL relationships, object settings, height-range modifiers, profile changes, and portable exports. G-code remains available as a compatibility input.
 
-**[Try GCODER](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)** | [Docs](apps/gcoder/README.md)
+**[Try Grabber](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)** | [Docs](apps/gcoder/README.md)
 
 ---
 

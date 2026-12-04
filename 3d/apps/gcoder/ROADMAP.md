@@ -1,4 +1,4 @@
-# 3MF Reader Roadmap
+# Grabber Roadmap
 
 **Status:** Product rename and route migration are tracked in the [MindCubby Master Plan](../../../docs/planning/README.md), not here.
 

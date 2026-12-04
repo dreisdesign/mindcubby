@@ -1,10 +1,10 @@
 # Privacy Policy
 
-**Last Updated:** December 1, 2026
+**Last Updated:** December 4, 2026
 
 ## Overview
 
-GCODER is a browser-based tool that extracts 3D printing settings from G-code and structured 3MF projects. This Privacy Policy explains how the application handles your data.
+Grabber is a browser-based tool that inspects structured 3MF print setups and reads G-code as a compatibility format. This Privacy Policy explains how the application handles your data.
 
 **TL;DR:** Uploaded contents are not collected, remotely stored, or transmitted. Processing happens locally, with only derived session data saved in your browser for restore.
 
@@ -12,7 +12,7 @@ GCODER is a browser-based tool that extracts 3D printing settings from G-code an
 
 ## Data Collection
 
-**GCODER does not collect or transmit personal data.** We do not:
+**Grabber does not collect or transmit personal data.** We do not:
 
 - ❌ Collect your IP address
 - ❌ Track your usage or sessions
@@ -55,13 +55,13 @@ GCODER is a browser-based tool that extracts 3D printing settings from G-code an
 - Browser history (beyond your normal browser cache)
 - Any metadata about your usage
 
-Derived specifications and the selected filename are stored in your browser's `localStorage` so the most recent result can be restored after a refresh. This data stays on your device and can be removed by clearing site data. Opening GCODER with `?clear=1` also clears the saved GCODER session.
+Derived specifications and the selected filename are stored in your browser's `localStorage` so the most recent result can be restored after a refresh. This data stays on your device and can be removed by clearing site data. Opening Grabber with `?clear=1` also clears the saved session.
 
 ---
 
 ## Technical Implementation
 
-GCODER is a **100% client-side application:**
+Grabber is a **100% client-side application:**
 
 - **No backend server** – Everything runs in your browser
 - **No data API calls** – Uploaded contents and generated settings are not sent to remote services
@@ -70,7 +70,7 @@ GCODER is a **100% client-side application:**
 
 ### Hosted On
 
-GCODER is hosted on **GitHub Pages**, which means:
+Grabber is hosted on **GitHub Pages**, which means:
 - GitHub can see that you visited the app (standard web server logs)
 - GitHub does not have access to your G-code files or the data you process
 - GitHub's privacy policy applies to their hosting service: https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement
@@ -80,11 +80,11 @@ GCODER is hosted on **GitHub Pages**, which means:
 ## Browser-Level Privacy
 
 Your browser may cache:
-- The GCODER HTML, CSS, and JavaScript files
+- The Grabber HTML, CSS, and JavaScript files
 - Your browser history
 - Any files you download (to your Downloads folder)
 
-These are normal browser functions and fall under your browser's privacy controls, not GCODER's.
+These are normal browser functions and fall under your browser's privacy controls, not Grabber's.
 
 ---
 
@@ -93,7 +93,7 @@ These are normal browser functions and fall under your browser's privacy control
 - **JSON and CSV:** Contain the parsed settings hierarchy for machine or spreadsheet use.
 - **Markdown:** Available for 3MF sources and contains a human-readable setup guide.
 - **ZIP:** Contains the selected exports plus the exact original upload and is generated locally.
-- Your browser saves the generated file to your local device. GCODER does not receive notification of this action.
+- Your browser saves the generated file to your local device. Grabber does not receive notification of this action.
 
 ---
 
@@ -107,22 +107,22 @@ These are normal browser functions and fall under your browser's privacy control
 
 ### What Attackers Cannot Do
 - ❌ Intercept your G-code files (they never leave your device)
-- ❌ Extract your data from GCODER (no data is stored remotely)
+- ❌ Extract your data from Grabber (no data is stored remotely)
 - ❌ Track your usage (no tracking code)
-- ❌ Compromise your data through GCODER (no server to hack)
+- ❌ Compromise your data through Grabber (no server to hack)
 
 ---
 
 ## Your Rights
 
 ### Access & Deletion
-Since uploaded file contents are not collected or stored remotely, there is nothing for us to access, correct, or delete. Local session data can be removed through browser site-data controls or by opening GCODER with `?clear=1`.
+Since uploaded file contents are not collected or stored remotely, there is nothing for us to access, correct, or delete. Local session data can be removed through browser site-data controls or by opening Grabber with `?clear=1`.
 
 ### Data Portability
 Your uploaded files and generated exports remain entirely in your control. You can:
 - Download JSON, CSV, and 3MF Markdown or ZIP packages
 - Move the exported files to any other application
-- Clear site data to remove the locally restored GCODER session
+- Clear site data to remove the locally restored Grabber session
 
 ### Right to Know
 You have the right to know what happens to your data. This document provides complete transparency.
@@ -131,7 +131,7 @@ You have the right to know what happens to your data. This document provides com
 
 ## Third Parties
 
-GCODER does not share uploaded file contents or generated guides with third parties for processing. The exceptions are:
+Grabber does not share uploaded file contents or generated guides with third parties for processing. The exceptions are:
 
 - **GitHub Pages** (hosting provider) may see that you accessed the app, but cannot see your G-code or processed data
 - **cdnjs** serves the JSZip library used to read 3MF archives; it receives a normal asset request but no uploaded file contents or generated print settings
@@ -140,7 +140,7 @@ GCODER does not share uploaded file contents or generated guides with third part
 
 ## Changes to This Policy
 
-If we make changes to this Privacy Policy, we will update the "Last Updated" date at the top of this document. Since GCODER does not collect data, major changes are unlikely, but we may clarify or expand this policy.
+If we make changes to this Privacy Policy, we will update the "Last Updated" date at the top of this document. Since Grabber does not collect data, major changes are unlikely, but we may clarify or expand this policy.
 
 ---
 
@@ -153,7 +153,7 @@ https://github.com/dreisdesign/mindcubby/issues
 
 ## Legal Compliance
 
-This Privacy Policy is provided in good faith to ensure transparency. GCODER complies with:
+This Privacy Policy is provided in good faith to ensure transparency. Grabber complies with:
 
 - **GDPR** – No personal data is processed
 - **CCPA** – No personal data is collected or sold
@@ -163,8 +163,8 @@ This Privacy Policy is provided in good faith to ensure transparency. GCODER com
 
 ## Summary
 
-**Your uploaded files and generated data belong to you and stay with you.** GCODER processes files on your device. We do not receive or remotely store the uploaded contents or generated settings.
+**Your uploaded files and generated data belong to you and stay with you.** Grabber processes files on your device. We do not receive or remotely store the uploaded contents or generated settings.
 
 ---
 
-*GCODER – Privacy-First 3D Printing Specification Generator*
+*Grabber – Privacy-First 3MF Print Setup Inspector*

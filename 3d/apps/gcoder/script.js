@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (specs.source_format === '3mf' && specs.print_guide?.version !== 5) {
                     clearSession();
-                    statusMessage.textContent = 'GCODER updated its 3MF summary. Select the 3MF again to rebuild the summary.';
+                    statusMessage.textContent = 'Grabber updated its 3MF summary. Select the 3MF again to rebuild the summary.';
                     statusMessage.classList.remove('hidden');
                     return;
                 }
@@ -304,7 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
         if (!window.GCODERPrintGuide) {
-            throw new Error('GCODER 3MF parser is unavailable.');
+            throw new Error('Grabber 3MF parser is unavailable.');
         }
 
         specs.print_guide = window.GCODERPrintGuide.extractPrintGuide({
@@ -858,7 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     compression: 'DEFLATE',
                     compressionOptions: { level: 6 },
                 });
-                downloadBlob(blob, `${baseName}_GCODER.zip`);
+                downloadBlob(blob, `${baseName}_GRABBER.zip`);
                 showToast(btnExportZIP, 'Downloaded!');
             } catch (error) {
                 console.error('Failed to create ZIP export:', error);

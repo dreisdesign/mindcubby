@@ -4,25 +4,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="app-name" content="GCODER">
-    <meta name="application-name" content="GCODER">
+    <meta name="app-name" content="Grabber">
+    <meta name="application-name" content="Grabber">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="GCODER">
-    <title>GCODER - G-code and 3MF Settings Exporter</title>
+    <meta name="apple-mobile-web-app-title" content="Grabber">
+    <title>Grabber - 3MF Print Setup Inspector</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="apple-touch-icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon-precomposed" href="favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="gcoder.webmanifest">
-    <link rel="stylesheet" href="style.css?v=20261203-profile-overrides-v7">
+    <link rel="stylesheet" href="style.css?v=20261204-grabber-v8">
 </head>
 
 <body>
     <div class="container">
         <header>
-            <h1>GCODER</h1>
-            <p>Extract G-code settings and portable 3MF setup guides.</p>
+            <h1>Grabber</h1>
+            <p>Inspect, explain, and export 3MF print setups.</p>
         </header>
 
         <main>
@@ -41,8 +41,8 @@
                         </g>
                     </svg>
                     <span class="file-label-copy">
-                        <span class="file-label-title">Select GCODE</span>
-                        <span class="file-label-formats">.gcode or .3mf</span>
+                        <span class="file-label-title">Select 3MF</span>
+                        <span class="file-label-formats">.3mf or .gcode</span>
                     </span>
                     <input type="file" id="fileInput" accept=".gcode,.3mf">
                 </label>
@@ -182,8 +182,8 @@
             window.history.replaceState({}, document.title, window.location.pathname);
         }
     </script>
-    <script src="print-guide.js?v=20261203-profile-overrides-v7"></script>
-    <script src="script.js?v=20261203-profile-overrides-v7"></script>
+    <script src="print-guide.js?v=20261204-grabber-v8"></script>
+    <script src="script.js?v=20261204-grabber-v8"></script>
 </body>
 
 </html>

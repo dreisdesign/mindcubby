@@ -1,58 +1,59 @@
-# GCODER
+# Grabber
 
-**Extract Slicer Settings from G-code and 3MF Projects**
+**Inspect, Explain, and Export 3MF Print Setups**
 
-A lightweight, browser-based tool that extracts effective settings from 3D printer G-code and builds portable, object-specific setup summaries from OrcaSlicer/ElegooSlicer 3MF projects.
+A local-first, browser-based tool that turns OrcaSlicer/ElegooSlicer 3MF projects into portable setup summaries: STL relationships, per-object settings, height-range modifiers, profile modifications, and project settings. It also reads G-code as a compatibility format for global/effective settings, with clear limitations around object reconstruction.
 
 🔗 **Live App:** https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/
 
 **Recent Updates:**
-- 3MF Setup Handoffs: GCODER maps STL filenames to object overrides and exact height-range modifiers while retaining complete project settings.
+- 3MF Setup Handoffs: Grabber maps STL filenames to per-object settings and exact height-range modifiers while retaining complete project settings.
+- Profile Modifications: Exposes Process, Filament, and Printer values that differ from the selected slicer profile, while clearly noting that baseline values are not embedded in the 3MF.
 - Structured Exports: Export JSON, CSV, a human-readable 3MF Markdown guide, or a ZIP containing the available exports plus the original upload.
-- Multi-Extruder Filtering: GCODER now automatically detects which extruders are actually used in your print and filters multi-extruder settings to show only relevant values. For example, if your printer is configured with 3 extruders but your print only uses extruder 1, nozzle_temperature now shows just `200°C` instead of `220, 200, 220`. This makes settings clearer for sharing with humans and AI for troubleshooting.
+- Multi-Extruder Filtering: Grabber automatically detects which extruders are actually used in your print and filters multi-extruder settings to show only relevant values. For example, if your printer is configured with 3 extruders but your print only uses extruder 1, nozzle_temperature now shows just `200°C` instead of `220, 200, 220`. This makes settings clearer for sharing with humans and AI for troubleshooting.
 - PWA & Apple Touch Icon Fix: Added proper `apple-touch-icon.png` and `apple-touch-icon-precomposed` meta tags. Safari dock icon now correctly displays the logo without switching to fallback.
 
 ---
 
 ## Features
 
-✅ **No Installation Required** – Runs entirely in your browser  
-✅ **G-code and 3MF Input** – Parse common slicer G-code or OrcaSlicer/ElegooSlicer 3MF projects
-✅ **Multi-Slicer Support** – Works with Cura, PrusaSlicer, SuperSlicer, and OrcaSlicer  
-✅ **3MF Object Hierarchy** – View STL filenames, object overrides, height-range modifiers, and global settings
-✅ **Multi-Extruder Filtering** – Automatically detects used extruders and shows only relevant settings for cleaner output  
-✅ **Portable Exports** – JSON and CSV for every supported input; Markdown and bundled ZIP handoffs for complete 3MF projects
-✅ **Exact 3MF Boundaries** – Preserves every original height modifier range and explicit slicer setting
-✅ **No Data Upload** – All processing happens locally in your browser  
+- ✅ **3MF Setup Inspector** – Review STL files, object relationships, overrides, and height-range modifiers
+- ✅ **Profile Difference Summary** – Identify Process, Filament, and Printer values changed from the selected profile
+- ✅ **Portable Exports** – JSON and CSV for supported inputs; Markdown and bundled ZIP handoffs for 3MF projects
+- ✅ **Exact 3MF Boundaries** – Preserve every original height modifier range and explicit slicer setting
+- ✅ **Complete Project Context** – Retain vendor-specific and unknown settings rather than reducing output to a fixed allow-list
+- ✅ **No Installation Required** – Runs entirely in the browser
+- ✅ **No Data Upload** – All processing happens locally
+- ✅ **G-code Compatibility** – Read common slicer G-code for global/effective settings, without claiming 3MF-level object fidelity
 
 ---
 
-## Supported Specifications
+## Extracted 3MF Information
 
-GCODER automatically extracts and formats:
+For compatible OrcaSlicer/ElegooSlicer projects, Grabber extracts and formats:
 
-- **Print Time** – Calculated from G-code metadata and converted to human-readable format
-- **Filament Used** – Weight in grams (calculated from filament length × 1.25g/m standard)
-- **Layer Height** – Precision setting used
-- **Wall Thickness** – Number of perimeters
-- **Infill Density** – Infill percentage and pattern (e.g., "15% (grid)")
-- **Support Material** – Whether supports were used
-- **Nozzle Diameter** – Nozzle size specification
-- **Printer Model & Vendor** – Detected from G-code metadata
-- **Slicer Software** – Cura or PrusaSlicer identification
-- **Print Modes** – Spiral vase, adaptive layer height, etc.
+- **STL/Object Mapping** – Source filenames, object names, plates, and range associations
+- **Object Settings** – Values assigned specifically to an object
+- **Height-Range Modifiers** – Exact boundaries and settings preserved in slicer order
+- **Profile Modifications** – Changed Process, Filament, and Printer keys with their current values
+- **Project Context** – Printer, material, layer height, nozzle, slicer, and referenced defaults
+- **Global Settings** – Complete project configuration, including unknown/vendor-specific keys
+
+The 3MF stores which profile values changed and their current values. It does **not** store the original profile baseline, so Grabber does not invent “before → after” comparisons.
+
+G-code compatibility still exposes useful effective values such as print time, filament usage, layer height, wall/infill settings, printer metadata, and slicer mode. Those values are less structured than the equivalent 3MF project data.
 
 ---
 
 ## How to Use
 
 1. **Visit** https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/
-2. **Click** "Select GCODE" and choose a `.gcode` or `.3mf` file
-3. **View** the extracted hierarchy. A 3MF includes STL files, object overrides, height-range modifiers, and global settings; G-code shows global/effective data with an explicit 3MF-completeness limitation.
+2. **Choose a file** – Prefer a `.3mf` project for the complete structured workflow; `.gcode` remains available as a compatibility input
+3. **Review the summary** – A 3MF can show STL files, object assignments/overrides, height-range modifiers, profile modifications, and global settings. G-code is limited to effective/global data.
 4. **Choose** an export format:
    - **Export JSON** – Download structured settings with source format, object data, mapping notes, and global hierarchy
    - **Export CSV** – Download the visible hierarchy in two-column tabular form
-   - **Export MD** – Download a human-readable setup guide for a 3MF source
+   - **Export MD** – Download a human-readable reconstruction/setup guide for a 3MF source
    - **Export ZIP** – Download JSON, CSV, the 3MF Markdown guide when available, and the exact original upload
 5. **Reprocess** – Re-extract settings with current app version (useful after app updates)
 
@@ -60,16 +61,17 @@ GCODER automatically extracts and formats:
 
 ## 3MF Hierarchy Summary
 
-GCODER can turn OrcaSlicer/ElegooSlicer 3MF project metadata into a concise hierarchy for raw STL files.
+Grabber can turn OrcaSlicer/ElegooSlicer 3MF project metadata into a concise hierarchy for raw STL files.
 
-After a compatible `.3mf` is loaded, GCODER shows one summary in this order:
+After a compatible `.3mf` is loaded, Grabber shows one summary in this order:
 
 1. STL filenames
 2. Object-level overrides
 3. Object height-range modifiers
-4. Global settings (collapsed by default)
+4. Process, Filament, and Printer profile modifications
+5. Global settings (collapsed by default)
 
-For each object, GCODER includes:
+For each object, Grabber includes:
 
 - The source STL filename and plate
 - Object-level settings that differ from project defaults
@@ -79,13 +81,13 @@ For each object, GCODER includes:
 
 The filter is intentionally agnostic: only known per-range boilerplate (`extruder` and unchanged `layer_height`) is removed. Explicit non-boilerplate values and unknown slicer/vendor keys are retained, even when they match an object-level default. Values such as `wall_loops`, `sparse_infill_density`, and `top_shell_layers` remain visible by exact technical key as well as readable label.
 
-GCODER reads `Metadata/project_settings.config`, `Metadata/model_settings.config`, and `Metadata/layer_config_ranges.xml`. A plate G-code entry is optional for hierarchy extraction, so project-only 3MF exports work without first slicing to disk.
+Grabber reads `Metadata/project_settings.config`, `Metadata/model_settings.config`, and `Metadata/layer_config_ranges.xml`. A plate G-code entry is optional for hierarchy extraction, so project-only 3MF exports work without first slicing to disk.
 
-Range groups are matched with object/part IDs and the physical Z height of each mesh. If a vendor file uses a wrapper ID that differs from the mesh/modifier ID, GCODER prefers the physically plausible object and shows a review note rather than silently relying on list order.
+Range groups are matched with object/part IDs and the physical Z height of each mesh. If a vendor file uses a wrapper ID that differs from the mesh/modifier ID, Grabber prefers the physically plausible object and shows a review note rather than silently relying on list order.
 
 Object names, object overrides, and complete height modifiers are a **3MF-only** guarantee. `.gcode` remains useful for global/effective slicer settings, but G-code cannot reliably preserve the structured per-STL relationships required to reconstruct this hierarchy.
 
-The same 3MF hierarchy powers the on-screen summary and the optional `_SETUP.md` file for sharing in documentation or marketplace descriptions. The Markdown keeps the readable hierarchy first and includes complete global settings in a collapsible section. JSON/CSV retain the same data in structured form for AI-assisted troubleshooting.
+The same 3MF hierarchy powers the on-screen summary and the optional `_SETUP.md` file for sharing in documentation, troubleshooting, or marketplace descriptions. Markdown keeps the readable hierarchy first and includes complete global settings. JSON/CSV retain the same data in structured form for automation and AI-assisted troubleshooting.
 
 Export names retain the uploaded extension, for example `cube.3mf_SETUP.md`, `cube.3mf_SETTINGS.json`, and `cube.gcode_SETTINGS.csv`. **Export ZIP** packages Markdown (for 3MF), JSON, CSV, and the exact original upload together. Because the original file is intentionally not stored in `localStorage`, ZIP export requires re-selecting the source after a page restore.
 
@@ -101,11 +103,11 @@ Stable route and data identifiers remain unchanged:
 
 ## Supported Input Formats
 
+- **OrcaSlicer/ElegooSlicer `.3mf`** – Primary format with structured support for STL names, per-object settings, profile modifications, and height-range modifiers
 - **Cura G-code** – Standard export format
 - **PrusaSlicer G-code** – RepRap G-code format
 - **SuperSlicer G-code** – PrusaSlicer derivative
 - **OrcaSlicer/ElegooSlicer G-code** – Global/effective slicer metadata and limited `OBJECT_*` comments
-- **OrcaSlicer/ElegooSlicer `.3mf`** – Full structured support for STL names, per-object overrides, and height-range modifiers
 
 The tool automatically detects the source type and applies the appropriate parser. Complete per-STL object reconstruction is guaranteed only for supported 3MF projects.
 
@@ -121,9 +123,9 @@ The tool automatically detects the source type and applies the appropriate parse
 - **Parser-Specific Extraction** – Regex-based G-code comments and XML/JSON-like 3MF metadata
 
 ### How It Works
-1. The user selects a `.gcode` or `.3mf` file
+1. The user selects a `.3mf` project or compatibility `.gcode` file
 2. The browser reads the file locally
-3. GCODER extracts G-code comments or reads the 3MF project/model/range metadata
+3. Grabber reads the 3MF project/model/range metadata or extracts G-code comments
 4. 3MF relationships are mapped through object IDs, component links, and physical mesh height
 5. The hierarchy can be reviewed and downloaded as JSON, CSV, MD, or ZIP according to source capabilities
 
@@ -139,9 +141,9 @@ The tool automatically detects the source type and applies the appropriate parse
 
 ### Structured 3MF Object Settings
 
-For complete per-object reconstruction, use the source `.3mf`. GCODER maps each STL to its object overrides and height-range modifiers.
+For complete per-object reconstruction, use the source `.3mf`. Grabber maps each STL to its object overrides and height-range modifiers.
 
-GCODER can also read limited **`OBJECT_*`** comments from specially prepared G-code. Those comments do not reliably preserve object names or complete range relationships, so they should not be treated as a full replacement for a 3MF:
+Grabber can also read limited **`OBJECT_*`** comments from specially prepared G-code. Those comments do not reliably preserve object names or complete range relationships, so they should not be treated as a full replacement for a 3MF:
 - Wall layers (perimeters) can be set differently per object
 - Top/bottom shell layers respect object-level overrides
 - Fuzzy skin and seam position settings are applied per-object
@@ -151,7 +153,7 @@ This is especially useful when working with **OrcaSlicer's model-specific settin
 
 ### Multi-Extruder Filtering
 
-Modern 3D printers and slicers often configure multiple extruders by default, but most prints only use one or two. GCODER automatically:
+Modern 3D printers and slicers often configure multiple extruders by default, but most prints only use one or two. Grabber automatically:
 
 1. **Detects Used Extruders** – Scans the G-code for tool-change commands (T0, T1, T2, etc.) to determine which extruders are actually used in your print
 2. **Filters Settings Automatically** – Multi-extruder array settings (like `nozzle_temperature`, `filament_type`, `filament_weight`) are filtered to show only values for used extruders
@@ -160,7 +162,7 @@ Modern 3D printers and slicers often configure multiple extruders by default, bu
 **Example:**
 - **Printer Config:** 3 extruders configured with nozzle temperatures [220°C, 200°C, 220°C]
 - **Print Uses:** Only extruder 1 (extruder index 1 = 200°C)
-- **GCODER Shows:** `nozzle_temperature: 200°C`
+- **Grabber Shows:** `nozzle_temperature: 200°C`
 
 This makes it much clearer when sharing settings with other humans or AI for troubleshooting, eliminating confusion about which settings actually apply to your print.
 
@@ -208,7 +210,7 @@ ZIP export includes the exact original input in addition to JSON, CSV, and Markd
 
 ## Privacy
 
-GCODER processes uploaded files **locally in your browser**. File contents and generated settings are not sent to a server. Derived parsed settings are stored locally for session restore.
+Grabber processes uploaded files **locally in your browser**. File contents and generated settings are not sent to a server. Derived parsed settings are stored locally for session restore.
 
 For detailed information about how your data is handled, see the [Privacy Policy](https://github.com/dreisdesign/mindcubby/blob/main/3d/apps/gcoder/PRIVACY.md).
 
@@ -264,7 +266,7 @@ Found a bug? Want to suggest a feature? Open an issue or reach out!
 
 ## Naming Compatibility
 
-The current public display name is **GCODER**. The planned user-facing rename to **3MF Reader** is documented separately from technical identifiers. Stable technical identifiers remain `gcoder` until the route migration (including `/3d/apps/gcoder/`, asset filenames, and the package slug), and existing `g-coder_*` localStorage keys are intentionally retained so saved sessions continue to restore.
+The current public display name is **Grabber**. Stable technical identifiers remain `gcoder` until the route migration (including `/3d/apps/gcoder/`, asset filenames, and the package name), and existing `g-coder_*` localStorage keys are intentionally retained so saved sessions continue to restore. A future canonical slug may use `grabber` without requiring a parser or storage migration.
 
 ---
 
