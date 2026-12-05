@@ -57,7 +57,7 @@ Daily task list that resets each morning
 #### [**Posts for Pause**](https://mindcubby.com/labs/postsforpause/)
 Minimalist designs encouraging mindfulness and reflection. An original collection by Dan Reis exploring stress, awareness, kindness, and living in the moment.
 
-**Legacy domain status:** the `postsforpause.com` root redirects to the current MindCubby path, but deep pages are still hosted from the old domain. A renewal/catch-all-redirect decision is required before the domain expires.
+**Legacy domain status:** `postsforpause.com` has expired. Use the canonical MindCubby link above; old-domain URLs are no longer guaranteed.
 
 #### [**Smoothie Design System**](https://mindcubby.com/smoothie/)
 Component library and design documentation for the Smoothie design system

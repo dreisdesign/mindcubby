@@ -22,7 +22,7 @@ Use this file to decide what to do next, what is blocked, and what is complete. 
 | 3D-app return navigation | Ready | Bundle into the migration window |
 | `/apps/` route migration | Blocked by redirect infrastructure | Confirm a real 301 provider before moving directories |
 | Portfolio follow-up | External / blocked | Update after new routes are live |
-| Posts for Pause domain | Urgent external decision | Preserve deep-link redirects or explicitly accept losing them |
+| Posts for Pause domain | Expired | Old-domain links are no longer guaranteed; preserve canonical MindCubby content |
 | 3D Smoothie migration | Deferred | Reassess only after routes and app behavior are stable |
 | `labs-*` internal rename | Deferred | Separate future Smoothie major-version project |
 
@@ -113,7 +113,23 @@ Destinations:
 - Home: `https://mindcubby.com/`
 - All Apps: `https://mindcubby.com/apps/`
 
-Use the app's existing lightweight visual pattern. Do not bundle a full Smoothie redesign into this stage.
+Use one lightweight global-navigation pattern without bundling a Smoothie migration:
+
+- The MindCubby logo navigates to `/`.
+- A distinct **3×3 app-launcher icon** opens suite navigation.
+- The launcher groups the three 3D apps together:
+  - Rotater
+  - Grabber
+  - Spooler
+  - All Apps
+- Use current live app routes during this stage; do not point at future `/apps/[slug]/` routes before they exist.
+- Keep the app list in shared route data so the later canonical-path remap can be changed once.
+- Mark the current app with `aria-current` and a visible “Current” state.
+- Keep MindCubby Home available in the launcher footer even when the logo already links home.
+- Keep the gear for settings/preferences only.
+- Keep the question-mark/info control for app help, About, Contact, and social links.
+- Do not place Contact or social links in the primary app-switching launcher.
+- In a later shared-navigation pass, give Productivity Apps their own 3×3 app-launcher trigger outside the gear/settings modal rather than nesting app navigation inside Settings.
 
 Verification:
 
@@ -214,14 +230,13 @@ Rollback order: disable the redirect, revert that app's move/references, restore
 
 #### Posts for Pause Domain
 
-**Status:** Urgent external decision
+**Status:** Resolved — domain expired
 
-Choose and record one option:
+- [x] The old domain is no longer a reliable navigation or redirect surface.
+- [x] Remove remaining active advertising or references to `postsforpause.com`.
+- [ ] Preserve the canonical Posts for Pause content under MindCubby and continue the later route migration.
 
-- [ ] **Preserve old links:** renew temporarily and replace root-only forwarding with catch-all deep-link 301s to the currently live MindCubby path; switch directly to `/apps/postsforpause/` only after that route is live.
-- [ ] **Let it expire:** confirm this is an accepted loss of old root and deep links, remove advertising for the domain, and preserve tracked source in archive storage.
-
-Do not archive or remove the external hosting folder while it still serves live 200 responses.
+Old-domain URLs should no longer be promised. If the separate hosting folder is retired later, preserve tracked material in archive storage first; do not permanently delete it.
 
 #### Portfolio
 

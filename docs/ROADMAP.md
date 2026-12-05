@@ -80,7 +80,7 @@ See the detailed [Rotater roadmap](../3d/apps/rotater/ROADMAP.md). Keep new idea
 - Verified edge-level 301 hosting for the website-consolidation route matrix.
 - Consistent Home/All Apps navigation in every app.
 - Portfolio navigation/About/case-study links to canonical MindCubby URLs.
-- Decide before expiry whether `postsforpause.com` is worth renewing; if retained, replace its root-only redirect with a catch-all 301 because deep pages currently serve duplicate 200 content.
+- `postsforpause.com` has expired; remove remaining active references and rely on the canonical MindCubby Posts for Pause route.
 
 ### Engineering Hygiene
 

@@ -16,7 +16,7 @@ Individual HTML filenames are public deep links. Website route migration must pr
 
 ## Legacy Domain
 
-The legacy `postsforpause.com` root currently redirects, but deep paths still serve duplicate pages from the retained folder in the separate `danrtzaq` repository. That folder must not be archived or moved until a catch-all redirect is deployed or the domain-expiry outcome is explicitly accepted.
+`postsforpause.com` has expired and is no longer a supported entry point. The canonical collection remains available under MindCubby; old-domain root and deep links are no longer guaranteed. Preserve tracked copies in the separate repository until any later archival decision is reviewed there.
 
 ## Documentation
 

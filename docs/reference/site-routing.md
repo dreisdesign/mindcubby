@@ -252,10 +252,10 @@ Verified on 2026-12-05:
 | External route | Current behavior | Required treatment |
 |---|---|---|
 | `https://dreisdesign.github.io/mindcubby/*` | 301 to the matching `https://mindcubby.com/*` path | Keep `mindcubby.com` as canonical; retain the GitHub Pages origin redirect while the CNAME is active |
-| `https://postsforpause.com/` | 301 to `https://mindcubby.com/labs/postsforpause/` | Preserve until the domain decision is resolved |
-| `https://postsforpause.com/<deep-path>` | Currently 200, including `all.html` and individual posts | Replace with catch-all 301 rules, or explicitly accept losing deep links if the domain expires |
+| `https://postsforpause.com/` | Historically forwarded to MindCubby; domain expired December 2026 | Do not rely on this origin; preserve the canonical MindCubby route only |
+| `https://postsforpause.com/<deep-path>` | No longer a reliable external route | Old-domain links may fail; do not advertise or promise them |
 
-Do not point the external domain directly at `/apps/postsforpause/` until that route is live. During transition, deep paths may first map to `/labs/postsforpause/*`.
+The canonical source remains `/labs/postsforpause/` until its planned move to `/apps/postsforpause/`.
 
 ## App Return Navigation
 
@@ -265,6 +265,16 @@ All apps should eventually expose clear routes to:
 - **All Apps** → `/apps/`
 
 Current next-step scope is Rotater, Grabber, and Spooler. This is navigation standardization, not a route move.
+
+Recommended shared pattern:
+
+- MindCubby logo → `/`
+- 3×3 launcher icon → grouped Rotater, Grabber, Spooler, and All Apps navigation
+- Settings gear → app preferences only
+- Help/info icon → About, instructions, Contact, and social links
+- Current app shown as an active/`aria-current` item rather than omitted from the launcher
+
+Keep Contact and social destinations outside the app-switching menu so navigation, settings, and informational links remain distinct.
 
 ## SEO Sitemap Guidance
 
