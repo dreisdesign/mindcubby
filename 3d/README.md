@@ -56,6 +56,18 @@ Generate multi-page PDF catalogs from thumbnail images organized by variant and 
 - Landscape letter-size format with branding footer
 - Smart image spacing and label positioning
 
+### chainmaker
+Generate batches of spiral print-in-place chain STLs in Blender from a single base-link STL.
+
+**Features:**
+- Single-value or range controls for link count, loop spacing, pitch, and radial offset
+- Spacing increments as small as `0.01 mm`
+- Consistent filenames ordered by link count, spacing, pitch, and offset
+- Nearest-minute hours/minutes print-time estimate appended for the calibrated slicer settings
+- Example: `chain_spiral_total_links_36_spacing_18.10mm_pitch_4.08mm_offset_1.00mm_est_00h49m.stl`
+
+**Estimate:** The print-time suffix is based on `187.306 + (75.908 × links)` seconds. It is specific to the settings used for calibration and is rounded to the nearest minute; re-slice for a confirmed time.
+
 ---
 
 ## Workflow
