@@ -1,7 +1,7 @@
 > [!WARNING]
 > **ARCHIVED / SUPERSEDED**
 > This sitemap is retained only for historical context and contains superseded routes and product names.
-> Current canonical routes are maintained in the [MindCubby Master Plan](../../planning/README.md).
+> Current canonical and legacy routes are maintained in the [site map and routing reference](../../reference/site-routing.md). Implementation order remains in the [MindCubby Master Plan](../../planning/README.md).
 
 # MindCubby Sitemap
 

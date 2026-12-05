@@ -4,8 +4,9 @@
 
 1. Read `docs/README.md` for the repository documentation index.
 2. Use `docs/planning/README.md` as the single active cross-project plan and decision log.
-3. Use the nearest app `README.md`, `ROADMAP.md`, and `docs/README.md` for scoped work.
-4. Treat `docs/archive/` and app `docs/archive/` folders as historical context, never current source of truth.
+3. Use `docs/reference/site-routing.md` as the route inventory before changing public paths, redirects, PWA scopes, or navigation destinations.
+4. Use the nearest app `README.md`, `ROADMAP.md`, and `docs/README.md` for scoped work.
+5. Treat `docs/archive/` and app `docs/archive/` folders as historical context, never current source of truth.
 
 ## Organization Conventions
 

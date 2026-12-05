@@ -7,6 +7,10 @@ Documentation is grouped by purpose so active decisions do not sit beside histor
 - [MindCubby Master Plan](./planning/README.md) — current sequence, status, dependencies, and release gates
 - [MindCubby roadmap](./ROADMAP.md)
 
+## Reference
+
+- [Site map and routing reference](./reference/site-routing.md)
+
 ## Contributor Guides
 
 - [Smoothie system guide](./guides/smoothie/system-guide.md)

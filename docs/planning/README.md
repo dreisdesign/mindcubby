@@ -39,6 +39,7 @@ These should not be reopened casually:
 - Keep the Smoothie v3 `labs-*` compatibility namespace unchanged.
 - Do not move runtime directories until real 301 redirects are confirmed.
 - Do not redirect legacy service-worker script URLs with 301 responses.
+- Use [the site map and routing reference](../reference/site-routing.md) as the single source for current, target, redirect, and technical paths.
 - Prefer moves over deletion. Tracked history goes to lowercase `archive/`; local-only history goes to ignored `_archive/` or macOS Trash.
 - Keep docs, branding, public-path moves, and PWA/service-worker changes in separately reviewable commits.
 
@@ -144,34 +145,7 @@ If required, provision a static hosting/edge provider with redirect rules before
 - **Status:** Blocked by Stage 3
 - **Risk:** Medium; batch per app, not all at once
 
-Final routes:
-
-| Display Name | Canonical URL |
-|---|---|
-| Apps catalog | `/apps/` |
-| Rotater | `/apps/rotater/` |
-| Grabber | `/apps/grabber/` |
-| Spooler | `/apps/spooler/` |
-| Focus Timer | `/apps/timer/` |
-| DailyNote | `/apps/note/` |
-| Tracker | `/apps/tracker/` |
-| Pad | `/apps/pad/` |
-| Today List | `/apps/today-list/` |
-| Posts for Pause | `/apps/postsforpause/` |
-
-Move each complete app as a unit:
-
-```text
-3d/apps/rotater/      -> apps/rotater/
-3d/apps/gcoder/       -> apps/grabber/
-3d/apps/spooler/      -> apps/spooler/
-labs/timer/           -> apps/timer/
-labs/note/            -> apps/note/
-labs/tracker/         -> apps/tracker/
-labs/pad/             -> apps/pad/
-labs/today-list/      -> apps/today-list/
-labs/postsforpause/   -> apps/postsforpause/
-```
+Move each complete app according to the current-to-canonical route matrix in [the site map and routing reference](../reference/site-routing.md). That document owns the exact source folders, public paths, deep-page mappings, and PWA routes.
 
 Before each move, audit that app's:
 
@@ -189,23 +163,7 @@ Commit and deploy one app at a time when practical. Keep the catalog at `apps/in
 - **Status:** Blocked by Stage 3 and the associated Stage 4 app move
 - **Risk:** High
 
-Public redirect matrix:
-
-| Legacy Prefix | Canonical Prefix |
-|---|---|
-| `/3d/apps/rotater/` | `/apps/rotater/` |
-| `/3d/apps/gcoder/` | `/apps/grabber/` |
-| `/3d/apps/spooler/` | `/apps/spooler/` |
-| `/labs/timer/` | `/apps/timer/` |
-| `/labs/note/` | `/apps/note/` |
-| `/labs/tracker/` | `/apps/tracker/` |
-| `/labs/pad/` | `/apps/pad/` |
-| `/labs/today-list/` | `/apps/today-list/` |
-| `/labs/postsforpause/` | `/apps/postsforpause/` |
-| `/labs/` and `/labs/index.html` | `/apps/` |
-| `/3d/` and `/3d/apps/` | `/apps/#3d-apps` |
-| `/labs/home/` | `/apps/` |
-| `/labs/design-system/*` and `/labs/smoothie/*` | `/smoothie/*` |
+Use the complete redirect matrix and worker exclusions in [the site map and routing reference](../reference/site-routing.md). The route reference must be updated in the same commit as any rule change.
 
 Requirements:
 
@@ -218,7 +176,7 @@ Requirements:
 - [ ] Have retirement workers delete only their own app's cache family.
 - [ ] Preserve same-origin storage keys and verify restoration.
 
-Known worker exceptions include `/labs/sw.js`, `/labs/note/sw.js`, and `/labs/tracker/sw.js`; audit for others before release.
+Known worker exceptions are maintained in the routing reference; audit for others before release.
 
 ### 6. Switch Canonical References
 
