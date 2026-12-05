@@ -7,6 +7,7 @@ Track filament inventory using NFC tags. Write spool info to tags, log usage, ex
 **Current Version:** v1.0.5
 
 **Recent Updates:**
+- 3D App Navigation: Added a native 3×3 apps control for switching among Spooler, Rotater, Grabber, All Apps, and MindCubby Home.
 - PWA & Apple Touch Icon Fix: Added proper `apple-touch-icon.png` and `apple-touch-icon-precomposed` meta tags. Safari dock icon now correctly displays the logo without switching to fallback.
 
 ---

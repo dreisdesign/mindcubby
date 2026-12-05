@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased] - 2026-12-01
 
 ### Added
+- Added a compact native app selector for direct navigation among Grabber, Rotater, Spooler, All Apps, and MindCubby Home.
 - Added an **on-device 3MF hierarchy summary** for OrcaSlicer/ElegooSlicer project files. GCODER now maps named STL objects to height-range modifiers, filters boilerplate values, and preserves every modifier boundary before global settings.
 - Added geometry-aware and component-ID range mapping so modifier groups remain attached to the correct STL even when OrcaSlicer range IDs do not match wrapper object IDs.
 - Invalidated older persisted 3MF hierarchy sessions so a one-time re-upload recomputes corrected object/range associations.

@@ -4,7 +4,9 @@ View and export rotating 3D STL models as animated GIF, MP4 video, or PNG snapsh
 
 **Version (current workspace): 1.0.28**
 
-Documentation sync: 2026-10-30
+**Navigation:** The canvas action row includes a native 3×3 apps selector for Rotater, Grabber, Spooler, All Apps, and MindCubby Home.
+
+Documentation sync: 2026-12-05
 - **Thumbnail quality progression system (latest)**: Implemented 3-stage progressive thumbnail rendering (0.4 → 0.8 → 1.2 DPR) for optimal balance of speed and quality. Thumbnails render instantly at ultra-low resolution, upgrade to mid-resolution after 300ms, then reach high-resolution after 700ms. Each stage resets on user interaction. Maintains 60 FPS with proper memory management (garbage collection healthy, no accumulating listeners).
 - **Logo branding fix**: Updated icon logos (canvas and sidebar) to use rotater.svg (circular background) instead of favicon.svg for consistent visual identity throughout UI.
 - **Performance & UI polish**: Fixed two critical memory leaks in event listener management (model part action menus and selector cards using event delegation instead of per-element listeners). Centered FPS display at top-center between undo/redo and fullscreen buttons for better UI clarity. All settings/utility buttons now visible on all screen sizes.

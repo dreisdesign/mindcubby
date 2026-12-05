@@ -17,6 +17,7 @@ body {
 }
 
 .container {
+    position: relative;
     max-width: 1200px;
     margin: 0 auto;
     background: var(--card-bg);
@@ -29,6 +30,59 @@ body {
 header {
     text-align: center;
     margin-bottom: 40px;
+    padding-top: 40px;
+}
+
+.app-launcher {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 2px solid var(--primary-color);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--primary-color);
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(46, 43, 116, 0.14);
+}
+
+.app-launcher--corner {
+    position: absolute;
+    top: clamp(14px, 3vw, 20px);
+    right: clamp(14px, 3vw, 20px);
+}
+
+.app-launcher:hover,
+.app-launcher:focus-within {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.app-launcher:focus-within {
+    outline: 3px solid rgba(46, 43, 116, 0.25);
+    outline-offset: 3px;
+}
+
+.app-launcher__icon {
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    -webkit-mask: url("/libs/smoothie-design-system/v3.0/icons/apps.svg") center / contain no-repeat;
+    mask: url("/libs/smoothie-design-system/v3.0/icons/apps.svg") center / contain no-repeat;
+}
+
+.app-launcher__select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
 }
 
 h1 {

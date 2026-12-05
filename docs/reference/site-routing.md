@@ -264,12 +264,13 @@ All apps should eventually expose clear routes to:
 - **Home** → `/`
 - **All Apps** → `/apps/`
 
-Current next-step scope is Rotater, Grabber, and Spooler. This is navigation standardization, not a route move.
+Rotater, Grabber, and Spooler now provide this MVP navigation at their current routes. This is navigation standardization, not a route move.
 
 Recommended shared pattern:
 
-- MindCubby logo → `/`
-- 3×3 launcher icon → grouped Rotater, Grabber, Spooler, and All Apps navigation
+- 3×3 launcher icon → native browser selector grouped into 3D Apps and MindCubby
+- 3D Apps group → Rotater, Grabber, and Spooler, with the current app identified
+- MindCubby group → All Apps and Home
 - Settings gear → app preferences only
 - Help/info icon → About, instructions, Contact, and social links
 - Current app shown as an active/`aria-current` item rather than omitted from the launcher

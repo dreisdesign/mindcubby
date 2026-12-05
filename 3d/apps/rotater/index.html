@@ -68,8 +68,8 @@
             animation: none !important;
         }
     </style>
-    <script>const ROTATER_BUILD = '1.0.27';
-        const ROTATER_BUILD_DATE = 'Jun 14, 2026';
+    <script>const ROTATER_BUILD = '1.0.28';
+        const ROTATER_BUILD_DATE = 'Dec 05, 2026';
         window.ROTATER_BUILD = ROTATER_BUILD;
         const styleLinkEl = document.getElementById('rotaterStyleLink');
         if (styleLinkEl) styleLinkEl.href = `style.css?v=${encodeURIComponent(ROTATER_BUILD)}`;
@@ -271,6 +271,21 @@
                                     <span id="buildUpdateBadge" class="build-update-badge" data-build-update-badge
                                         hidden aria-hidden="true">BETA</span>
                                 </button>
+                                <label class="app-launcher info-icon-btn canvas-utility-btn" title="MindCubby apps">
+                                    <span class="app-launcher__icon" aria-hidden="true"></span>
+                                    <select class="app-launcher__select" aria-label="Open MindCubby apps"
+                                        onchange="window.location.assign(this.value)">
+                                        <optgroup label="3D Apps">
+                                            <option value="/3d/apps/rotater/" selected>Rotater — Current</option>
+                                            <option value="/3d/apps/gcoder/">Grabber</option>
+                                            <option value="/3d/apps/spooler/">Spooler</option>
+                                        </optgroup>
+                                        <optgroup label="MindCubby">
+                                            <option value="/apps/">All Apps</option>
+                                            <option value="/">Home</option>
+                                        </optgroup>
+                                    </select>
+                                </label>
                             </div>
                         </div>
                         <input type="file" id="partReplaceInput" accept=".stl"
@@ -1390,9 +1405,8 @@
                             aria-hidden="true">BETA</span></p>
                     <div class="info-whats-new-group">
                         <div class="info-meta">
-                            <p class="info-meta-line"><span id="infoBuildVersion">Build 2.2.49</span> <span
-                                    class="info-meta-separator">•</span> <span id="infoBuildDate">Updated May 28,
-                                    2026</span></p>
+                            <p class="info-meta-line"><span id="infoBuildVersion">Build 1.0.28</span> <span
+                                    class="info-meta-separator">•</span> <span id="infoBuildDate">Updated Dec 05, 2026</span></p>
                         </div>
                         <p class="info-description info-whats-new-text"><a
                                 href="https://github.com/dreisdesign/mindcubby/blob/main/3d/apps/rotater/CHANGELOG.md"

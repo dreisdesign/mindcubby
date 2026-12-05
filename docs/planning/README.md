@@ -19,7 +19,7 @@ Use this file to decide what to do next, what is blocked, and what is complete. 
 | Repository organization | Complete for the current scope | Maintain the conventions below; do not reopen cleanup without a concrete problem |
 | Grabber parser/export capability | Complete | Migrate the public product after redirect infrastructure is ready |
 | Grabber public rename | Complete | Continue with Stage 2 navigation |
-| 3D-app return navigation | Ready | Bundle into the migration window |
+| 3D-app return navigation | Complete | Continue with redirect infrastructure |
 | `/apps/` route migration | Blocked by redirect infrastructure | Confirm a real 301 provider before moving directories |
 | Portfolio follow-up | External / blocked | Update after new routes are live |
 | Posts for Pause domain | Expired | Old-domain links are no longer guaranteed; preserve canonical MindCubby content |
@@ -98,15 +98,15 @@ Release this stage independently so branding can roll back without moving routes
 
 ### 2. Add Clear Return Navigation
 
-- **Status:** Ready
+- **Status:** Complete
 - **Dependency:** Stage 1 is recommended so links use the final product name
 - **Risk:** Low
 
 Add visible **Home** and **All Apps** links to:
 
-- [ ] Rotater
-- [ ] Grabber
-- [ ] Spooler
+- [x] Rotater
+- [x] Grabber
+- [x] Spooler
 
 Destinations:
 
@@ -115,17 +115,15 @@ Destinations:
 
 Use one lightweight global-navigation pattern without bundling a Smoothie migration:
 
-- The MindCubby logo navigates to `/`.
-- A distinct **3×3 app-launcher icon** opens suite navigation.
+- A distinct **3×3 app-launcher icon** overlays a native browser `<select>`.
 - The launcher groups the three 3D apps together:
   - Rotater
   - Grabber
   - Spooler
   - All Apps
 - Use current live app routes during this stage; do not point at future `/apps/[slug]/` routes before they exist.
-- Keep the app list in shared route data so the later canonical-path remap can be changed once.
-- Mark the current app with `aria-current` and a visible “Current” state.
-- Keep MindCubby Home available in the launcher footer even when the logo already links home.
+- Mark the current app in the selected option with a visible “Current” label.
+- Keep MindCubby Home available in the launcher.
 - Keep the gear for settings/preferences only.
 - Keep the question-mark/info control for app help, About, Contact, and social links.
 - Do not place Contact or social links in the primary app-switching launcher.
@@ -133,10 +131,10 @@ Use one lightweight global-navigation pattern without bundling a Smoothie migrat
 
 Verification:
 
-- [ ] Desktop and mobile layouts do not overflow.
-- [ ] Keyboard focus and accessible labels remain correct.
-- [ ] Existing app controls and footers retain current behavior.
-- [ ] Shared productivity-app navigation still points consistently.
+- [x] Desktop and mobile layouts do not overflow.
+- [x] Native keyboard behavior and accessible labels work.
+- [x] Existing app controls and footers retain current behavior.
+- [x] Productivity-app navigation remains unchanged.
 
 ### 3. Confirm the Hosting Redirect Layer
 

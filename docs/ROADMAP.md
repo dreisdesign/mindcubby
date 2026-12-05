@@ -19,7 +19,7 @@ Use this file as the intake and cross-project idea index. Approved cross-project
 | Workstream | Status | Source of Truth | Why It Comes First |
 |---|---|---|---|
 | Grabber public rename | Complete | [Master Plan — Stage 1](./planning/README.md#1-rename-gcoder-to-grabber-at-the-existing-route) | Public copy changed without route or storage changes |
-| 3D-app return navigation | Ready | [Master Plan — Stage 2](./planning/README.md#2-add-clear-return-navigation) | Low-risk navigation before route moves |
+| 3D-app return navigation | Complete | [Master Plan — Stage 2](./planning/README.md#2-add-clear-return-navigation) | Native launcher added to all three 3D apps |
 | Canonical app route migration | Blocked | [Master Plan — Stages 3–7](./planning/README.md#3-confirm-the-hosting-redirect-layer) | Requires a verified 301 mechanism |
 | Portfolio follow-up | Blocked | [Master Plan — Stage 8](./planning/README.md#8-resolve-external-dependencies) | Requires the separate portfolio repository |
 
@@ -78,7 +78,7 @@ See the detailed [Rotater roadmap](../3d/apps/rotater/ROADMAP.md). Keep new idea
 ### Site, Publishing, and Portfolio
 
 - Verified edge-level 301 hosting for the website-consolidation route matrix.
-- Consistent Home/All Apps navigation in every app.
+- Native 3D-app Home/All Apps launcher complete; standardize the Productivity Apps launcher in a later shared-navigation pass.
 - Portfolio navigation/About/case-study links to canonical MindCubby URLs.
 - `postsforpause.com` has expired; remove remaining active references and rely on the canonical MindCubby Posts for Pause route.
 

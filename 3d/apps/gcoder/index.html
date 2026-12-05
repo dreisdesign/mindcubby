@@ -15,11 +15,26 @@
     <link rel="apple-touch-icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon-precomposed" href="favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="gcoder.webmanifest">
-    <link rel="stylesheet" href="style.css?v=20261204-grabber-v8">
+    <link rel="stylesheet" href="style.css?v=20261205-app-launcher-v9">
 </head>
 
 <body>
     <div class="container">
+        <label class="app-launcher app-launcher--corner" title="MindCubby apps">
+            <span class="app-launcher__icon" aria-hidden="true"></span>
+            <select class="app-launcher__select" aria-label="Open MindCubby apps"
+                onchange="window.location.assign(this.value)">
+                <optgroup label="3D Apps">
+                    <option value="/3d/apps/rotater/">Rotater</option>
+                    <option value="/3d/apps/gcoder/" selected>Grabber — Current</option>
+                    <option value="/3d/apps/spooler/">Spooler</option>
+                </optgroup>
+                <optgroup label="MindCubby">
+                    <option value="/apps/">All Apps</option>
+                    <option value="/">Home</option>
+                </optgroup>
+            </select>
+        </label>
         <header>
             <h1>Grabber</h1>
             <p>Inspect, explain, and export 3MF print setups.</p>

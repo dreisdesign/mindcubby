@@ -1,5 +1,8 @@
 ## [Unreleased] - 2026-12-01
 
+### Added
+- Added a compact native 3×3 apps selector beside the canvas utility controls for direct navigation to Grabber, Spooler, All Apps, and MindCubby Home.
+
 ### Fixed
 - **Export workspace close redraw**: Restore the frame once the export workspace finishes resizing and redraw the crop/export frame after layout settles, while preserving the existing second `syncCanvasSize()` resize pass for both open and close transitions.
 

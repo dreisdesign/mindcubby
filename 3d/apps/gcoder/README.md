@@ -7,6 +7,7 @@ A local-first, browser-based tool that turns OrcaSlicer/ElegooSlicer 3MF project
 🔗 **Live App:** https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/
 
 **Recent Updates:**
+- 3D App Navigation: The native 3×3 apps control switches among Grabber, Rotater, Spooler, All Apps, and MindCubby Home.
 - 3MF Setup Handoffs: Grabber maps STL filenames to per-object settings and exact height-range modifiers while retaining complete project settings.
 - Profile Modifications: Exposes Process, Filament, and Printer values that differ from the selected slicer profile, while clearly noting that baseline values are not embedded in the 3MF.
 - Structured Exports: Export JSON, CSV, a human-readable 3MF Markdown guide, or a ZIP containing the available exports plus the original upload.
