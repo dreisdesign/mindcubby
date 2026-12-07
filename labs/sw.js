@@ -26,7 +26,7 @@ self.addEventListener('activate', event => {
   );
 });
 
-const CACHE_NAME = 'labs-static-v162';
+const CACHE_NAME = 'labs-static-v163-rounded-icons';
 const PRECACHE_URLS = [
   '/labs/',
   '/labs/index.html'

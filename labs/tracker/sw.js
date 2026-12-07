@@ -1,7 +1,7 @@
 // Tracker App Service Worker
 // Network-first for HTML, cache-first for assets
 
-const CACHE_NAME = 'tracker-v43';
+const CACHE_NAME = 'tracker-v44-rounded-icons';
 const PRECACHE_URLS = [
     './js/main.js'
 ];

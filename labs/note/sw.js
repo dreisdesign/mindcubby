@@ -1,10 +1,14 @@
-const CACHE_NAME = "daily-note-v42";
+const CACHE_NAME = "daily-note-v43-rounded-icons";
 const urlsToCache = [
   "./",
   "./index.html",
   "./styles/main.css",
   "./js/main.js",
-  "./favicon.svg",
+  "./favicon.svg?v=rounded-20261207",
+  "./favicon.ico?v=rounded-20261207",
+  "./apple-touch-icon.png?v=rounded-20261207",
+  "./icon-192.png?v=rounded-20261207",
+  "./icon-512.png?v=rounded-20261207",
   "./fonts/SourceSans3VF.woff2",
   "./assets/images/check--fill.svg",
   "./assets/images/close--fill.svg",
