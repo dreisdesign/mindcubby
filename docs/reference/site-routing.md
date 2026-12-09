@@ -35,10 +35,10 @@ This document owns path facts. [The Master Plan](../planning/README.md) owns imp
 | Current route | Source | Status | Planned canonical route |
 |---|---|---|---|
 | `/3d/apps/rotater/` | `3d/apps/rotater/` | **Live** | `/apps/rotater/` |
-| `/3d/apps/gcoder/` | `3d/apps/gcoder/` | **Live — public name: Grabber** | `/apps/grabber/` |
+| `/3d/apps/grabber/` | `3d/apps/grabber/` | **Live — public name: Grabber** | `/apps/grabber/` |
 | `/3d/apps/spooler/` | `3d/apps/spooler/` | **Live** | `/apps/spooler/` |
 
-The `/3d/apps/gcoder/` path and `gcoder` technical identifiers remain stable during the branding stage. The public name is **Grabber**.
+The current Grabber route is `/3d/apps/grabber/`. Technical identifiers such as `gcoder.webmanifest`, `gcoder` asset filenames, the package name, and the `g-coder_*` storage keys remain stable. `/3d/apps/gcoder/` is a client-side compatibility route.
 
 ### Productivity and Editorial Apps
 
@@ -72,7 +72,18 @@ These are the intended post-migration canonical routes. They are not all live ye
 | Posts for Pause | `/apps/postsforpause/` |
 | Smoothie Design System | `/smoothie/` |
 
-## Legacy Redirect Matrix
+## Current Client Compatibility Routes
+
+GitHub Pages cannot make these repository-owned pages return a 301. They provide browser forwarding while the true redirect layer remains unavailable.
+
+| Compatibility route | Destination |
+|---|---|
+| `/3d/apps/gcoder/` | `/3d/apps/grabber/` |
+| `/3d/apps/gcoder/index.html` | `/3d/apps/grabber/` |
+
+The `/3d/apps/gcoder/` page preserves the query string and fragment when JavaScript is available, declares the new route as canonical, and asks crawlers not to index the compatibility page.
+
+## Planned Legacy Redirect Matrix
 
 Public redirects must be true **HTTP 301** responses at the hosting layer. Query strings and child paths must survive unless a service-worker exception applies.
 
@@ -84,6 +95,7 @@ Public redirects must be true **HTTP 301** responses at the hosting layer. Query
 | `/3d/apps/index.html` | `/apps/#3d-apps` |
 | `/3d/apps/rotater/*` | `/apps/rotater/*` |
 | `/3d/apps/gcoder/*` | `/apps/grabber/*` |
+| `/3d/apps/grabber/*` | `/apps/grabber/*` |
 | `/3d/apps/spooler/*` | `/apps/spooler/*` |
 | `/labs/` | `/apps/` |
 | `/labs/index.html` | `/apps/` |
@@ -221,7 +233,7 @@ These files are routes, but they are not app pages and should not be included as
 | Current manifest | Planned manifest after app move |
 |---|---|
 | `/3d/apps/rotater/manifest.json` | `/apps/rotater/manifest.json` |
-| `/3d/apps/gcoder/gcoder.webmanifest` | `/apps/grabber/gcoder.webmanifest` |
+| `/3d/apps/grabber/gcoder.webmanifest` | `/apps/grabber/gcoder.webmanifest` |
 | `/3d/apps/spooler/manifest.json` | `/apps/spooler/manifest.json` |
 | `/labs/timer/manifest.json` | `/apps/timer/manifest.json` |
 | `/labs/note/manifest.json` | `/apps/note/manifest.json` |

@@ -5,7 +5,7 @@ All notable changes to Grabber will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - 2026-12-01
+## [Unreleased] - 2026-12-09
 
 ### Added
 - Added a compact native app selector for direct navigation among Grabber, Rotater, Spooler, All Apps, and MindCubby Home.
@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wrapped the results actions, processed timestamp, and long restored filenames on phone widths so GCODER no longer overflows the viewport after loading a file.
 
 ### Changed
+- Removed standalone sliced-toolpath input and its compatibility summary because that output cannot reliably prove the absence of object names, per-STL overrides, or height-range modifiers. Grabber now accepts structured 3MF projects only.
+- Moved the public app route from `/3d/apps/gcoder/` to `/3d/apps/grabber/`, while retaining a browser compatibility page at the old route and preserving technical identifiers and localStorage keys.
 - Simplified download button labels to the standard format names **JSON**, **CSV**, **Markdown**, and **ZIP**.
 - Renamed the public product from **GCODER** to **Grabber** and repositioned it as a 3MF-first print-setup inspector while retaining the existing route, technical identifiers, and saved-session keys.
 - Updated GCODER, project, and privacy documentation to describe 3MF object fidelity, G-code limitations, current exports, local persistence, and JSZip usage accurately.

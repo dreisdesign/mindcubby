@@ -27,7 +27,7 @@ Use this file as the intake and cross-project idea index. Approved cross-project
 
 | App | Roadmap | Current Note |
 |---|---|---|
-| Grabber | [3d app roadmap](../3d/apps/gcoder/ROADMAP.md) | Functional parser is complete; future work is extension/UX |
+| Grabber | [3d app roadmap](../3d/apps/grabber/ROADMAP.md) | Functional parser is complete; future work is extension/UX |
 | Rotater | [Rotater roadmap](../3d/apps/rotater/ROADMAP.md) | Detailed dependency-aware roadmap already exists |
 | Spooler | [Spooler roadmap](../3d/apps/spooler/ROADMAP.md) | Focus on data import/inventory before broad redesign |
 | Focus Timer | [Timer roadmap](../labs/timer/ROADMAP.md) | No detailed feature backlog currently recorded |
@@ -44,6 +44,7 @@ Use this file as the intake and cross-project idea index. Approved cross-project
 - Copy Markdown directly to the clipboard.
 - Drag-and-drop upload.
 - Multiple-file/batch processing.
+- Multi-file settings comparison with explicit matching, different, missing, and unsupported states.
 - More slicer/project layouts outside current Orca/Elegoo coverage.
 - Template/preset management for repeated exports.
 - Printables integration, after URL and privacy boundaries are confirmed.

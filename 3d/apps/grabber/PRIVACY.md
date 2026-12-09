@@ -1,10 +1,10 @@
 # Privacy Policy
 
-**Last Updated:** December 4, 2026
+**Last Updated:** December 9, 2026
 
 ## Overview
 
-Grabber is a browser-based tool that inspects structured 3MF print setups and reads G-code as a compatibility format. This Privacy Policy explains how the application handles your data.
+Grabber is a browser-based tool that inspects structured 3MF print setups. This Privacy Policy explains how the application handles your data.
 
 **TL;DR:** Uploaded contents are not collected, remotely stored, or transmitted. Processing happens locally, with only derived session data saved in your browser for restore.
 
@@ -16,7 +16,7 @@ Grabber is a browser-based tool that inspects structured 3MF print setups and re
 
 - ❌ Collect your IP address
 - ❌ Track your usage or sessions
-- ❌ Store complete G-code or 3MF files on a server
+- ❌ Store complete 3MF files on a server
 - ❌ Store generated specifications on a server
 - ❌ Use cookies or tracking pixels
 - ❌ Share data with third parties
@@ -29,13 +29,13 @@ Grabber is a browser-based tool that inspects structured 3MF print setups and re
 ## How Your Data Is Processed
 
 ### 1. File Upload
-- You select a `.gcode` or `.3mf` file from your computer using your browser's file picker
+- You select a `.3mf` file from your computer using your browser's file picker
 - The file is read into your browser's memory only
 - The file never leaves your device
 
 ### 2. Parsing & Analysis
 - Your browser runs JavaScript code that:
-  - Reads G-code comments or 3MF metadata stored in browser memory
+  - Reads 3MF metadata stored in browser memory
   - Extracts effective settings and structured object/range relationships
   - Calculates print time and filament weight
   - Prepares the selected JSON, CSV, Markdown, or ZIP outputs
@@ -50,7 +50,7 @@ Grabber is a browser-based tool that inspects structured 3MF print setups and re
 
 ## What Is NOT Stored
 
-- Complete uploaded G-code or 3MF files
+- Complete uploaded 3MF files
 - The original `File` object after the page is closed or refreshed
 - Browser history (beyond your normal browser cache)
 - Any metadata about your usage
@@ -72,7 +72,7 @@ Grabber is a **100% client-side application:**
 
 Grabber is hosted on **GitHub Pages**, which means:
 - GitHub can see that you visited the app (standard web server logs)
-- GitHub does not have access to your G-code files or the data you process
+- GitHub does not have access to your 3MF files or the data you process
 - GitHub's privacy policy applies to their hosting service: https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement
 
 ---
@@ -103,10 +103,10 @@ These are normal browser functions and fall under your browser's privacy control
 - ✅ Serve the app over HTTPS (enforced by GitHub Pages)
 - ✅ Use a single external library, JSZip, loaded from cdnjs for archive handling
 - ✅ Process all data locally (eliminating transmission risks)
-- ✅ Validate file types (only accept `.gcode` and `.3mf` files)
+- ✅ Validate file types (only accept `.3mf` files)
 
 ### What Attackers Cannot Do
-- ❌ Intercept your G-code files (they never leave your device)
+- ❌ Intercept your 3MF files (they never leave your device)
 - ❌ Extract your data from Grabber (no data is stored remotely)
 - ❌ Track your usage (no tracking code)
 - ❌ Compromise your data through Grabber (no server to hack)
@@ -133,7 +133,7 @@ You have the right to know what happens to your data. This document provides com
 
 Grabber does not share uploaded file contents or generated guides with third parties for processing. The exceptions are:
 
-- **GitHub Pages** (hosting provider) may see that you accessed the app, but cannot see your G-code or processed data
+- **GitHub Pages** (hosting provider) may see that you accessed the app, but cannot see your 3MF or processed data
 - **cdnjs** serves the JSZip library used to read 3MF archives; it receives a normal asset request but no uploaded file contents or generated print settings
 
 ---

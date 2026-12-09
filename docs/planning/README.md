@@ -17,8 +17,9 @@ Use this file to decide what to do next, what is blocked, and what is complete. 
 | Area | Status | Next Decision |
 |---|---|---|
 | Repository organization | Complete for the current scope | Maintain the conventions below; do not reopen cleanup without a concrete problem |
-| Grabber parser/export capability | Complete | Migrate the public product after redirect infrastructure is ready |
-| Grabber public rename | Complete | Continue with Stage 2 navigation |
+| Grabber 3MF parser/export capability | Complete | Continue route consolidation after redirect infrastructure is ready |
+| Grabber public rename and scoped route move | Complete | Keep the compatibility page; route consolidation remains blocked |
+| Grabber multi-file settings comparison | Needs design | Define normalization and comparison UX in the app roadmap; keep it separate from route migration |
 | 3D-app return navigation | Complete | Continue with redirect infrastructure |
 | `/apps/` route migration | Blocked by redirect infrastructure | Confirm a real 301 provider before moving directories |
 | Portfolio follow-up | External / blocked | Update after new routes are live |
@@ -32,16 +33,19 @@ These should not be reopened casually:
 
 - Public name: **Grabber**.
 - Canonical slug: `grabber`.
-- Preserve `.gcode` compatibility, but do not imply that G-code has 3MF-level object fidelity.
+- Grabber accepts structured 3MF projects only; standalone toolpath exports cannot establish absence of object-level overrides or source relationships.
 - Preserve stable localStorage/IndexedDB keys, parser globals, folder names, and package names during the branding stage.
 - Keep existing app slugs except for GCODER → `grabber`.
+- The public GCODER → Grabber rename is complete. Remaining `gcoder` paths and technical identifiers are compatibility details, not an incomplete public rename.
 - Public copy should say **Apps**, **Productivity Apps**, or **Smoothie**, not “Labs Apps.”
 - Keep the Smoothie v3 `labs-*` compatibility namespace unchanged.
-- Do not move runtime directories until real 301 redirects are confirmed.
+- Do not move other runtime directories until real 301 redirects are confirmed.
+- The Grabber-only move to `/3d/apps/grabber/` is an explicit exception using a browser compatibility page; it does not claim to provide an HTTP 301.
 - Do not redirect legacy service-worker script URLs with 301 responses.
 - Use [the site map and routing reference](../reference/site-routing.md) as the single source for current, target, redirect, and technical paths.
 - Prefer moves over deletion. Tracked history goes to lowercase `archive/`; local-only history goes to ignored `_archive/` or macOS Trash.
 - Keep docs, branding, public-path moves, and PWA/service-worker changes in separately reviewable commits.
+- Keep feature work, including Grabber multi-file comparison, in a separate reviewed release from the Grabber route migration.
 
 ## Execution Order
 
@@ -54,7 +58,7 @@ These should not be reopened casually:
 - [x] Move tracked history into documented archive locations.
 - [x] Move reusable scripts into `scripts/` and one-offs into `scripts/archive/`.
 - [x] Consolidate local-only legacy storage under lowercase `_archive/`.
-- [x] Verify the GCODER parser, 3MF hierarchy, profile modifications, and exports.
+- [x] Verify the 3MF parser, hierarchy, profile modifications, and exports.
 - [x] Consolidate planning into this single active master plan.
 
 Maintain, rather than re-plan:
@@ -92,7 +96,7 @@ Verification:
 - [x] JSON, CSV, Markdown, and ZIP exports work with stable parser behavior.
 - [x] Parser tests pass.
 - [x] Phone-width and table overflow checks pass.
-- [x] Existing `/3d/apps/gcoder/` route remains fully functional.
+- [x] The former `/3d/apps/gcoder/` route forwards to the later `/3d/apps/grabber/` location without breaking existing links.
 
 Release this stage independently so branding can roll back without moving routes.
 
@@ -154,12 +158,16 @@ GitHub Pages cannot create repository-configured `_redirects` rules that emit re
 
 If required, provision a static hosting/edge provider with redirect rules before changing public directories.
 
+Grabber's `/3d/apps/gcoder/` compatibility page is already live as a limited, GitHub Pages-friendly exception. It does not satisfy the 301 requirement for later catalog-wide moves.
+
 ### 4. Prepare Canonical App Routes
 
 - **Status:** Blocked by Stage 3
 - **Risk:** Medium; batch per app, not all at once
 
 Move each complete app according to the current-to-canonical route matrix in [the site map and routing reference](../reference/site-routing.md). That document owns the exact source folders, public paths, deep-page mappings, and PWA routes.
+
+For Grabber, move `3d/apps/grabber/` to `apps/grabber/` once this gate is cleared. The earlier `/3d/apps/gcoder/` → `/3d/apps/grabber/` rename used a compatibility page and remains a client-side redirect, not a true 301. Stable parser, package, asset, and storage identifiers do not need to change merely to complete the route consolidation.
 
 Before each move, audit that app's:
 
@@ -259,5 +267,6 @@ Do not combine these with the route migration:
 - Expanded product-card detail experiences.
 - Broad runtime asset deduplication without a complete reference/hosting audit.
 - New app features already tracked in individual app roadmaps.
+- Grabber multi-file settings comparison, including matching, unsupported/missing values, and comparison export behavior. Track design and implementation detail in the [Grabber roadmap](../../3d/apps/grabber/ROADMAP.md), and release independently from the public-route migration.
 
 When priorities change, add the next decision to [ROADMAP.md](../ROADMAP.md), not as a new competing planning document.

@@ -397,8 +397,7 @@ button:disabled:hover {
     font-weight: 500;
 }
 
-.summary-note,
-.source-limitation {
+.summary-note {
     margin: 1rem 0;
     padding: 0.75rem;
     border-left: 3px solid #d69e00;

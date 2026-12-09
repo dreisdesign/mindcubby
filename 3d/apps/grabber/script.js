@@ -11,7 +11,7 @@ function formatSettingValue(value, usedExtruders = null) {
             const filtered = parts.filter((_, idx) => usedExtruders.includes(idx));
             
             if (filtered.length !== parts.length) {
-                console.log(`[GCODER] Filtered string array from [${beforeFilter}] to [${JSON.stringify(filtered)}] using extruders [${usedExtruders}]`);
+                console.log(`[Grabber] Filtered string array from [${beforeFilter}] to [${JSON.stringify(filtered)}] using extruders [${usedExtruders}]`);
             }
             
             // If only one value remains after filtering, return it directly
@@ -41,7 +41,7 @@ function formatSettingValue(value, usedExtruders = null) {
             displayValues = value.filter((_, idx) => usedExtruders.includes(idx));
             
             if (displayValues.length !== value.length) {
-                console.log(`[GCODER] Filtered array from [${beforeFilter}] to [${JSON.stringify(displayValues)}] using extruders [${usedExtruders}]`);
+                console.log(`[Grabber] Filtered array from [${beforeFilter}] to [${JSON.stringify(displayValues)}] using extruders [${usedExtruders}]`);
             }
             
             // If filtering resulted in a single value, use it
@@ -212,7 +212,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!specs || !safeFilename) {
                     throw new Error('Stored session data failed validation');
                 }
-                if (specs.source_format === '3mf' && specs.print_guide?.version !== 5) {
+                if (
+                    specs.source_format !== '3mf'
+                    || specs.print_guide?.version !== 5
+                ) {
                     clearSession();
                     statusMessage.textContent = 'Grabber updated its 3MF summary. Select the 3MF again to rebuild the summary.';
                     statusMessage.classList.remove('hidden');
@@ -242,9 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const canExportOriginal = currentOriginalFile instanceof File;
             btnExportZIP.disabled = !canExportOriginal;
             btnExportZIP.title = canExportOriginal
-                ? (specs?.print_guide
-                    ? 'Download Markdown, JSON, CSV, and the original 3MF together'
-                    : 'Download JSON, CSV, and the original G-code together')
+                ? 'Download Markdown, JSON, CSV, and the original 3MF together'
                 : 'Re-select the original file to include it in a ZIP export';
         }
         if (btnExportMarkdown) {
@@ -286,22 +287,11 @@ document.addEventListener('DOMContentLoaded', () => {
     restoreSession();
 
     function parseCurrentFile(fileContents) {
-        if (fileContents.kind === 'gcode') {
-            const specs = parseGcode(fileContents.gcodeContent, currentFileName, null, null);
-            specs.source_format = 'gcode';
-            return specs;
-        }
-
         if (fileContents.kind !== '3mf') {
             throw new Error('Unsupported project data.');
         }
 
-        const specs = parseGcode(
-            fileContents.gcodeContent || '',
-            currentFileName,
-            fileContents.configContent,
-            fileContents.layerRangesContent
-        );
+        const specs = parse3mfProject(currentFileName, fileContents.configContent);
 
         if (!window.GCODERPrintGuide) {
             throw new Error('Grabber 3MF parser is unavailable.');
@@ -331,9 +321,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const zipContents = await zip.loadAsync(arrayBuffer);
         const entries = Object.keys(zipContents.files);
         const normalizedPathMap = new Map(entries.map(path => [path.toLowerCase(), path]));
-        const plateGcodePaths = entries
-            .filter(path => /^metadata\/plate_\d+\.gcode$/i.test(path))
-            .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
 
         async function readEntry(path) {
             const actualPath = normalizedPathMap.get(path.toLowerCase());
@@ -343,9 +330,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const contents = {
             kind: '3mf',
-            gcodeContent: plateGcodePaths.length > 0
-                ? await zipContents.files[plateGcodePaths[0]].async('string')
-                : '',
             configContent: await readEntry('Metadata/project_settings.config'),
             layerRangesContent: await readEntry('Metadata/layer_config_ranges.xml'),
             modelSettingsContent: await readEntry('Metadata/model_settings.config'),
@@ -375,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ));
     }
 
-    // === HANDLE G-CODE AND 3MF FILES ===
+    // === HANDLE 3MF FILES ===
     fileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -391,23 +375,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const reader = new FileReader();
         reader.onload = async (event) => {
             try {
-                if (extension === 'gcode') {
-                    // Plain G-code file
-                    const gcodeContent = event.target.result;
-                    currentFileContent = { kind: 'gcode', gcodeContent };
-                    const specs = parseCurrentFile(currentFileContent);
-                    saveSession(specs, file.name);
-                    displayResults(specs);
-                } else if (extension === '3mf') {
-                    // OrcaSlicer .3mf file (ZIP archive)
-                    const arrayBuffer = event.target.result;
-                    currentFileContent = await read3mfContents(arrayBuffer);
-                    const specs = parseCurrentFile(currentFileContent);
-                    saveSession(specs, file.name);
-                    displayResults(specs);
-                } else {
-                    throw new Error('Unsupported file type. Please select a .gcode or .3mf file.');
+                if (extension !== '3mf') {
+                    throw new Error('Unsupported file type. Please select a .3mf project.');
                 }
+                currentFileContent = await read3mfContents(event.target.result);
+                const specs = parseCurrentFile(currentFileContent);
+                saveSession(specs, file.name);
+                displayResults(specs);
             } catch (err) {
                 console.error(err);
                 currentOriginalFile = null;
@@ -416,11 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        if (extension === 'gcode') {
-            reader.readAsText(file);
-        } else {
-            reader.readAsArrayBuffer(file);
-        }
+        reader.readAsArrayBuffer(file);
     });
 
     // === REPROCESS FILE WITH CURRENT APP VERSION ===
@@ -458,14 +428,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Hide Printables-related UI elements
     if (btnCopyRich) btnCopyRich.style.display = 'none';
 
-    // Helper function to detect if extracted and computed values differ
-    function valuesDiffer(extracted, computed) {
-        // Normalize for comparison (handle string/number conversions)
-        const normExtracted = String(extracted).toLowerCase().trim();
-        const normComputed = String(computed).toLowerCase().trim();
-        return normExtracted !== normComputed;
-    }
-
     // Download All Settings as JSON
     // Hide markdown download button and preview area
     if (btnDownload) btnDownload.style.display = 'none';
@@ -488,20 +450,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const raw = String(value ?? '');
         const neutralized = /^[\s]*[=+\-@]/.test(raw) ? `'${raw}` : raw;
         return neutralized.replace(/"/g, '""');
-    }
-
-    // Helper function to format print time
-    function formatTime(seconds) {
-        if (!seconds) return null;
-        const totalMinutes = Math.ceil(seconds / 60);
-        if (totalMinutes >= 60) {
-            const hours = Math.floor(totalMinutes / 60);
-            const mins = totalMinutes % 60;
-            return mins === 0
-                ? `${hours} Hour${hours > 1 ? 's' : ''}`
-                : `${hours}h ${mins}m`;
-        }
-        return `${totalMinutes} Minute${totalMinutes > 1 ? 's' : ''}`;
     }
 
     // === SHARED EXPORT DATA BUILDER ===
@@ -656,7 +604,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function safeExportBaseName() {
         return sanitizeStoredString(currentFileName, 200)
-            .replace(/[\\/:*?"<>|]/g, '_') || 'gcoder-export';
+            .replace(/[\\/:*?"<>|]/g, '_') || 'grabber-export';
     }
 
     function exportObjectSummaries() {
@@ -714,8 +662,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return {
             file: currentFileName,
-            source_format: currentSpecs.source_format || 'gcode',
-            object_modifiers_complete: currentSpecs.source_format === '3mf',
+            source_format: '3mf',
+            object_modifiers_complete: true,
             slicer: currentSpecs.slicer || 'Unknown',
             printer: currentSpecs.printer_model || 'Unknown',
             objects: exportObjectSummaries(),
@@ -780,7 +728,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnExportJSON) {
         btnExportJSON.addEventListener('click', () => {
             if (!currentSpecs) {
-                alert('No settings available. Parse a .gcode or .3mf file first.');
+                alert('No settings available. Select a 3MF project first.');
                 return;
             }
 
@@ -796,7 +744,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnExportCSV) {
         btnExportCSV.addEventListener('click', () => {
             if (!currentSpecs) {
-                alert('No settings available. Parse a .gcode or .3mf file first.');
+                alert('No settings available. Select a 3MF project first.');
                 return;
             }
 
@@ -826,7 +774,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnExportZIP) {
         btnExportZIP.addEventListener('click', async () => {
             if (!currentSpecs) {
-                alert('No settings available. Parse a .gcode or .3mf file first.');
+                alert('No settings available. Select a 3MF project first.');
                 return;
             }
             if (!(currentOriginalFile instanceof File)) {
@@ -884,660 +832,44 @@ document.addEventListener('DOMContentLoaded', () => {
         return safeText.replace(/[&<>"']/g, m => map[m]);
     }
 
-    // --- PARSING LOGIC (Ported from Python) ---
-
-    function parseGcode(content, filename, configContent = null, layerRangesContent = null) {
+    function parse3mfProject(filename, configContent) {
         const specs = {
-            filename: filename,
+            filename,
+            source_format: '3mf',
             slicer: null,
             printer_model: null,
-            printer_vendor: null,
-            nozzle_temp: null,
-            bed_temp: null,
             layer_height: null,
-            nozzle_diameter: null,
-            filament_material: null,
-            infill_density: null,
-            infill_pattern: null,
-            top_fill_pattern: null,
-            bottom_fill_pattern: null,
-            top_shell_layers: null,
-            bottom_shell_layers: null,
-            perimeters: null,
-            filament_used_g: null,
-            print_time_s: null,
-            spiral_vase: null,
-            variable_layer_height: null,
-            support_material: null,
-            fuzzy_skin: null,
-            seam_position: null,
-            skirt_loops: null,
-            brim_type: null,
-            print_sequence: null,
-            ironing_type: null
+            usedExtruders: [],
+            hierarchy: {
+                global_settings: {},
+                object_level_settings: {},
+                layer_ranges: [],
+            },
         };
 
-        // === DETECT WHICH EXTRUDERS ARE ACTUALLY USED ===
-        const usedExtruders = new Set();
-        const toolChangeRegex = /^T(\d+)/gm;
-        let toolMatch;
-        while ((toolMatch = toolChangeRegex.exec(content)) !== null) {
-            usedExtruders.add(parseInt(toolMatch[1]));
-        }
-        specs.usedExtruders = Array.from(usedExtruders).sort((a, b) => a - b);
-        console.log('[GCODER] Detected used extruders:', specs.usedExtruders);
-
-        // Extract ALL settings from G-code comments dynamically
-        const settingsRegex = /; ([\w_]+) = (.+?)(?=\n|$)/g;
-        let match;
-        const allSettings = {};
-        const objectLevelSettings = {};  // Store injected object-level settings separately
-        const extractionLog = {};  // Track raw G-code lines for verification
-
-        while ((match = settingsRegex.exec(content)) !== null) {
-            const key = match[1];
-            if (!isSafeObjectKey(key)) continue;
-            const value = match[2].trim();
-            const rawLine = match[0];  // Full extracted line
-            allSettings[key] = value;
-            extractionLog[key] = {
-                raw_line: rawLine,
-                extracted_value: value,
-                is_override: key.startsWith('OBJECT_'),
-                computed_value: null  // Will be set after processing
-            };
-
-            // Also capture injected object-level settings from post-processing script
-            // (e.g., ; OBJECT_wall_loops = 3)
-            if (key.startsWith('OBJECT_')) {
-                const actualKey = key.substring(7);  // Remove 'OBJECT_' prefix
-                if (isSafeObjectKey(actualKey)) {
-                    objectLevelSettings[actualKey] = value;
-                }
-            }
-
-            // Map key settings to specs object for Printables output
-            if (key === 'printer_model') specs.printer_model = value === 'ENDER3V2' ? 'Ender 3 V2' : value;
-            if (key === 'printer_vendor') specs.printer_vendor = value;
-            if (key === 'layer_height') specs.layer_height = parseFloat(value);
-            if (key === 'nozzle_diameter') specs.nozzle_diameter = parseFloat(value);
-            if (key === 'fill_density') specs.infill_density = parseFloat(value);
-            if (key === 'infill_pattern') specs.infill_pattern = value;
-            if (key === 'top_fill_pattern') specs.top_fill_pattern = value;
-            if (key === 'bottom_fill_pattern') specs.bottom_fill_pattern = value;
-            if (key === 'top_solid_layers' || key === 'top_shell_layers') specs.top_shell_layers = parseInt(value);
-            if (key === 'bottom_solid_layers' || key === 'bottom_shell_layers') specs.bottom_shell_layers = parseInt(value);
-            if (key === 'perimeters') specs.perimeters = parseInt(value);
-            if (key === 'first_layer_temperature') specs.nozzle_temp = parseInt(value);
-            if (key === 'bed_temperature') specs.bed_temp = parseInt(value);
-            if (key === 'spiral_vase') specs.spiral_vase = value === '1';
-            if (key === 'spiral_mode') specs.spiral_vase = value === '1';  // OrcaSlicer format
-            if (key === 'variable_layer_height') specs.variable_layer_height = value === '1';
-            if (key === 'support_material') specs.support_material = value === '1';
-            // Fuzzy skin - check both global setting and object-level parameters
-            // In OrcaSlicer, object-level fuzzy skin has non-zero thickness/distance even if global = 'none'
-            if (key === 'fuzzy_skin' && value !== 'none') {
-                specs.fuzzy_skin = value;
-            }
-            if (key === 'fuzzy_skin_thickness' && parseFloat(value) > 0) {
-                if (!specs.fuzzy_skin) specs.fuzzy_skin = 'displacement';  // Default mode
-            }
-            if (key === 'fuzzy_skin_point_distance' && parseFloat(value) > 0) {
-                if (!specs.fuzzy_skin) specs.fuzzy_skin = 'displacement';  // Default mode
-            }
-            if (key === 'fuzzy_skin_mode' && !specs.fuzzy_skin && allSettings['fuzzy_skin_thickness'] > 0) {
-                specs.fuzzy_skin = value;
-            }
-            if (key === 'seam_position') specs.seam_position = value;
-            if (key === 'brim_type') specs.brim_type = value;
-            if (key === 'skirt_loops') specs.skirt_loops = parseInt(value);
-            if (key === 'print_sequence') specs.print_sequence = value;
-            if (key === 'ironing_type') specs.ironing_type = value;
+        if (!configContent) {
+            throw new Error('No supported 3MF project settings were found.');
         }
 
-        // === IDENTIFY OBJECT-LEVEL OVERRIDES FROM ORCASLICER ===
-        // OrcaSlicer marks per-object overrides in "different_settings_to_system" list
-        if (allSettings['different_settings_to_system']) {
-            const differentSettingsList = allSettings['different_settings_to_system']
-                .split(';')
-                .map(s => s.trim())
-                .filter(s => s.length > 0);
-
-            for (const overrideKey of differentSettingsList) {
-                if (!isSafeObjectKey(overrideKey)) continue;
-                // Find matching settings by checking various naming conventions
-                if (Object.prototype.hasOwnProperty.call(allSettings, overrideKey)) {
-                    objectLevelSettings[overrideKey] = allSettings[overrideKey];
-                }
-                // Also check for alternate names
-                else if (overrideKey === 'top_shell_layers' && allSettings['top_solid_layers']) {
-                    objectLevelSettings[overrideKey] = allSettings['top_solid_layers'];
-                }
-                else if (overrideKey === 'bottom_shell_layers' && allSettings['bottom_solid_layers']) {
-                    objectLevelSettings[overrideKey] = allSettings['bottom_solid_layers'];
-                }
-                else if (overrideKey === 'wall_loops' && allSettings['perimeters']) {
-                    objectLevelSettings[overrideKey] = allSettings['perimeters'];
-                }
-            }
+        let config;
+        try {
+            config = JSON.parse(configContent);
+        } catch (error) {
+            throw new Error('The 3MF project settings are not valid JSON.');
         }
 
-        // Apply object-level setting overrides (from post-processing script injection)
-        // These take priority over global settings
-        if (objectLevelSettings['wall_loops']) {
-            specs.perimeters = parseInt(objectLevelSettings['wall_loops']);
-            extractionLog['perimeters'] = extractionLog['perimeters'] || {};
-            extractionLog['perimeters'].computed_value = specs.perimeters;
-            extractionLog['perimeters'].override_source = 'OBJECT_wall_loops';
-        }
-        if (objectLevelSettings['top_shell_layers']) {
-            specs.top_shell_layers = parseInt(objectLevelSettings['top_shell_layers']);
-            extractionLog['top_shell_layers'] = extractionLog['top_shell_layers'] || {};
-            extractionLog['top_shell_layers'].computed_value = specs.top_shell_layers;
-            extractionLog['top_shell_layers'].override_source = 'OBJECT_top_shell_layers';
-        }
-        if (objectLevelSettings['bottom_shell_layers']) {
-            specs.bottom_shell_layers = parseInt(objectLevelSettings['bottom_shell_layers']);
-            extractionLog['bottom_shell_layers'] = extractionLog['bottom_shell_layers'] || {};
-            extractionLog['bottom_shell_layers'].computed_value = specs.bottom_shell_layers;
-            extractionLog['bottom_shell_layers'].override_source = 'OBJECT_bottom_shell_layers';
-        }
-        if (objectLevelSettings['fuzzy_skin']) {
-            specs.fuzzy_skin = objectLevelSettings['fuzzy_skin'];
-            extractionLog['fuzzy_skin'] = extractionLog['fuzzy_skin'] || {};
-            extractionLog['fuzzy_skin'].computed_value = specs.fuzzy_skin;
-            extractionLog['fuzzy_skin'].override_source = 'OBJECT_fuzzy_skin';
-        }
-        if (objectLevelSettings['fuzzy_skin_thickness']) {
-            const thickness = parseFloat(objectLevelSettings['fuzzy_skin_thickness']);
-            if (thickness > 0 && !specs.fuzzy_skin) {
-                specs.fuzzy_skin = 'displacement';
-            }
-            extractionLog['fuzzy_skin_thickness'] = extractionLog['fuzzy_skin_thickness'] || {};
-            extractionLog['fuzzy_skin_thickness'].computed_value = specs.fuzzy_skin;
-            extractionLog['fuzzy_skin_thickness'].override_source = 'OBJECT_fuzzy_skin_thickness';
-        }
-        if (objectLevelSettings['fuzzy_skin_point_distance']) {
-            const distance = parseFloat(objectLevelSettings['fuzzy_skin_point_distance']);
-            if (distance > 0 && !specs.fuzzy_skin) {
-                specs.fuzzy_skin = 'displacement';
-            }
-            extractionLog['fuzzy_skin_point_distance'] = extractionLog['fuzzy_skin_point_distance'] || {};
-            extractionLog['fuzzy_skin_point_distance'].computed_value = specs.fuzzy_skin;
-            extractionLog['fuzzy_skin_point_distance'].override_source = 'OBJECT_fuzzy_skin_point_distance';
-        }
-        if (objectLevelSettings['seam_position']) {
-            specs.seam_position = objectLevelSettings['seam_position'];
-            extractionLog['seam_position'] = extractionLog['seam_position'] || {};
-            extractionLog['seam_position'].computed_value = specs.seam_position;
-            extractionLog['seam_position'].override_source = 'OBJECT_seam_position';
-        }
-        if (objectLevelSettings['brim_type']) {
-            specs.brim_type = objectLevelSettings['brim_type'];
-            extractionLog['brim_type'] = extractionLog['brim_type'] || {};
-            extractionLog['brim_type'].computed_value = specs.brim_type;
-            extractionLog['brim_type'].override_source = 'OBJECT_brim_type';
+        if (!config || typeof config !== 'object' || Array.isArray(config)) {
+            throw new Error('The 3MF project settings are not a valid settings object.');
         }
 
-        // Update computed_value in extraction log for all mapped specs
-        // This creates the side-by-side comparison for verification
-        const computedValueMap = {
-            'printer_model': specs.printer_model,
-            'printer_vendor': specs.printer_vendor,
-            'layer_height': specs.layer_height,
-            'nozzle_diameter': specs.nozzle_diameter,
-            'fill_density': specs.infill_density,
-            'infill_pattern': specs.infill_pattern,
-            'top_fill_pattern': specs.top_fill_pattern,
-            'bottom_fill_pattern': specs.bottom_fill_pattern,
-            'top_shell_layers': specs.top_shell_layers,
-            'bottom_shell_layers': specs.bottom_shell_layers,
-            'perimeters': specs.perimeters,
-            'first_layer_temperature': specs.nozzle_temp,
-            'bed_temperature': specs.bed_temp,
-            'spiral_vase': specs.spiral_vase,
-            'variable_layer_height': specs.variable_layer_height,
-            'support_material': specs.support_material,
-            'fuzzy_skin': specs.fuzzy_skin,
-            'seam_position': specs.seam_position,
-            'brim_type': specs.brim_type,
-            'skirt_loops': specs.skirt_loops,
-            'print_sequence': specs.print_sequence,
-            'ironing_type': specs.ironing_type
-        };
-
-        // Special handling for fields that should keep their extracted values
-        // fuzzy_skin_* parameters should show their actual values, not the parent fuzzy_skin state
-        // spiral_mode should show "0"/"1" not boolean conversion
-        const preserveExtractedValue = new Set([
-            'fuzzy_skin_mode',
-            'fuzzy_skin_thickness',
-            'fuzzy_skin_point_distance',
-            'spiral_mode'
-        ]);
-
-        for (const [key, value] of Object.entries(computedValueMap)) {
-            if (extractionLog[key] && extractionLog[key].computed_value === null) {
-                extractionLog[key].computed_value = value;
-            }
-        }
-
-        // For preserved fields, keep extracted value as computed value
-        for (const key of preserveExtractedValue) {
-            if (extractionLog[key]) {
-                extractionLog[key].computed_value = extractionLog[key].extracted_value;
-            }
-        }
-
-        // Store all extracted settings and extraction log for verification
-        specs.all_settings = allSettings;
-        specs.extraction_log = extractionLog;
-
-        // === BUILD COMPREHENSIVE OVERRIDE MAP ===
-        // Track global vs object-level settings for AI troubleshooting
-        const globalSettings = {};
-        const objectSettings = {};
-
-        for (const [key, value] of Object.entries(allSettings)) {
-            if (!key.startsWith('OBJECT_')) {
-                globalSettings[key] = value;
-            }
-        }
-
-        for (const [key, value] of Object.entries(objectLevelSettings)) {
-            objectSettings[key] = value;
-        }
-
-        // === BUILD ACTUAL SETTINGS (What Will Actually Print) ===
-        // Priority: object-level > global
-        const actualSettings = {};
-
-        // Map global settings to actual settings
-        const settingsMappings = {
-            'top_shell_layers': 'top_shell_layers',
-            'top_solid_layers': 'top_shell_layers',
-            'bottom_shell_layers': 'bottom_shell_layers',
-            'bottom_solid_layers': 'bottom_shell_layers',
-            'wall_loops': 'perimeters',
-            'perimeters': 'perimeters',
-            'layer_height': 'layer_height',
-            'nozzle_diameter': 'nozzle_diameter',
-            'fill_density': 'infill_density',
-            'infill_pattern': 'infill_pattern',
-            'top_fill_pattern': 'top_fill_pattern',
-            'bottom_fill_pattern': 'bottom_fill_pattern',
-            'first_layer_temperature': 'nozzle_temp',
-            'nozzle_temperature': 'nozzle_temp',
-            'bed_temperature': 'bed_temp',
-            'fuzzy_skin': 'fuzzy_skin',
-            'fuzzy_skin_thickness': 'fuzzy_skin_thickness',
-            'fuzzy_skin_point_distance': 'fuzzy_skin_point_distance',
-            'fuzzy_skin_mode': 'fuzzy_skin_mode',
-            'seam_position': 'seam_position',
-            'brim_type': 'brim_type',
-            'skirt_loops': 'skirt_loops',
-            'support_material': 'support_material',
-            'spiral_vase': 'spiral_vase',
-            'spiral_mode': 'spiral_mode',
-            'variable_layer_height': 'variable_layer_height',
-            'print_sequence': 'print_sequence',
-            'ironing_type': 'ironing_type'
-        };
-
-        // Start with global settings
-        for (const [gcodeName, actualName] of Object.entries(settingsMappings)) {
-            if (allSettings[gcodeName] !== undefined) {
-                actualSettings[actualName] = allSettings[gcodeName];
-            }
-        }
-
-        // Apply object-level overrides (these take precedence)
-        for (const [key, value] of Object.entries(objectSettings)) {
-            actualSettings[key] = value;
-        }
-
-        // === BUILD SETTINGS MAP (For troubleshooting) ===
-        // Shows where each setting comes from
-        const settingsMap = {};
-        for (const [key, value] of Object.entries(actualSettings)) {
-            const source = objectSettings[key] !== undefined ? 'OBJECT_LEVEL' : 'GLOBAL';
-            const globalValue = allSettings[Object.keys(settingsMappings).find(k => settingsMappings[k] === key)];
-
-            settingsMap[key] = {
-                actual_value: value,
-                source: source,
-                global_value: globalValue || null,
-                object_override: objectSettings[key] || null,
-                differs_from_global: objectSettings[key] !== undefined && objectSettings[key] !== globalValue
-            };
-        }
-
-        // Store override tracking in specs for JSON export
-        specs.global_settings = globalSettings;
-        specs.object_level_settings = objectSettings;
-        specs.actual_settings = actualSettings;
-        specs.settings_map = settingsMap;
-
-        // Detect Slicer
-        if (content.includes('PrusaSlicer') || content.includes('SuperSlicer')) {
-            specs.slicer = 'PrusaSlicer';
-        } else if (content.includes('Cura')) {
-            specs.slicer = 'Cura';
-        } else if (content.includes('OrcaSlicer')) {
-            specs.slicer = 'OrcaSlicer';
-        }
-
-        // Material from filename
-        const materialMatch = filename.match(/_(\d{2,3}C)_(PLA|PETG|ABS|TPU|NYLON|RESIN|ASA|CF)/i);
-        if (materialMatch) {
-            specs.filament_material = materialMatch[2].toUpperCase();
-        }
-
-        // Fallback patterns for older/different formats
-        const nozzleTempMatch = content.match(/;Nozzle Temp:\s*(\d+)/) || content.match(/M104 S(\d+)/);
-        if (nozzleTempMatch && !specs.nozzle_temp) specs.nozzle_temp = parseInt(nozzleTempMatch[1]);
-
-        const bedTempMatch = content.match(/;Bed Temp:\s*(\d+)/) || content.match(/M140 S(\d+)/);
-        if (bedTempMatch && !specs.bed_temp) specs.bed_temp = parseInt(bedTempMatch[1]);
-
-        // Filament Used (Weight)
-        const weightMatch = content.match(/; filament used \[g\] = ([\d.]+)/);
-        if (weightMatch) {
-            specs.filament_used_g = parseFloat(weightMatch[1]);
-        } else {
-            const metersMatch = content.match(/;Filament used: ([\d.]+)\s*m(?!\w)/);
-            if (metersMatch) {
-                specs.filament_used_g = parseFloat(metersMatch[1]) * 1.25;
-            }
-        }
-
-        // Print Time
-        const timeMatch = content.match(/;TIME:(\d+)/);
-        if (timeMatch) {
-            specs.print_time_s = parseInt(timeMatch[1]);
-        } else {
-            const prusaTimeMatch = content.match(/; estimated printing time \(normal mode\) = (\d+)m (\d+)s/);
-            if (prusaTimeMatch) {
-                specs.print_time_s = (parseInt(prusaTimeMatch[1]) * 60) + parseInt(prusaTimeMatch[2]);
-            }
-        }
-
-        // === BUILD 3-LEVEL SETTINGS HIERARCHY ===
-        // Always initialize hierarchy, regardless of whether we have config/layer ranges
-        specs.hierarchy = {
-            global_settings: {},
-            object_level_settings: {},
-            layer_ranges: []
-        };
-
-        // Parse global settings from project_settings.config JSON
-        if (configContent) {
-            try {
-                const config = JSON.parse(configContent);
-                // Filter out null/empty values for cleaner display
-                for (const [key, value] of Object.entries(config)) {
-                    if (!isSafeObjectKey(key)) continue;
-                    if (key === 'different_settings_to_system') continue;
-                    if (window.GCODERPrintGuide.hasMeaningfulValue(value)) {
-                        specs.hierarchy.global_settings[key] = value;
-                    }
-                }
-            } catch (e) {
-                console.warn('Failed to parse project_settings.config:', e);
-            }
-        } else {
-            // For plain .gcode files, populate global_settings from allSettings
-            for (const [key, value] of Object.entries(allSettings)) {
-                if (!key.startsWith('OBJECT_') && value !== null && value !== undefined && value !== '') {
-                    specs.hierarchy.global_settings[key] = value;
-                }
-            }
-        }
-
-        // Extract object-level overrides from gcode
-        specs.hierarchy.object_level_settings = objectLevelSettings;
-
-        // Parse layer ranges from XML if available
-        if (layerRangesContent) {
-            try {
-                const parser = new DOMParser();
-                const xmlDoc = parser.parseFromString(layerRangesContent, 'text/xml');
-                const ranges = xmlDoc.querySelectorAll('range');
-
-                ranges.forEach(rangeEl => {
-                    const rangeData = {
-                        z_range: {
-                            min: parseFloat(rangeEl.getAttribute('min_z')),
-                            max: parseFloat(rangeEl.getAttribute('max_z'))
-                        },
-                        merged_effective: {}
-                    };
-
-                    // Parse settings within this range (stored as option elements with opt_key and text content)
-                    const options = rangeEl.querySelectorAll('option');
-                    options.forEach(optEl => {
-                        const key = optEl.getAttribute('opt_key');
-                        const value = optEl.textContent.trim();
-                        if (isSafeObjectKey(key) && value) {
-                            rangeData.merged_effective[key] = value;
-                        }
-                    });
-
-                    specs.hierarchy.layer_ranges.push(rangeData);
-                });
-            } catch (e) {
-                console.warn('Failed to parse layer_config_ranges.xml:', e);
+        for (const [key, value] of Object.entries(config)) {
+            if (!isSafeObjectKey(key) || key === 'different_settings_to_system') continue;
+            if (window.GCODERPrintGuide.hasMeaningfulValue(value)) {
+                specs.hierarchy.global_settings[key] = value;
             }
         }
 
         return specs;
-    }
-
-    function generateMarkdown(specs) {
-        let lines = [];
-
-        // Title (cleaned filename)
-        const cleanedName = cleanFilenameForDisplay(specs.filename);
-        lines.push(`**${cleanedName}**`);
-
-        // Print Time only
-        const timeStr = formatTime(specs.print_time_s);
-        if (timeStr) {
-            lines.push("");  // Blank line
-            lines.push(timeStr);
-        }
-
-        // Layer Settings
-        lines.push("");  // Blank line separator
-        if (specs.layer_height) {
-            lines.push(`Layer Height: **${specs.layer_height.toFixed(2)}mm**`);
-        }
-        if (specs.perimeters) {
-            lines.push(`Walls: **${specs.perimeters}**`);
-        }
-        if (specs.variable_layer_height) {
-            lines.push(`Variable Layer Height: **Yes**`);
-        }
-
-        // Infill & Surface
-        if (specs.infill_density !== null && specs.infill_density > 0) {
-            let infillStr = `**${specs.infill_density.toFixed(0)}%**`;
-            if (specs.infill_pattern) {
-                infillStr += ` (${specs.infill_pattern.charAt(0).toUpperCase() + specs.infill_pattern.slice(1)})`;
-            }
-            lines.push(`Infill: ${infillStr}`);
-        }
-
-        // Top/Bottom Layers
-        const topLayers = specs.top_shell_layers;
-        const bottomLayers = specs.bottom_shell_layers;
-        if (topLayers !== null && topLayers !== undefined) {
-            lines.push(`Top Layers: **${topLayers}**`);
-        }
-        if (bottomLayers !== null && bottomLayers !== undefined) {
-            lines.push(`Bottom Layers: **${bottomLayers}**`);
-        }
-
-        // Surface patterns only if layers exist
-        if (topLayers && topLayers > 0 && specs.top_fill_pattern) {
-            const patternDisplay = specs.top_fill_pattern.replace('monotonicline', 'Monotonic Line').replace('rectilinear', 'Rectilinear');
-            lines.push(`Top Surface Pattern: ${patternDisplay.charAt(0).toUpperCase() + patternDisplay.slice(1)}`);
-        }
-        if (bottomLayers && bottomLayers > 0 && specs.bottom_fill_pattern) {
-            const patternDisplay = specs.bottom_fill_pattern.replace('archimedeanchords', 'Archimedes Chords').replace('rectilinear', 'Rectilinear');
-            lines.push(`Bottom Surface Pattern: ${patternDisplay.charAt(0).toUpperCase() + patternDisplay.slice(1)}`);
-        }
-
-        // Supporting Structure
-        lines.push("");  // Blank line separator
-        if (specs.brim_type && specs.brim_type !== 'no_brim') {
-            const brimDisplay = specs.brim_type.replace(/_/g, ' ');
-            lines.push(`Brim: ${brimDisplay.charAt(0).toUpperCase() + brimDisplay.slice(1)}`);
-        }
-        if (specs.skirt_loops) {
-            lines.push(`Skirt: **${specs.skirt_loops}** loops`);
-        }
-        if (specs.print_sequence && specs.print_sequence.toLowerCase() !== 'by object') {
-            const printSeqDisplay = specs.print_sequence.replace('by object', 'By Object').replace('by layer', 'By Layer');
-            lines.push(`Wall Print Order: ${printSeqDisplay.charAt(0).toUpperCase() + printSeqDisplay.slice(1)}`);
-        }
-
-        // Special Effects
-        lines.push("");  // Blank line separator
-        if (specs.spiral_vase) {
-            lines.push(`Spiral Vase: **Yes**`);
-        }
-        if (specs.fuzzy_skin) {
-            lines.push(`Fuzzy Texture: Enabled`);
-        }
-        if (specs.ironing_type && specs.ironing_type !== 'no ironing') {
-            const ironingDisplay = specs.ironing_type.replace(/_/g, ' ');
-            lines.push(`Ironing: ${ironingDisplay.charAt(0).toUpperCase() + ironingDisplay.slice(1)}`);
-        }
-        if (specs.support_material) {
-            lines.push(`Supports: **Yes**`);
-        }
-        if (specs.seam_position && specs.seam_position !== 'aligned') {
-            const seamDisplay = specs.seam_position.charAt(0).toUpperCase() + specs.seam_position.slice(1);
-            lines.push(`Seam Position: ${seamDisplay}`);
-        }
-
-        // Join with newlines and add trailing newline for multi-part pasting
-        let md = lines.join("\n") + "\n";
-
-        return md;
-    }
-
-    function generateHTML(specs) {
-        // Generate simplified HTML format matching the Python output
-        let html = "";
-
-        // Title (cleaned filename)
-        const cleanedName = cleanFilenameForDisplay(specs.filename);
-        html += `<p><strong>${cleanedName}</strong></p>`;
-
-        // Print Time only (no filament details)
-        const timeStr = formatTime(specs.print_time_s);
-        if (timeStr) {
-            html += `<p></p>`;  // Blank line
-            html += `<p>${timeStr}</p>`;
-        }
-
-        // Layer Settings
-        html += `<p></p>`;  // Blank line separator
-        if (specs.layer_height) {
-            html += `<p>Layer Height: <strong>${specs.layer_height.toFixed(2)}mm</strong></p>`;
-        }
-        if (specs.perimeters) {
-            html += `<p>Walls: <strong>${specs.perimeters}</strong></p>`;
-        }
-        if (specs.variable_layer_height) {
-            html += `<p>Variable Layer Height: <strong>Yes</strong></p>`;
-        }
-
-        // Infill & Surface
-        if (specs.infill_density !== null && specs.infill_density > 0) {
-            let infillStr = `<strong>${specs.infill_density.toFixed(0)}%</strong>`;
-            if (specs.infill_pattern) {
-                infillStr += ` (${specs.infill_pattern.charAt(0).toUpperCase() + specs.infill_pattern.slice(1)})`;
-            }
-            html += `<p>Infill: ${infillStr}</p>`;
-        }
-
-        // Top/Bottom Layers
-        const topLayers = specs.top_shell_layers;
-        const bottomLayers = specs.bottom_shell_layers;
-        if (topLayers !== null && topLayers !== undefined) {
-            html += `<p>Top Layers: <strong>${topLayers}</strong></p>`;
-        }
-        if (bottomLayers !== null && bottomLayers !== undefined) {
-            html += `<p>Bottom Layers: <strong>${bottomLayers}</strong></p>`;
-        }
-
-        // Surface patterns if layers exist
-        if (topLayers && topLayers > 0 && specs.top_fill_pattern) {
-            const patternDisplay = specs.top_fill_pattern.replace('monotonicline', 'Monotonic Line').replace('rectilinear', 'Rectilinear');
-            html += `<p>Top Surface Pattern: ${patternDisplay.charAt(0).toUpperCase() + patternDisplay.slice(1)}</p>`;
-        }
-        if (bottomLayers && bottomLayers > 0 && specs.bottom_fill_pattern) {
-            const patternDisplay = specs.bottom_fill_pattern.replace('archimedeanchords', 'Archimedes Chords').replace('rectilinear', 'Rectilinear');
-            html += `<p>Bottom Surface Pattern: ${patternDisplay.charAt(0).toUpperCase() + patternDisplay.slice(1)}</p>`;
-        }
-
-        // Supporting Structure
-        html += `<p></p>`;  // Blank line separator
-        if (specs.brim_type && specs.brim_type !== 'no_brim') {
-            const brimDisplay = specs.brim_type.replace(/_/g, ' ');
-            html += `<p>Brim: ${brimDisplay.charAt(0).toUpperCase() + brimDisplay.slice(1)}</p>`;
-        }
-        if (specs.skirt_loops) {
-            html += `<p>Skirt: <strong>${specs.skirt_loops}</strong> loops</p>`;
-        }
-        if (specs.print_sequence) {
-            const printSeqDisplay = specs.print_sequence.replace('by object', 'By Object').replace('by layer', 'By Layer');
-            html += `<p>Wall Print Order: ${printSeqDisplay.charAt(0).toUpperCase() + printSeqDisplay.slice(1)}</p>`;
-        }
-
-        // Special Effects
-        html += `<p></p>`;  // Blank line separator
-        if (specs.spiral_vase) {
-            html += `<p>Spiral Vase: <strong>Yes</strong></p>`;
-        }
-        if (specs.fuzzy_skin) {
-            const fuzzyDisplay = specs.fuzzy_skin.replace('allwalls', 'All Walls').replace('outside', 'Outside Only').replace('displacement', 'Displacement');
-            html += `<p>Fuzzy Texture: ${fuzzyDisplay.charAt(0).toUpperCase() + fuzzyDisplay.slice(1)}</p>`;
-        }
-        if (specs.ironing_type && specs.ironing_type !== 'no ironing') {
-            const ironingDisplay = specs.ironing_type.replace(/_/g, ' ');
-            html += `<p>Ironing: ${ironingDisplay.charAt(0).toUpperCase() + ironingDisplay.slice(1)}</p>`;
-        }
-        if (specs.support_material) {
-            html += `<p>Supports: <strong>Yes</strong></p>`;
-        }
-        if (specs.seam_position && specs.seam_position !== 'aligned') {
-            const seamDisplay = specs.seam_position.charAt(0).toUpperCase() + specs.seam_position.slice(1);
-            html += `<p>Seam Position: ${seamDisplay}</p>`;
-        }
-
-        return html;
-    }
-
-    function cleanFilenameForDisplay(filename) {
-        // Remove extension
-        let name = filename.replace(/\.(gcode|md|html|json)$/i, '');
-        // Remove time patterns like _3m12s, _1h30m
-        name = name.replace(/_\d+h?\d*m\d*s?/g, '');
-        // Remove filament type suffix
-        name = name.replace(/(PLA|PETG|ABS|TPU|ASA)$/i, '');
-        // Remove common prefixes
-        name = name.replace(/^CE3E3V2[_ ]?/i, '');
-        name = name.replace(/^MC3D[_ ]?/i, '');
-        name = name.replace(/[_ ]?MC3D[_ ]?/gi, ' ');
-        // Replace hyphens and underscores with spaces
-        name = name.replace(/[-_]/g, ' ');
-        // Collapse multiple spaces
-        name = name.replace(/\s+/g, ' ').trim();
-        return name;
     }
 
     function renderSettingTable(entries, emptyText = 'No settings.') {
@@ -1698,12 +1030,6 @@ document.addEventListener('DOMContentLoaded', () => {
             totalSettings = globalCount + objectCount;
         }
 
-        // === SUMMARY ===
-        if (specs.source_format === 'gcode' || /\.gcode$/i.test(specs.filename || '')) {
-            html += `<aside class="source-limitation">
-                <strong>G-code summary:</strong> This view cannot reliably reconstruct object names, per-STL overrides, or height-range modifiers. Upload the source 3MF for complete object-level instructions.
-            </aside>`;
-        }
         html += `<div style="margin-bottom: 2rem;">
             <h3 style="margin: 0 0 1rem 0; font-size: 1em; font-weight: 600;">Summary</h3>
             <div style="font-family: monospace; font-size: 0.9em; line-height: 1.6; color: #333;">

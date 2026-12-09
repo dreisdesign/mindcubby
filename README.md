@@ -14,11 +14,11 @@
 
 ---
 
-#### [<img src="3d/apps/gcoder/assets/branding/gcoder.png" width="128">](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
+#### [<img src="3d/apps/grabber/assets/branding/gcoder.png" width="128">](https://mindcubby.com/3d/apps/grabber/)
 **Grabber: Inspect, explain, and export 3MF print setups.**
 
-#### [**Try Grabber Now**](https://dreisdesign.github.io/mindcubby/3d/apps/gcoder/)
-[Docs](https://github.com/dreisdesign/mindcubby/blob/main/3d/apps/gcoder/README.md)
+#### [**Try Grabber Now**](https://mindcubby.com/3d/apps/grabber/)
+[Docs](https://github.com/dreisdesign/mindcubby/blob/main/3d/apps/grabber/README.md)
 
 ---
 
