@@ -45,7 +45,7 @@ This directory has one active set and several retained design/export variants. "
 ## Active Preview Assets
 
 - `../previews/3d-apps/rotater-mobile-preview.jpg`
-- `../previews/3d-apps/gcoder-mobile-preview.jpg`
+- `../previews/3d-apps/grabber/3d_apps_grabber--home.jpg`
 - `../previews/3d-apps/spooler-mobile-preview.jpg`
 - `../previews/labs-apps/focus-timer-mobile-preview.jpg`
 - `../previews/labs-apps/daily-note-mobile-preview.jpg`
@@ -120,7 +120,7 @@ These are candidate source/history files. The `Shape=...White.svg` is especially
 
 - `../previews/_archive/GCODER-UPLOAD.jpg`
 
-The active homepage preview is `gcoder-mobile-preview.jpg`. Recommended action: move the upload/source preview into ignored `assets/previews/_archive/`, not into the runtime preview set.
+The active homepage preview is `3d_apps_grabber--home.jpg`. Keep its ignored PNG source beside it under `assets/previews/3d-apps/grabber/`; the pre-commit hook generates the tracked JPEG.
 
 ## Recommendation
 
