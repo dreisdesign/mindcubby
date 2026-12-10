@@ -36,6 +36,7 @@ template.innerHTML = `
 
     :host([variant="secondary"]) button {
       background: transparent;
+      border-color: var(--color-on-surface-variant, #999);
     }
 
     button:hover {
@@ -46,6 +47,8 @@ template.innerHTML = `
     :host([size="small"]) button {
       padding: 0.375em 0.75em;
       font-size: 0.875rem;
+      min-height: 44px;
+      box-sizing: border-box;
     }
 
     :host([size="small"]) .theme-label {

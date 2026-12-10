@@ -93,12 +93,6 @@ template.innerHTML = `
       gap: 1rem;
     }
 
-    ::slotted([slot="overflow-actions"]) > a {
-      display: block;
-      width: 100%;
-      text-decoration: none;
-    }
-
     ::slotted([slot="before"]) {
       display: inline-flex;
       align-items: center;
@@ -173,13 +167,13 @@ template.innerHTML = `
       </div>
 
       <div class="inline-icons" aria-label="Theme and appearance controls">
-        <labs-theme-button icon-only size="small"></labs-theme-button>
-        <labs-appearance-toggle icon-only size="small"></labs-appearance-toggle>
+        <labs-theme-button variant="secondary" icon-only size="small"></labs-theme-button>
+        <labs-appearance-toggle variant="secondary" icon-only size="small"></labs-appearance-toggle>
       </div>
 
       <div class="inline-full" aria-label="Theme and appearance controls">
-        <labs-theme-button size="small"></labs-theme-button>
-        <labs-appearance-toggle size="small"></labs-appearance-toggle>
+        <labs-theme-button variant="secondary" size="small"></labs-theme-button>
+        <labs-appearance-toggle variant="secondary" size="small"></labs-appearance-toggle>
       </div>
     </div>
   </div>

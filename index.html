@@ -89,6 +89,12 @@
             text-decoration: none;
         }
 
+        .header-overflow-actions,
+        .header-overflow-actions a {
+            width: 100%;
+            text-decoration: none;
+        }
+
         .header-nav-actions {
             display: inline-flex;
             align-items: center;
@@ -373,7 +379,7 @@
         import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=89';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-overlay.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-modal-card.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=97';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=98';
     </script>
 </head>
 
@@ -426,7 +432,7 @@
                                 </labs-button>
                             </a>
                         </div>
-                        <div slot="overflow-actions">
+                        <div slot="overflow-actions" class="header-overflow-actions">
                             <a href="#about" class="header-nav-link">
                                 <labs-button variant="secondary-left" size="large" fullwidth>
                                     <labs-icon slot="icon-left" name="info"></labs-icon>
