@@ -58,8 +58,8 @@
         }
 
         .mindcubby-logo {
-            width: clamp(50px, 12vw, 100px);
-            height: clamp(50px, 12vw, 100px);
+            width: clamp(36px, 12vw, 100px);
+            height: clamp(36px, 12vw, 100px);
             color: var(--color-primary);
             flex-shrink: 0;
         }
@@ -67,10 +67,11 @@
         .page-title {
             font-family: 'Commissioner', sans-serif;
             font-weight: 900;
-            font-size: clamp(1.25rem, 4vw, 3.5rem);
+            font-size: clamp(0.95rem, 4.5vw, 3.5rem);
             display: flex;
+            min-width: max-content;
             align-items: center;
-            gap: clamp(0.25rem, 1vw, 0.5rem);
+            gap: 0.18em;
             text-transform: uppercase;
             color: var(--color-primary);
             margin: 0;
@@ -86,6 +87,13 @@
 
         .header-nav-link {
             text-decoration: none;
+        }
+
+        .header-nav-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 0 0 auto;
         }
 
         .section-title,
@@ -168,6 +176,29 @@
             width: 100%;
         }
 
+        .showcase-layout {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .showcase-products {
+            flex: 2 1 500px;
+            min-width: min(500px, 100%);
+        }
+
+        .showcase-video {
+            flex: 1 1 280px;
+            min-width: min(280px, 100%);
+            position: sticky;
+            top: 2rem;
+        }
+
+        #etsy-product-grid {
+            --labs-grid-min-width: 360px;
+        }
+
         [slot="actions"] {
             display: flex;
             flex-direction: row;
@@ -195,11 +226,17 @@
         }
 
         .page-title-3d-svg {
-            height: 1em;
+            height: 0.8em;
             width: auto;
-            display: inline-block;
+            display: none;
             color: inherit;
             flex-shrink: 0;
+        }
+
+        @media (min-width: 761px) {
+            .page-title-3d-svg {
+                display: inline-block;
+            }
         }
 
         .header-controls {
@@ -207,13 +244,15 @@
             align-items: center;
             justify-content: flex-end;
             gap: 0.5rem;
-            flex: 0 1 clamp(115px, 44vw, 500px);
-            width: clamp(115px, 44vw, 500px);
-            min-width: 115px;
+            flex: 1 1 0;
+            width: auto;
+            min-width: 44px;
+            margin-left: auto;
         }
 
         .site-header-row {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
@@ -223,9 +262,9 @@
         .site-brand {
             display: flex;
             align-items: center;
-            flex: 1 1 auto;
-            min-width: 0;
-            gap: 1rem;
+            flex: 0 0 auto;
+            min-width: min-content;
+            gap: clamp(0.5rem, 1vw, 1rem);
         }
 
         labs-appearance-controls {
@@ -284,37 +323,10 @@
                 display: none;
             }
 
-            .page-title-3d-svg {
-                display: none;
-            }
-
-        }
-
-        @media (min-width: 901px) {
-            .header-controls {
-                flex-basis: min(47vw, 500px);
-                width: min(47vw, 500px);
-            }
-        }
-
-        @media (max-width: 1100px) {
-            .page-title-3d-svg {
-                display: none;
-            }
         }
 
         /* Mobile: stack vertically (buttons above heading) */
         @media (max-width: 500px) {
-            .page-title {
-                font-size: 1.4rem;
-                min-width: 0;
-            }
-
-            .header-controls {
-                flex-basis: 115px;
-                width: 115px;
-            }
-
             .mindcubby-social-container {
                 flex-direction: column-reverse;
                 align-items: flex-start;
@@ -327,26 +339,6 @@
                 width: 100%;
             }
 
-            /* Reduce labs-container padding on mobile */
-            labs-container[full-width] {
-                padding-left: 1rem !important;
-                padding-right: 1rem !important;
-            }
-        }
-
-        @media (max-width: 380px) {
-            .mindcubby-logo {
-                width: 42px;
-                height: 42px;
-            }
-
-            .page-title {
-                font-size: 1rem;
-            }
-
-            .header-controls {
-                gap: 0.25rem;
-            }
         }
 
         /* Spread action buttons left and right */
@@ -370,18 +362,18 @@
     <script type="module">
         import '/libs/smoothie-design-system/v3.0/src/components/labs-footer-layout.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-header.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=87';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=89';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-card.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-container.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-grid.js?v=87';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-container.js?v=89';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-grid.js?v=89';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-icon.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-footer.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=90';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-mobile-menu.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=87';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=89';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-overlay.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-modal-card.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=90';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=97';
     </script>
 </head>
 
@@ -419,10 +411,35 @@
                 </div>
                 <div class="header-controls">
                     <!-- Dynamic Theme & Appearance Controls -->
-                    <labs-appearance-controls>
-                        <a slot="before" href="#about" id="header-about-link" class="header-nav-link">
-                            <labs-button variant="secondary" size="small">About</labs-button>
-                        </a>
+                    <labs-appearance-controls leading-actions>
+                        <div slot="before" class="header-nav-actions">
+                            <a href="#about" id="header-about-link" class="header-nav-link">
+                                <labs-button variant="secondary" size="small" data-collapse="small">
+                                    <labs-icon slot="icon-left" name="info"></labs-icon>
+                                    <span>About</span>
+                                </labs-button>
+                            </a>
+                            <a href="/apps/" class="header-nav-link" aria-label="View all MindCubby apps">
+                                <labs-button variant="secondary" size="small" data-collapse="small">
+                                    <labs-icon slot="icon-left" name="apps"></labs-icon>
+                                    <span>All Apps</span>
+                                </labs-button>
+                            </a>
+                        </div>
+                        <div slot="overflow-actions">
+                            <a href="#about" class="header-nav-link">
+                                <labs-button variant="secondary-left" size="large" fullwidth>
+                                    <labs-icon slot="icon-left" name="info"></labs-icon>
+                                    About
+                                </labs-button>
+                            </a>
+                            <a href="/apps/" class="header-nav-link">
+                                <labs-button variant="secondary-left" size="large" fullwidth>
+                                    <labs-icon slot="icon-left" name="apps"></labs-icon>
+                                    All Apps
+                                </labs-button>
+                            </a>
+                        </div>
                     </labs-appearance-controls>
                 </div>
             </header>
@@ -444,9 +461,9 @@
 
             <!-- Section 4.1: Top Showcase Container (Etsy Grid Accordion + Video) -->
             <section id="top-showcase" style="width: 100%;">
-                <main style="display: flex; gap: 2rem; flex-wrap: wrap; align-items: flex-start;">
+                <main class="showcase-layout">
                     <!-- Products Grid (left ~2/3) -->
-                    <div style="flex: 2; min-width: 280px;">
+                    <div class="showcase-products">
                         <labs-grid id="etsy-product-grid" class="is-initializing">
 
                             <labs-product-card>
@@ -709,7 +726,7 @@
                     </div>
 
                     <!-- Video Container (right ~1/3) -->
-                    <div style="flex: 1; min-width: 280px; position: sticky; top: 2rem;">
+                    <div class="showcase-video">
                         <labs-product-card>
                             <div slot="video"
                                 style="width: 100%; aspect-ratio: 9/16; border-radius: 8px; overflow: hidden; display: flex; max-height: 75vh;">

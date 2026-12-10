@@ -10,14 +10,16 @@
  *
  * Attributes:
  * - `align`: "start" | "center" | "end" (default: "end")
+ * - `leading-actions`: reserve space for responsive actions in the `before` slot
  *
  * Slots:
  * - `before`: Optional leading action kept with the responsive controls
+ * - `overflow-actions`: Optional leading actions shown in the compact menu
  */
 
-import './labs-theme-button.js';
-import './labs-appearance-toggle.js';
-import './labs-button.js';
+import './labs-theme-button.js?v=88';
+import './labs-appearance-toggle.js?v=88';
+import './labs-button.js?v=89';
 import './labs-icon.js';
 import './labs-overlay.js';
 import './labs-modal-card.js';
@@ -85,6 +87,18 @@ template.innerHTML = `
       width: 100%;
     }
 
+    ::slotted([slot="overflow-actions"]) {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    ::slotted([slot="overflow-actions"]) > a {
+      display: block;
+      width: 100%;
+      text-decoration: none;
+    }
+
     ::slotted([slot="before"]) {
       display: inline-flex;
       align-items: center;
@@ -92,7 +106,7 @@ template.innerHTML = `
     }
 
     /* Intermediate container: show icon-only buttons inline */
-    @container (min-width: 120px) and (max-width: 419px) {
+    @container (min-width: 120px) {
       .overflow-trigger {
         display: none;
       }
@@ -108,8 +122,43 @@ template.innerHTML = `
         display: none;
       }
 
+      .inline-icons {
+        display: none;
+      }
+
       .inline-full {
         display: flex;
+      }
+    }
+
+    .controls-container.leading-actions .overflow-trigger {
+      display: inline-flex;
+    }
+
+    .controls-container.leading-actions slot[name="before"],
+    .controls-container.leading-actions .inline-icons,
+    .controls-container.leading-actions .inline-full {
+      display: none;
+    }
+
+    @container (min-width: 300px) {
+      .controls-container.leading-actions .overflow-trigger {
+        display: none;
+      }
+
+      .controls-container.leading-actions slot[name="before"],
+      .controls-container.leading-actions .inline-icons {
+        display: inline-flex;
+      }
+    }
+
+    @container (min-width: 520px) {
+      .controls-container.leading-actions .inline-icons {
+        display: none;
+      }
+
+      .controls-container.leading-actions .inline-full {
+        display: inline-flex;
       }
     }
   </style>
@@ -141,8 +190,9 @@ template.innerHTML = `
         <h2 class="modal-header-title">Settings</h2>
       </div>
       <div slot="content" class="modal-content">
-        <labs-theme-button size="small"></labs-theme-button>
-        <labs-appearance-toggle size="small"></labs-appearance-toggle>
+        <slot name="overflow-actions"></slot>
+        <labs-theme-button variant="secondary" size="large"></labs-theme-button>
+        <labs-appearance-toggle variant="secondary" size="large"></labs-appearance-toggle>
       </div>
     </labs-modal-card>
   </labs-overlay>
@@ -157,6 +207,8 @@ class LabsAppearanceControls extends HTMLElement {
     }
 
     connectedCallback() {
+        this.shadowRoot.querySelector('.controls-container')
+            .classList.toggle('leading-actions', this.hasAttribute('leading-actions'));
         this._menuBtn = this.shadowRoot.getElementById('menu-btn');
         this._overlay = this.shadowRoot.getElementById('settings-overlay');
 

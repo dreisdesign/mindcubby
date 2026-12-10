@@ -57,14 +57,36 @@ Use `labs-appearance-controls` as a single responsive unit. It progressively ren
 - icon-only theme/appearance controls from 120–419px
 - full-label controls at 420px and above
 
-Optional leading actions, such as an About link, belong in the `before` slot:
+Optional leading navigation actions belong in the `before` slot. Add `leading-actions` so the appearance controls keep the overflow state until the combined action group has enough room. Primary content actions remain filled, navigation actions use the outlined secondary variant, and theme/appearance controls remain visually subordinate utility controls:
 
 ```html
-<labs-appearance-controls>
-  <a slot="before" href="#about">
-    <labs-button variant="secondary" size="small">About</labs-button>
-  </a>
+<labs-appearance-controls leading-actions>
+  <div slot="before">
+    <a href="#about">
+      <labs-button variant="secondary" size="small">About</labs-button>
+    </a>
+    <a href="/apps/">
+      <labs-button variant="secondary" size="small">
+        <labs-icon slot="icon-left" name="apps"></labs-icon>
+        <span>All Apps</span>
+      </labs-button>
+    </a>
+  </div>
+  <div slot="overflow-actions">
+    <a href="#about">
+      <labs-button variant="secondary-left" size="large" fullwidth>
+        <labs-icon slot="icon-left" name="info"></labs-icon>
+        About
+      </labs-button>
+    </a>
+    <a href="/apps/">
+      <labs-button variant="secondary-left" size="large" fullwidth>
+        <labs-icon slot="icon-left" name="apps"></labs-icon>
+        All Apps
+      </labs-button>
+    </a>
+  </div>
 </labs-appearance-controls>
 ```
 
-The composed controls use the component-level `size="small"` support provided by `labs-theme-button` and `labs-appearance-toggle`.
+The `overflow-actions` slot mirrors the leading navigation actions inside the compact menu. Modal actions use the same secondary, large, full-width treatment. Interactive controls retain a 44×44px minimum target even when their visual labels collapse.

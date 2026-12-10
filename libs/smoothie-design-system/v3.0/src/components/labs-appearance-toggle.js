@@ -35,6 +35,10 @@ template.innerHTML = `
       box-sizing: border-box;
     }
 
+    :host([variant="secondary"]) button {
+      background: transparent;
+    }
+
     button:hover {
       background: var(--color-surface-container, #f5f5f5);
       border-color: var(--color-on-surface-variant, #999);
@@ -58,12 +62,21 @@ template.innerHTML = `
       font-size: inherit;
     }
 
+    :host([size="large"]) button {
+      height: 52px;
+      padding: 0.75em 1rem 0.75em calc(1rem - 2px);
+      font-size: 1.125rem;
+      line-height: 1.2;
+      min-height: 52px;
+    }
+
     .icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 1.2em;
-      height: 1.2em;
+      width: 1.25em;
+      min-width: 1.25em;
+      height: 1.25em;
       line-height: 1;
     }
 
@@ -74,18 +87,18 @@ template.innerHTML = `
     }
 
     :host([icon-only]) button {
-      width: 40px;
-      height: 40px;
-      min-width: 40px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
       padding: 0;
       border-radius: 50%;
       justify-content: center;
     }
 
     :host([size="small"][icon-only]) button {
-      width: 36px;
-      height: 36px;
-      min-width: 36px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
     }
 
     :host([icon-only]) .label {

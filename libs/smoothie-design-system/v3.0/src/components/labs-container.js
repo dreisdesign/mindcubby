@@ -11,8 +11,8 @@ template.innerHTML = `
       box-sizing: border-box;
       margin-left: auto;
       margin-right: auto;
-      padding-left: 2rem;
-      padding-right: 2rem;
+      padding-left: clamp(1rem, 2.5vw, 2rem);
+      padding-right: clamp(1rem, 2.5vw, 2rem);
       padding-top: var(--space-md, 16px);
       padding-bottom: var(--space-lg, 24px);
     }
@@ -46,16 +46,8 @@ template.innerHTML = `
     :host([bottom-pad]) {
       padding-bottom: 100px;
     }
-    @media (max-width: var(--container-mobile-breakpoint, 640px)) {
-      :host,
-      :host([small]),
-      :host([medium]),
-      :host([large]),
-      :host([fill]) {
-        max-width: 100vw;
-        padding-left: 1rem;
-        padding-right: 1rem;
-      }
+    :host([fill]) {
+      max-width: 100vw;
     }
   </style>
   <slot></slot>

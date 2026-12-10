@@ -156,12 +156,34 @@
                     <pre><code>&lt;script type="module" src="/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js"&gt;&lt;/script&gt;
 
 &lt;!-- Inside any header, toolbar, or flex slot --&gt;
-&lt;labs-appearance-controls&gt;
-  &lt;a slot="before" href="#about"&gt;
-    &lt;labs-button variant="secondary" size="small"&gt;About&lt;/labs-button&gt;
-  &lt;/a&gt;
+&lt;labs-appearance-controls leading-actions&gt;
+  &lt;div slot="before"&gt;
+    &lt;a href="#about"&gt;
+      &lt;labs-button variant="secondary" size="small"&gt;About&lt;/labs-button&gt;
+    &lt;/a&gt;
+    &lt;a href="/apps/"&gt;
+      &lt;labs-button variant="secondary" size="small"&gt;
+        &lt;labs-icon slot="icon-left" name="apps"&gt;&lt;/labs-icon&gt;
+        &lt;span&gt;All Apps&lt;/span&gt;
+      &lt;/labs-button&gt;
+    &lt;/a&gt;
+  &lt;/div&gt;
+  &lt;div slot="overflow-actions"&gt;
+    &lt;a href="#about"&gt;
+      &lt;labs-button variant="secondary-left" size="large" fullwidth&gt;
+        &lt;labs-icon slot="icon-left" name="info"&gt;&lt;/labs-icon&gt;
+        About
+      &lt;/labs-button&gt;
+    &lt;/a&gt;
+    &lt;a href="/apps/"&gt;
+      &lt;labs-button variant="secondary-left" size="large" fullwidth&gt;
+        &lt;labs-icon slot="icon-left" name="apps"&gt;&lt;/labs-icon&gt;
+        All Apps
+      &lt;/labs-button&gt;
+    &lt;/a&gt;
+  &lt;/div&gt;
 &lt;/labs-appearance-controls&gt;</code></pre>
-                    <p>The optional <code>before</code> slot keeps leading navigation actions in the same measured control group. Theme and appearance controls use their component-level small size.</p>
+                    <p>The optional <code>before</code> slot keeps leading navigation actions in the same measured control group. Mirror them through <code>overflow-actions</code> so the compact menu includes every action. Add <code>leading-actions</code> when the extras are present so the component preserves the overflow state until the combined group fits. Every interactive state retains a 44×44px minimum target.</p>
                 </div>
             </labs-card>
         </div>

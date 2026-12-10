@@ -4,7 +4,7 @@ template.innerHTML = `
   <style>
     :host {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(var(--labs-grid-min-width, 280px), 100%), 1fr));
       grid-auto-flow: dense;
       gap: var(--space-lg, 24px);
       width: 100%;
@@ -26,7 +26,7 @@ template.innerHTML = `
       grid-template-columns: repeat(4, 1fr);
     }
     :host([columns="auto"]) {
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(var(--labs-grid-min-width, 280px), 100%), 1fr));
     }
     :host([compact]) {
       gap: var(--space-md, 16px);
@@ -34,7 +34,7 @@ template.innerHTML = `
     :host([loose]) {
       gap: var(--space-xl, 32px);
     }
-    @media (max-width: var(--container-mobile-breakpoint, 640px)) {
+    @media (max-width: 640px) {
       :host([columns="2"]),
       :host([columns="3"]),
       :host([columns="4"]) {

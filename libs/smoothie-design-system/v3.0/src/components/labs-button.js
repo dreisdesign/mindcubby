@@ -125,6 +125,7 @@ class LabsButton extends HTMLElement {
           --button-font: var(--font-weight-button, 600) var(--font-size-button-large, 1.125rem)/var(--line-height-button, 1.2) var(--font-family-base, system-ui, sans-serif);
           --button-radius: 10px;
           --button-shadow: 0 6px 18px rgba(0,0,0,0.08);
+          --button-min-height: 52px;
         }
   /* Pill shape support: set a very large radius when 'pill' attribute present */
         :host([pill]) {
@@ -151,7 +152,7 @@ class LabsButton extends HTMLElement {
           box-shadow: var(--button-shadow, 0 1px 2px rgba(0,0,0,0.04));
           outline: none;
           min-width: fit-content;
-          min-height: 2.5em;
+          min-height: var(--button-min-height, 44px);
         }
         /* Gap already applied globally above; no need for conditional */
         /* Icons will have 0.75em spacing by default */
@@ -230,8 +231,8 @@ class LabsButton extends HTMLElement {
        color: var(--color-on-surface, #333);
           border: none;
           padding: var(--button-icon-padding, 0.5em);
-          min-width: fit-content;
-          min-height: 2.5em;
+          min-width: 44px;
+          min-height: 44px;
           width: 2.5em;
           height: 2.5em;
           border-radius: var(--radius-full, 9999px);
