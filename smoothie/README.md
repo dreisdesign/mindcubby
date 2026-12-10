@@ -66,7 +66,7 @@ Optional leading navigation actions belong in the `before` slot. Add `leading-ac
       <labs-button variant="secondary" size="small">About</labs-button>
     </a>
     <a href="#apps">
-      <labs-button variant="secondary" size="small">
+      <labs-button variant="secondary" size="small" data-collapse="small">
         <labs-icon slot="icon-left" name="apps"></labs-icon>
         <span>Apps</span>
       </labs-button>

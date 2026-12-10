@@ -300,7 +300,7 @@ class LabsButton extends HTMLElement {
           :host([data-collapse~="small"]) button {
             padding-left: 0.5rem;
             padding-right: 0.5rem;
-            min-width: fit-content;
+            min-width: 44px;
             width: auto;
           }
         }
