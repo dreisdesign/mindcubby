@@ -28,6 +28,10 @@
             scrollbar-gutter: stable;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         .mindcubby-logo-link {
             display: flex;
             align-items: center;
@@ -80,14 +84,16 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 0.75rem;
-            flex: 0 1 clamp(44px, 35vw, 424px);
-            width: clamp(44px, 35vw, 424px);
+            gap: 0.5rem;
+            flex: 1 1 0;
+            width: auto;
             min-width: 44px;
+            margin-left: auto;
         }
 
         .site-header-row {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
@@ -97,8 +103,8 @@
         .site-brand {
             display: flex;
             align-items: center;
-            flex: 1 1 auto;
-            min-width: 0;
+            flex: 0 0 auto;
+            min-width: min-content;
             gap: 1rem;
         }
 
@@ -109,6 +115,19 @@
         }
 
         .nav-btn-link {
+            text-decoration: none;
+        }
+
+        .header-nav-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 0 0 auto;
+        }
+
+        .header-overflow-actions,
+        .header-overflow-actions a {
+            width: 100%;
             text-decoration: none;
         }
 
@@ -162,20 +181,6 @@
             }
         }
 
-        @media (min-width: 1024px) {
-            .header-controls {
-                flex-basis: 424px;
-                width: 424px;
-            }
-        }
-
-        @media (max-width: 500px) {
-            .header-controls {
-                flex-basis: 44px;
-                width: 44px;
-            }
-        }
-
         @media (max-width: 380px) {
             .mindcubby-logo {
                 width: 42px;
@@ -213,14 +218,14 @@
     <script type="module">
         import '/libs/smoothie-design-system/v3.0/src/components/labs-footer-layout.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-header.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-container.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-grid.js?v=87';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-button.js?v=89';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-container.js?v=89';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-grid.js?v=89';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-icon.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-product-card.js?v=90';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-overlay.js?v=87';
         import '/libs/smoothie-design-system/v3.0/src/components/labs-modal-card.js?v=87';
-        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=90';
+        import '/libs/smoothie-design-system/v3.0/src/components/labs-appearance-controls.js?v=98';
     </script>
 </head>
 
@@ -247,7 +252,32 @@
 
                 <div class="header-controls">
                     <!-- Dynamic Theme & Appearance Controls -->
-                    <labs-appearance-controls></labs-appearance-controls>
+                    <labs-appearance-controls leading-actions>
+                        <div slot="before" class="header-nav-actions">
+                            <a href="/#about" class="nav-btn-link">
+                                <labs-button variant="secondary" size="small" data-collapse="small">
+                                    <span>About</span>
+                                </labs-button>
+                            </a>
+                            <a href="#3d-apps" id="header-apps-link" class="nav-btn-link" aria-label="View MindCubby apps">
+                                <labs-button variant="secondary" size="small" data-collapse="small">
+                                    <labs-icon slot="icon-left" name="apps"></labs-icon>
+                                    <span>Apps</span>
+                                </labs-button>
+                            </a>
+                        </div>
+                        <div slot="overflow-actions" class="header-overflow-actions">
+                            <a href="/#about" class="nav-btn-link">
+                                <labs-button variant="secondary-left" size="large" fullwidth>About</labs-button>
+                            </a>
+                            <a href="#3d-apps" class="nav-btn-link">
+                                <labs-button variant="secondary-left" size="large" fullwidth>
+                                    <labs-icon slot="icon-left" name="apps"></labs-icon>
+                                    Apps
+                                </labs-button>
+                            </a>
+                        </div>
+                    </labs-appearance-controls>
                 </div>
             </header>
         </labs-container>
@@ -398,7 +428,7 @@
 
             <!-- Footer -->
             <div class="footer-note">
-                © 2026 MindCubby. Built with the <a href="/smoothie/" class="footer-link">Smoothie Design System</a>.
+                © 2026 MindCubby. Built with the <a href="/smoothie/" class="footer-link">MindCubby Smoothie Design System</a>.
             </div>
         </labs-container>
     </labs-footer-layout>

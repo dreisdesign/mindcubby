@@ -65,24 +65,23 @@ Optional leading navigation actions belong in the `before` slot. Add `leading-ac
     <a href="#about">
       <labs-button variant="secondary" size="small">About</labs-button>
     </a>
-    <a href="/apps/">
+    <a href="#apps">
       <labs-button variant="secondary" size="small">
         <labs-icon slot="icon-left" name="apps"></labs-icon>
-        <span>All Apps</span>
+        <span>Apps</span>
       </labs-button>
     </a>
   </div>
   <div slot="overflow-actions">
     <a href="#about">
       <labs-button variant="secondary-left" size="large" fullwidth>
-        <labs-icon slot="icon-left" name="info"></labs-icon>
         About
       </labs-button>
     </a>
-    <a href="/apps/">
+    <a href="#apps">
       <labs-button variant="secondary-left" size="large" fullwidth>
         <labs-icon slot="icon-left" name="apps"></labs-icon>
-        All Apps
+        Apps
       </labs-button>
     </a>
   </div>

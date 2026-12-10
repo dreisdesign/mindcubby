@@ -421,28 +421,26 @@
                         <div slot="before" class="header-nav-actions">
                             <a href="#about" id="header-about-link" class="header-nav-link">
                                 <labs-button variant="secondary" size="small" data-collapse="small">
-                                    <labs-icon slot="icon-left" name="info"></labs-icon>
                                     <span>About</span>
                                 </labs-button>
                             </a>
-                            <a href="/apps/" class="header-nav-link" aria-label="View all MindCubby apps">
+                            <a href="#featured-3d-apps" id="header-apps-link" class="header-nav-link" aria-label="View MindCubby apps">
                                 <labs-button variant="secondary" size="small" data-collapse="small">
                                     <labs-icon slot="icon-left" name="apps"></labs-icon>
-                                    <span>All Apps</span>
+                                    <span>Apps</span>
                                 </labs-button>
                             </a>
                         </div>
                         <div slot="overflow-actions" class="header-overflow-actions">
                             <a href="#about" class="header-nav-link">
                                 <labs-button variant="secondary-left" size="large" fullwidth>
-                                    <labs-icon slot="icon-left" name="info"></labs-icon>
                                     About
                                 </labs-button>
                             </a>
-                            <a href="/apps/" class="header-nav-link">
+                            <a href="#featured-3d-apps" class="header-nav-link">
                                 <labs-button variant="secondary-left" size="large" fullwidth>
                                     <labs-icon slot="icon-left" name="apps"></labs-icon>
-                                    All Apps
+                                    Apps
                                 </labs-button>
                             </a>
                         </div>
@@ -747,7 +745,7 @@
                 </main>
             </section>
 
-            <!-- Section 4.3: Featured 3D Apps Section & "All Apps" CTA -->
+            <!-- Section 4.3: Featured 3D Apps Section & Apps CTA -->
             <section id="featured-3d-apps" class="page-section">
                 <h2 class="section-title">Featured 3D Apps</h2>
 
@@ -795,12 +793,12 @@
                     </labs-product-card>
                 </labs-grid>
 
-                <!-- Centered "All Apps" CTA Button -->
+                <!-- Centered apps catalog CTA -->
                 <div style="display: flex; justify-content: center; margin-top: var(--space-lg);">
                     <a href="/apps/" style="text-decoration: none;">
                         <labs-button variant="primary" size="large">
                             <labs-icon slot="icon-left" name="apps"></labs-icon>
-                            All Apps & Tools
+                            Apps & Tools
                             <labs-icon slot="icon-right" name="keyboard_arrow_right"></labs-icon>
                         </labs-button>
                     </a>
@@ -811,7 +809,7 @@
             <div
                 style="text-align: center; margin-top: 3.5rem; margin-bottom: 1.5rem; font-size: 0.875rem; color: var(--color-on-surface-variant);">
                 © 2026 MindCubby. Built with the <a href="/smoothie/"
-                    style="color: var(--color-primary); text-decoration: underline;">Smoothie Design System</a>.
+                    style="color: var(--color-primary); text-decoration: underline;">MindCubby Smoothie Design System</a>.
             </div>
         </labs-container>
     </labs-footer-layout>
@@ -897,6 +895,18 @@
                     e.preventDefault();
                     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     history.pushState(null, null, '#about');
+                }
+            });
+        }
+
+        const appsLink = document.getElementById('header-apps-link');
+        if (appsLink) {
+            appsLink.addEventListener('click', (e) => {
+                const target = document.getElementById('featured-3d-apps');
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    history.pushState(null, null, '#featured-3d-apps');
                 }
             });
         }
