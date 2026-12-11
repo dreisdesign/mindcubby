@@ -111,7 +111,7 @@ Grabber validates that the uploaded 3MF contains supported OrcaSlicer/ElegooSlic
 ### Architecture
 - **Frontend Only** – No server required
 - **Vanilla JavaScript** – No build framework
-- **JSZip** – Reads 3MF archives and creates optional ZIP exports
+- **JSZip 3.10.1** – Pinned, locally hosted build for reading 3MF archives and creating optional ZIP exports
 - **Browser File APIs** – Local `File` and `ArrayBuffer` handling
 - **Parser-Specific Extraction** – Structured JSON and XML metadata plus 3MF model geometry
 

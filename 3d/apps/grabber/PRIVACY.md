@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last Updated:** December 9, 2026
+**Last Updated:** December 11, 2026
 
 ## Overview
 
@@ -101,7 +101,7 @@ These are normal browser functions and fall under your browser's privacy control
 
 ### What We Do
 - ✅ Serve the app over HTTPS (enforced by GitHub Pages)
-- ✅ Use a single external library, JSZip, loaded from cdnjs for archive handling
+- ✅ Use a pinned, locally hosted JSZip 3.10.1 build for archive handling
 - ✅ Process all data locally (eliminating transmission risks)
 - ✅ Validate file types (only accept `.3mf` files)
 
@@ -134,7 +134,7 @@ You have the right to know what happens to your data. This document provides com
 Grabber does not share uploaded file contents or generated guides with third parties for processing. The exceptions are:
 
 - **GitHub Pages** (hosting provider) may see that you accessed the app, but cannot see your 3MF or processed data
-- **cdnjs** serves the JSZip library used to read 3MF archives; it receives a normal asset request but no uploaded file contents or generated print settings
+- **JSZip 3.10.1** is served locally from the MindCubby site. No third-party JavaScript CDN receives requests from Grabber.
 
 ---
 

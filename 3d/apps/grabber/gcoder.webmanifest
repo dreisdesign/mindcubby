@@ -1,7 +1,7 @@
 {
     "name": "Grabber - 3MF Print Setup Inspector",
     "short_name": "Grabber",
-    "description": "Inspect 3MF print setups and create portable setup guides",
+    "description": "Turn 3MF projects into setup summaries for troubleshooting, refinement, and sharing",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",

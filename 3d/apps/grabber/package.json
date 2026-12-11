@@ -1,7 +1,7 @@
 {
   "name": "gcoder",
   "version": "1.0.0",
-  "description": "Inspect and export structured 3MF print setups in the browser",
+  "description": "Turn 3MF projects into readable setup summaries for troubleshooting, refinement, and sharing",
   "main": "script.js",
   "scripts": {
     "test": "node --test tests/*.test.cjs"
@@ -11,5 +11,8 @@
   "license": "ISC",
   "devDependencies": {
     "playwright": "^1.62.1"
+  },
+  "dependencies": {
+    "jszip": "3.10.1"
   }
 }

@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wrapped the results actions, processed timestamp, and long restored filenames on phone widths so GCODER no longer overflows the viewport after loading a file.
 
 ### Changed
+- Updated the public tagline and footer to reflect 3MF troubleshooting/refinement workflows and direct visitors to MindCubby instead of the GitHub repository.
+- Replaced the cdnjs JSZip request with a pinned, locally hosted 3.10.1 build and retained its license alongside the vendored runtime.
 - Removed standalone sliced-toolpath input and its compatibility summary because that output cannot reliably prove the absence of object names, per-STL overrides, or height-range modifiers. Grabber now accepts structured 3MF projects only.
 - Moved the public app route from `/3d/apps/gcoder/` to `/3d/apps/grabber/`, while retaining a browser compatibility page at the old route and preserving technical identifiers and localStorage keys.
 - Simplified download button labels to the standard format names **JSON**, **CSV**, **Markdown**, and **ZIP**.
