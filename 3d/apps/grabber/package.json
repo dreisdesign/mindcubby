@@ -1,7 +1,7 @@
 {
   "name": "gcoder",
   "version": "1.0.0",
-  "description": "Turn 3MF projects into readable setup summaries for troubleshooting, refinement, and sharing",
+  "description": "Grab all 3MF print settings into plain text",
   "main": "script.js",
   "scripts": {
     "test": "node --test tests/*.test.cjs"

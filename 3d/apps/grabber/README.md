@@ -1,8 +1,8 @@
 # Grabber
 
-**Inspect, Explain, and Export 3MF Print Setups**
+**Grabs All Your 3MF Print Settings**
 
-A local-first, browser-based tool that turns OrcaSlicer/ElegooSlicer 3MF projects into portable setup summaries: STL relationships, per-object settings, height-range modifiers, profile modifications, and project settings.
+Per-STL object overrides, height-range modifiers, profile changes, and global settings into plain text—so you can troubleshoot failed prints or fine-tune successful ones. Works with .3MF files from Bambu Studio, ElegooSlicer, and OrcaSlicer.
 
 🔗 **Live App:** https://mindcubby.com/3d/apps/grabber/
 
@@ -29,7 +29,7 @@ A local-first, browser-based tool that turns OrcaSlicer/ElegooSlicer 3MF project
 
 ## Extracted 3MF Information
 
-For compatible OrcaSlicer/ElegooSlicer projects, Grabber extracts and formats:
+For compatible Bambu Studio, ElegooSlicer, and OrcaSlicer projects, Grabber extracts and formats:
 
 - **STL/Object Mapping** – Source filenames, object names, plates, and range associations
 - **Object Settings** – Values assigned specifically to an object
@@ -45,7 +45,7 @@ The 3MF stores which profile values changed and their current values. It does **
 ## How to Use
 
 1. **Visit** https://mindcubby.com/3d/apps/grabber/
-2. **Choose a file** – Select a `.3mf` project exported from OrcaSlicer or ElegooSlicer
+2. **Choose a file** – Select a `.3mf` project exported from Bambu Studio, ElegooSlicer, or OrcaSlicer
 3. **Review the summary** – Inspect STL files, object assignments/overrides, height-range modifiers, profile modifications, and global settings
 4. **Choose a download format:**
    - **JSON** – Download structured settings with source format, object data, mapping notes, and global hierarchy
@@ -58,7 +58,7 @@ The 3MF stores which profile values changed and their current values. It does **
 
 ## 3MF Hierarchy Summary
 
-Grabber can turn OrcaSlicer/ElegooSlicer 3MF project metadata into a concise hierarchy for raw STL files.
+Grabber can turn Bambu Studio, ElegooSlicer, and OrcaSlicer 3MF project metadata into a concise hierarchy for raw STL files.
 
 After a compatible `.3mf` is loaded, Grabber shows one summary in this order:
 
@@ -100,9 +100,9 @@ Current route and stable data identifiers:
 
 ## Supported Input Formats
 
-- **OrcaSlicer/ElegooSlicer `.3mf`** – Structured support for STL names, per-object settings, profile modifications, and height-range modifiers
+- **Bambu Studio / ElegooSlicer / OrcaSlicer `.3mf`** – Structured support for STL names, per-object settings, profile modifications, and height-range modifiers
 
-Grabber validates that the uploaded 3MF contains supported OrcaSlicer/ElegooSlicer project metadata before parsing it.
+Grabber validates that the uploaded 3MF contains supported Bambu Studio, ElegooSlicer, or OrcaSlicer project metadata before parsing it.
 
 ---
 
@@ -116,7 +116,7 @@ Grabber validates that the uploaded 3MF contains supported OrcaSlicer/ElegooSlic
 - **Parser-Specific Extraction** – Structured JSON and XML metadata plus 3MF model geometry
 
 ### How It Works
-1. The user selects an OrcaSlicer/ElegooSlicer `.3mf` project
+1. The user selects a Bambu Studio, ElegooSlicer, or OrcaSlicer `.3mf` project
 2. The browser reads the file locally
 3. Grabber reads the 3MF project, model, and range metadata
 4. 3MF relationships are mapped through object IDs, component links, and physical mesh height
@@ -141,7 +141,7 @@ For complete per-object reconstruction, use the source `.3mf`. Grabber maps each
 - Fuzzy skin and seam position settings are applied per-object
 - Thickness calculations never override object-level settings
 
-This is especially useful when working with **OrcaSlicer's model-specific settings**.
+This is especially useful when working with **Bambu Studio, ElegooSlicer, and OrcaSlicer model-specific settings**.
 
 ### Structured Exports and Persistence
 
