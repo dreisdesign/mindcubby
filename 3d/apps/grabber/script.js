@@ -1167,7 +1167,12 @@ document.addEventListener('DOMContentLoaded', () => {
             ['Slicer', [guide.slicer, guide.orcaVersion].filter(Boolean).join(' / ')],
             ['Printer', guide.printer],
             ['Layer height', guide.layerHeight ? `${guide.layerHeight} mm` : ''],
-            ['Filament', [guide.filament, guide.filamentProfile].filter(Boolean).join(' — ')],
+            ...(guide.filamentSlots?.length
+                ? guide.filamentSlots.map(slot => [
+                    `${slot.kind} ${slot.index}`,
+                    slot.name || '',
+                ])
+                : [['Filament', [guide.filament, guide.filamentProfile].filter(Boolean).join(' — ')]]),
         ].filter(([, value]) => value);
 
         const renderObjectHTML = object => {
@@ -1258,9 +1263,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return `
             <section class="structured-summary">
-                ${projectFacts.length > 0
-                    ? `<p class="summary-context">${projectFacts.map(([label, value]) => `<strong>${safe(label)}:</strong> ${safe(value)}`).join(' <span aria-hidden="true">|</span> ')}</p>`
-                    : ''}
+                ${projectFacts.length > 0 ? `
+                    <section class="project-summary">
+                        <h3>Project Details</h3>
+                        <table class="settings-table project-summary-table">
+                            <tbody>
+                                ${projectFacts.map(([label, value]) => `
+                                    <tr>
+                                        <th scope="row">${safe(label)}</th>
+                                        <td>${safe(value)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </section>
+                ` : ''}
                 ${plateSections}
                 ${profileOverrideGroups.length > 0 ? `
                     <section class="profile-overrides">
