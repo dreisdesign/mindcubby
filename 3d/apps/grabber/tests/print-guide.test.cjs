@@ -471,6 +471,10 @@ test('uses filament names and colours for single-extruder multi-material slots',
         guideApi.formatValue('fan_max_speed', '100,100,100', guide.filamentSlots),
         'Filament 1 · Elegoo PLA Basic: 100%; Filament 2 · Elegoo PLA Matte: 100%; Filament 3 · Elegoo PLA Matte: 100%'
     );
+    assert.equal(
+        guideApi.formatValue('extruder', '2', guide.filamentSlots),
+        'Filament 2 · Elegoo PLA Matte'
+    );
 });
 
 test('uses extruder labels for true multi-extruder hardware', () => {

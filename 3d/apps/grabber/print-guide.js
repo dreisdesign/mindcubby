@@ -914,7 +914,13 @@
                 .join('; ');
         }
 
-        if (key === 'extruder' && Number.isInteger(numeric)) return `Extruder ${numeric}`;
+        if (key === 'extruder' && Number.isInteger(numeric)) {
+            const slot = slots[numeric - 1];
+            if (slot) {
+                return `${slot.kind} ${slot.index}${slot.name ? ` · ${slot.name}` : ''}`;
+            }
+            return `Extruder ${numeric}`;
+        }
         if (BOOLEAN_SETTING_KEYS.has(key) && (normalized === '0' || normalized === '1')) {
             return normalized === '1' ? 'Enabled' : 'Disabled';
         }
@@ -1174,7 +1180,7 @@
                 `<summary>${globalEntries.length} settings</summary>`,
                 ''
             );
-            globalEntries.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
+            globalEntries.forEach(entry => lines.push(markdownSetting(entry)));
             lines.push('', '</details>');
         }
 

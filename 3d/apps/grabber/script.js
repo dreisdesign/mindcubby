@@ -998,7 +998,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return specs;
     }
 
-    function renderSettingTable(entries, emptyText = 'No settings.') {
+    function renderSettingTable(entries, emptyText = 'No settings.', useFilamentSlots = true) {
         if (!entries || entries.length === 0) {
             return `<p class="settings-empty">${escapeHtml(emptyText)}</p>`;
         }
@@ -1022,7 +1022,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             <td>${formatTableValue(
                                 entry.key,
                                 entry.value,
-                                currentSpecs?.print_guide?.filamentSlots || []
+                                useFilamentSlots
+                                    ? currentSpecs?.print_guide?.filamentSlots || []
+                                    : []
                             )}</td>
                         </tr>
                     `).join('')}
@@ -1279,7 +1281,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ` : ''}
                 <details class="global-settings">
                     <summary>Global Settings <span>${safe(globalEntries.length)} entries</span></summary>
-                    ${renderSettingTable(globalEntries, 'No global settings found.')}
+                    ${renderSettingTable(globalEntries, 'No global settings found.', false)}
                 </details>
                 ${warningsHTML}
             </section>

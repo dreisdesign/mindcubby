@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wrapped the results actions, processed timestamp, and long restored filenames on phone widths so GCODER no longer overflows the viewport after loading a file.
 
 ### Changed
+- Resolved scalar per-object, assembly-instance, and height-range Extruder values to their Filament or physical Extruder profile names outside the raw Global Settings section.
 - Grouped per-filament printer/profile settings into a matrix with filament columns and separate First Layer / Other Layers rows; the matrix scrolls locally on narrow screens.
 - Labeled indexed print settings with their actual filament profile when the 3MF represents a single-extruder multi-material project, and with Extruder labels for true multi-extruder projects.
 - Added explicit Extruder 1/2/3 labels and units for indexed profile values in the on-screen and Markdown views, while retaining raw values in JSON and CSV exports.

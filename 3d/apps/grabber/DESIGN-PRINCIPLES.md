@@ -8,6 +8,7 @@ Grabber's readable summary should mirror the slicer's conceptual organization:
 - Separate assembly/object settings from individual STL-instance overrides.
 - Group indexed material settings by Filament or physical Extruder.
 - Align First Layer and Other Layers values as sibling rows.
+- Resolve scalar per-object `extruder` values to the corresponding Filament/Extruder profile outside the raw Global Settings table.
 - Retain readable labels while keeping exact technical keys available.
 - Preserve raw values in JSON/CSV even when the UI uses friendlier labels.
 
