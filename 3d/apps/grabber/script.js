@@ -1,3 +1,58 @@
+const INDEXED_VALUE_KEYS = new Set([
+    'additional_cooling_fan_speed',
+    'dont_slow_down_outer_wall',
+    'fan_max_speed',
+    'fan_min_speed',
+    'nozzle_temperature',
+    'slow_down_for_layer_cooling',
+]);
+
+function escapeTableHtml(text) {
+    return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function formatTableValue(key, value, filamentSlots = []) {
+    if (INDEXED_VALUE_KEYS.has(key)) {
+        const items = Array.isArray(value)
+            ? value
+            : typeof value === 'string' && value.includes(',')
+                ? value.split(',').map(item => item.trim())
+                : null;
+        if (items?.length >= 2) {
+            return items
+                .map((item, index) => {
+                    const slot = filamentSlots[index];
+                    const label = slot
+                        ? `${slot.kind} ${slot.index}${slot.name ? ` · ${slot.name}` : ''}`
+                        : `Extruder ${index + 1}`;
+                    let display = String(item);
+                    if (key === 'dont_slow_down_outer_wall' || key === 'slow_down_for_layer_cooling') {
+                        display = item === '1' ? 'Enabled' : item === '0' ? 'Disabled' : display;
+                    } else if (key === 'additional_cooling_fan_speed'
+                        || key === 'fan_max_speed'
+                        || key === 'fan_min_speed') {
+                        display = `${display}%`;
+                    } else if (key === 'nozzle_temperature') {
+                        display = `${display} °C`;
+                    }
+                    return `<div><strong>${escapeTableHtml(label)}:</strong> ${escapeTableHtml(display)}</div>`;
+                })
+                .join('');
+        }
+    }
+    const api = window.GCODERPrintGuide;
+    return escapeTableHtml(
+        api?.formatValue
+            ? api.formatValue(key, value, filamentSlots)
+            : formatSettingValue(value)
+    );
+}
+
 // Helper function to format setting values (handle arrays with context)
 // usedExtruders parameter filters array values to only used indices
 function formatSettingValue(value, usedExtruders = null) {
@@ -214,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (
                     specs.source_format !== '3mf'
-                    || specs.print_guide?.version !== 5
+                    || specs.print_guide?.version !== 6
                 ) {
                     clearSession();
                     statusMessage.textContent = 'Grabber updated its 3MF summary. Select the 3MF again to rebuild the summary.';
@@ -337,7 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         if (!contents.configContent && !contents.modelSettingsContent && !contents.layerRangesContent) {
-            throw new Error('No supported OrcaSlicer/ElegooSlicer project metadata was found in this 3MF.');
+            throw new Error('No supported Bambu Studio, ElegooSlicer, or OrcaSlicer project metadata was found in this 3MF.');
         }
 
         return contents;
@@ -460,36 +515,61 @@ document.addEventListener('DOMContentLoaded', () => {
         const rows = [];
 
         if (currentSpecs.print_guide) {
-            rows.push({ type: 'section_header', label: 'STL Files' });
-            for (const object of currentSpecs.print_guide.objects || []) {
-                for (const sourceFile of object.sourceFiles || []) {
-                    rows.push({ type: 'setting', key: 'stl_file', value: sourceFile, section: 'STL Files' });
-                }
-            }
+            const guideObjects = currentSpecs.print_guide.objects || [];
+            const plateNames = guideObjects
+                .flatMap(object => object.plates?.length ? object.plates : ['Project'])
+                .filter((name, index, all) => all.indexOf(name) === index);
 
-            for (const object of currentSpecs.print_guide.objects || []) {
-                rows.push({ type: 'section_header', label: `Object: ${object.name}` });
-                rows.push({ type: 'subcategory_header', label: 'Object Overrides' });
-                for (const entry of object.baseOverrides || []) {
-                    rows.push({
-                        type: 'setting',
-                        key: entry.key,
-                        value: formatSettingValue(entry.value, currentSpecs.usedExtruders),
-                        section: `${object.name}: Object Overrides`,
-                    });
-                }
+            for (const plateName of plateNames) {
+                const plateObjects = guideObjects.filter(object =>
+                    plateName === 'Project'
+                        ? !object.plates?.length
+                        : object.plates?.includes(plateName)
+                );
+                rows.push({ type: 'section_header', label: plateName === 'Project' ? 'Project Objects' : `Plate: ${plateName}` });
 
-                rows.push({ type: 'subcategory_header', label: 'Object Height Range Modifiers' });
-                for (const range of object.ranges || []) {
-                    const rangeLabel = `${Number(range.minZ).toFixed(2)}–${Number(range.maxZ).toFixed(2)}mm`;
-                    rows.push({ type: 'range_header', label: rangeLabel });
-                    for (const entry of range.changes || []) {
+                for (const object of plateObjects) {
+                    rows.push({ type: 'section_header', label: `Object: ${object.name}` });
+                    rows.push({ type: 'subcategory_header', label: 'Object Overrides' });
+                    for (const entry of object.baseOverrides || []) {
                         rows.push({
                             type: 'setting',
                             key: entry.key,
                             value: formatSettingValue(entry.value, currentSpecs.usedExtruders),
-                            section: `${object.name}: ${rangeLabel}`,
+                            section: `${plateName}: ${object.name}: Object Overrides`,
                         });
+                    }
+
+                    if (object.partOverrides?.length) {
+                        rows.push({ type: 'subcategory_header', label: 'Assembly / STL Instance Overrides' });
+                        for (const part of object.partOverrides) {
+                            rows.push({
+                                type: 'range_header',
+                                label: `Instance ${part.instance}${part.sourceFile ? ` — ${part.sourceFile}` : ''}`,
+                            });
+                            for (const entry of part.settings || []) {
+                                rows.push({
+                                    type: 'setting',
+                                    key: entry.key,
+                                    value: formatSettingValue(entry.value, currentSpecs.usedExtruders),
+                                    section: `${plateName}: ${object.name}: Assembly / STL Instance Overrides`,
+                                });
+                            }
+                        }
+                    }
+
+                    rows.push({ type: 'subcategory_header', label: 'Object Height Range Modifiers' });
+                    for (const range of object.ranges || []) {
+                        const rangeLabel = `${Number(range.minZ).toFixed(2)}–${Number(range.maxZ).toFixed(2)}mm`;
+                        rows.push({ type: 'range_header', label: rangeLabel });
+                        for (const entry of range.changes || []) {
+                            rows.push({
+                                type: 'setting',
+                                key: entry.key,
+                                value: formatSettingValue(entry.value, currentSpecs.usedExtruders),
+                                section: `${plateName}: ${object.name}: ${rangeLabel}`,
+                            });
+                        }
                     }
                 }
             }
@@ -500,11 +580,15 @@ document.addEventListener('DOMContentLoaded', () => {
             for (const group of currentSpecs.print_guide.profileOverrides || []) {
                 if (!group.settings?.length) continue;
                 rows.push({ type: 'section_header', label: `${group.label} Profile Modifications` });
-                for (const entry of group.settings) {
+                const displayEntries = indexedProfileEntries(
+                    group.settings,
+                    currentSpecs.hierarchy?.global_settings || {}
+                );
+                for (const entry of displayEntries) {
                     rows.push({
                         type: 'setting',
                         key: entry.key,
-                        value: formatSettingValue(entry.value, currentSpecs.usedExtruders),
+                        value: entry.value,
                         section: `${group.label} Profile Modifications`,
                     });
                 }
@@ -615,6 +699,15 @@ document.addEventListener('DOMContentLoaded', () => {
             object_overrides: Object.fromEntries(
                 (object.baseOverrides || []).map(entry => [entry.key, entry.value])
             ),
+            assembly_stl_instance_overrides: (object.partOverrides || []).map(part => ({
+                instance: part.instance,
+                part_id: part.id,
+                name: part.name,
+                source_file: part.sourceFile,
+                settings: Object.fromEntries(
+                    (part.settings || []).map(entry => [entry.key, entry.value])
+                ),
+            })),
             height_range_modifiers: (object.ranges || []).map(range => ({
                 min_z: range.minZ,
                 max_z: range.maxZ,
@@ -660,6 +753,38 @@ document.addEventListener('DOMContentLoaded', () => {
             settings: range.merged_effective || {},
         }));
 
+        const plateNames = (currentSpecs.print_guide?.objects || [])
+            .flatMap(object => object.plates?.length ? object.plates : [])
+            .filter((name, index, all) => all.indexOf(name) === index);
+        const plates = plateNames.map(name => ({
+            name,
+            objects: (currentSpecs.print_guide?.objects || [])
+                .filter(object => object.plates?.includes(name))
+                .map(object => ({
+                    name: object.name,
+                    source_files: object.sourceFiles || [],
+                    object_overrides: Object.fromEntries(
+                        (object.baseOverrides || []).map(entry => [entry.key, entry.value])
+                    ),
+                    assembly_stl_instance_overrides: (object.partOverrides || []).map(part => ({
+                        instance: part.instance,
+                        part_id: part.id,
+                        name: part.name,
+                        source_file: part.sourceFile,
+                        settings: Object.fromEntries(
+                            (part.settings || []).map(entry => [entry.key, entry.value])
+                        ),
+                    })),
+                    height_range_modifiers: (object.ranges || []).map(range => ({
+                        min_z: range.minZ,
+                        max_z: range.maxZ,
+                        settings: Object.fromEntries(
+                            (range.changes || []).map(entry => [entry.key, entry.value])
+                        ),
+                    })),
+                })),
+        }));
+
         return {
             file: currentFileName,
             source_format: '3mf',
@@ -667,6 +792,7 @@ document.addEventListener('DOMContentLoaded', () => {
             slicer: currentSpecs.slicer || 'Unknown',
             printer: currentSpecs.printer_model || 'Unknown',
             objects: exportObjectSummaries(),
+            plates,
             profile_overrides: exportProfileOverrides(),
             mapping_warnings: currentSpecs.print_guide?.warnings || [],
             hierarchy: {
@@ -893,12 +1019,131 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <span>${escapeHtml(api.settingLabel(entry.key))}</span>
                                 <code>${escapeHtml(entry.key)}</code>
                             </td>
-                            <td>${escapeHtml(api.formatValue(entry.key, entry.value))}</td>
+                            <td>${formatTableValue(
+                                entry.key,
+                                entry.value,
+                                currentSpecs?.print_guide?.filamentSlots || []
+                            )}</td>
                         </tr>
                     `).join('')}
                 </tbody>
             </table>
         `;
+    }
+
+    function splitIndexedValue(value) {
+        if (Array.isArray(value)) return value;
+        if (typeof value === 'string' && value.includes(',')) {
+            return value.split(',').map(item => item.trim());
+        }
+        return null;
+    }
+
+    function indexedProfileEntries(entries, globalSettings = {}) {
+        const expanded = [];
+        const layerPairs = {
+            nozzle_temperature: 'nozzle_temperature_initial_layer',
+            bed_temperature: 'bed_temperature_initial_layer',
+            cool_plate_temp: 'cool_plate_temp_initial_layer',
+            engineering_plate_temp: 'engineering_plate_temp_initial_layer',
+            textured_plate_temp: 'textured_plate_temp_initial_layer',
+        };
+
+        for (const entry of entries) {
+            const initialLayerKey = layerPairs[entry.key];
+            if (!initialLayerKey || !window.GCODERPrintGuide.hasMeaningfulValue(globalSettings[initialLayerKey])) {
+                expanded.push(entry);
+                continue;
+            }
+
+            expanded.push({
+                key: initialLayerKey,
+                value: globalSettings[initialLayerKey],
+                displayLabel: `${window.GCODERPrintGuide.settingLabel(entry.key)} — First Layer`,
+            });
+            expanded.push({
+                ...entry,
+                displayLabel: `${window.GCODERPrintGuide.settingLabel(entry.key)} — Other Layers`,
+            });
+        }
+        return expanded;
+    }
+
+    function renderIndexedProfileTable(
+        entries,
+        filamentSlots = [],
+        globalSettings = {},
+        emptyText = 'No modified settings.'
+    ) {
+        if (!entries || entries.length === 0) {
+            return `<p class="settings-empty">${escapeHtml(emptyText)}</p>`;
+        }
+
+        const displayEntries = indexedProfileEntries(entries, globalSettings);
+        const indexedEntries = displayEntries.filter(entry =>
+            (splitIndexedValue(entry.value)?.length || 0) > 1
+        );
+        const scalarEntries = displayEntries.filter(entry =>
+            (splitIndexedValue(entry.value)?.length || 0) <= 1
+        );
+        const slotCount = Math.max(
+            filamentSlots.length,
+            ...indexedEntries.map(entry => splitIndexedValue(entry.value)?.length || 0),
+            0
+        );
+
+        let html = '';
+        if (scalarEntries.length > 0) {
+            html += renderSettingTable(scalarEntries, emptyText);
+        }
+
+        if (indexedEntries.length === 0 || slotCount === 0) return html;
+
+        const api = window.GCODERPrintGuide;
+        const slots = Array.from({ length: slotCount }, (_, index) => (
+            filamentSlots[index] || {
+                kind: 'Extruder',
+                index: index + 1,
+                name: '',
+            }
+        ));
+
+        html += `
+            <div class="settings-table-scroll">
+                <table class="settings-table settings-table--indexed">
+                    <thead>
+                        <tr>
+                            <th scope="col">Setting</th>
+                            ${slots.map(slot => `
+                                <th scope="col">
+                                    <span>${escapeHtml(`${slot.kind} ${slot.index}`)}</span>
+                                    ${slot.name ? `<small>${escapeHtml(slot.name)}</small>` : ''}
+                                </th>
+                            `).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${indexedEntries.map(entry => {
+                            const values = splitIndexedValue(entry.value) || [];
+                            return `
+                                <tr>
+                                    <td>
+                                        <span>${escapeHtml(entry.displayLabel || api.settingLabel(entry.key))}</span>
+                                        <code>${escapeHtml(entry.key)}</code>
+                                    </td>
+                                    ${slots.map((slot, index) => `
+                                        <td>${escapeHtml(
+                                            api.formatValue(entry.key, values[index] ?? '', [slot])
+                                        )}</td>
+                                    `).join('')}
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+        return html;
     }
 
     function generate3MFSummaryHTML(specs) {
@@ -908,18 +1153,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const api = window.GCODERPrintGuide;
         const safe = (value) => escapeHtml(value);
-        const sourceFiles = guide.objects
-            .flatMap(object => object.sourceFiles?.length ? object.sourceFiles : [object.name])
-            .filter(Boolean)
-            .filter((value, index, all) => all.indexOf(value) === index);
-        const objectOverrideCount = guide.objects.reduce(
-            (total, object) => total + (object.baseOverrides?.length || 0),
-            0
-        );
-        const rangeCount = guide.objects.reduce(
-            (total, object) => total + (object.ranges?.length || 0),
-            0
-        );
         const profileOverrideGroups = (guide.profileOverrides || []).filter(group => group.settings?.length);
         const profileOverrideCount = profileOverrideGroups.reduce(
             (total, group) => total + group.settings.length,
@@ -935,11 +1168,18 @@ document.addEventListener('DOMContentLoaded', () => {
             ['Filament', [guide.filament, guide.filamentProfile].filter(Boolean).join(' — ')],
         ].filter(([, value]) => value);
 
-        const objectsHTML = guide.objects.map(object => {
+        const renderObjectHTML = object => {
             const rangesHTML = (object.ranges || []).map(range => `
                 <section class="height-range">
                     <h5>${safe(api.heightText(range.minZ))}–${safe(api.heightText(range.maxZ))}</h5>
                     ${renderSettingTable(range.changes, 'No explicit settings in this range.')}
+                </section>
+            `).join('');
+
+            const partOverridesHTML = (object.partOverrides || []).map(part => `
+                <section class="instance-overrides">
+                    <h5>Instance ${safe(part.instance)}${part.sourceFile ? ` — ${safe(part.sourceFile)}` : ''}</h5>
+                    ${renderSettingTable(part.settings, 'No instance overrides.')}
                 </section>
             `).join('');
 
@@ -953,13 +1193,62 @@ document.addEventListener('DOMContentLoaded', () => {
                         <h5>Object Overrides</h5>
                         ${renderSettingTable(object.baseOverrides, 'No object overrides.')}
                     </section>
+                    ${partOverridesHTML ? `
+                    <section class="summary-group">
+                        <h5>Assembly / STL Instance Overrides</h5>
+                        ${partOverridesHTML}
+                    </section>
+                    ` : ''}
                     <section class="summary-group">
                         <h5>Object Height Range Modifiers</h5>
                         ${rangesHTML || '<p class="settings-empty">No height range modifiers.</p>'}
                     </section>
                 </section>
             `;
-        }).join('');
+        };
+
+        const plateNames = guide.objects
+            .flatMap(object => object.plates?.length ? object.plates : [])
+            .filter((name, index, all) => all.indexOf(name) === index);
+        const hasUnplacedObjects = guide.objects.some(object => !object.plates?.length);
+        if (hasUnplacedObjects) plateNames.push('Project');
+        const plateSections = plateNames.length > 0
+            ? plateNames.map(plateName => {
+                const plateObjects = plateName === 'Project'
+                    ? guide.objects.filter(object => !object.plates?.length)
+                    : guide.objects.filter(object => object.plates?.includes(plateName));
+                const plateSourceFiles = plateObjects
+                    .flatMap(object => object.sourceFiles?.length ? object.sourceFiles : [object.name])
+                    .filter((name, index, all) => all.indexOf(name) === index);
+                const plateRangeCount = plateObjects.reduce(
+                    (count, object) => count + (object.ranges?.length || 0),
+                    0
+                );
+                const plateInstanceOverrideCount = plateObjects.reduce(
+                    (count, object) => count + (object.partOverrides?.length || 0),
+                    0
+                );
+                return `
+                    <section class="plate-summary">
+                        <h3>${safe(plateName)}</h3>
+                        <p class="summary-counts">
+                            <strong>${safe(plateSourceFiles.length)}</strong> STL file${plateSourceFiles.length === 1 ? '' : 's'}
+                            <span aria-hidden="true"> | </span>
+                            <strong>${safe(plateObjects.length)}</strong> object${plateObjects.length === 1 ? '' : 's'}
+                            <span aria-hidden="true"> | </span>
+                            <strong>${safe(plateInstanceOverrideCount)}</strong> instance override${plateInstanceOverrideCount === 1 ? '' : 's'}
+                            <span aria-hidden="true"> | </span>
+                            <strong>${safe(plateRangeCount)}</strong> height range modifier${plateRangeCount === 1 ? '' : 's'}
+                        </p>
+                        <section class="summary-files">
+                            <h4>STL Files</h4>
+                            <ul>${plateSourceFiles.map(file => `<li><code>${safe(file)}</code></li>`).join('')}</ul>
+                        </section>
+                        <div class="summary-objects">${plateObjects.map(renderObjectHTML).join('')}</div>
+                    </section>
+                `;
+            }).join('')
+            : `<div class="summary-objects">${guide.objects.map(renderObjectHTML).join('')}</div>`;
 
         const warningsHTML = guide.warnings?.length > 0
             ? `<aside class="summary-note"><strong>Review:</strong><ul>${guide.warnings.map(warning => `<li>${safe(warning)}</li>`).join('')}</ul></aside>`
@@ -967,26 +1256,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return `
             <section class="structured-summary">
-                <h3>Summary</h3>
-                <p class="summary-counts">
-                    <strong>${safe(sourceFiles.length)}</strong> STL file${sourceFiles.length === 1 ? '' : 's'}
-                    <span aria-hidden="true"> | </span>
-                    <strong>${safe(objectOverrideCount)}</strong> object override${objectOverrideCount === 1 ? '' : 's'}
-                    <span aria-hidden="true"> | </span>
-                    <strong>${safe(rangeCount)}</strong> height range modifier${rangeCount === 1 ? '' : 's'}
-                    <span aria-hidden="true"> | </span>
-                    <strong>${safe(profileOverrideCount)}</strong> profile modification${profileOverrideCount === 1 ? '' : 's'}
-                    <span aria-hidden="true"> | </span>
-                    <strong>${safe(globalEntries.length)}</strong> global setting${globalEntries.length === 1 ? '' : 's'}
-                </p>
                 ${projectFacts.length > 0
                     ? `<p class="summary-context">${projectFacts.map(([label, value]) => `<strong>${safe(label)}:</strong> ${safe(value)}`).join(' <span aria-hidden="true">|</span> ')}</p>`
                     : ''}
-                <section class="summary-files">
-                    <h4>STL Files</h4>
-                    <ul>${sourceFiles.map(file => `<li><code>${safe(file)}</code></li>`).join('')}</ul>
-                </section>
-                <div class="summary-objects">${objectsHTML}</div>
+                ${plateSections}
                 ${profileOverrideGroups.length > 0 ? `
                     <section class="profile-overrides">
                         <h3>Profile Modifications</h3>
@@ -994,7 +1267,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         ${profileOverrideGroups.map(group => `
                             <section class="summary-group">
                                 <h4>${safe(group.label)}${group.profileName ? ` <span>— ${safe(group.profileName)}</span>` : ''}</h4>
-                                ${renderSettingTable(group.settings, 'No modified settings.')}
+                                ${renderIndexedProfileTable(
+                                    group.settings,
+                                    guide.filamentSlots || [],
+                                    specs.hierarchy?.global_settings || {},
+                                    'No modified settings.'
+                                )}
                             </section>
                         `).join('')}
                     </section>

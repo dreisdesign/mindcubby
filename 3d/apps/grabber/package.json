@@ -1,7 +1,7 @@
 {
   "name": "gcoder",
   "version": "1.0.0",
-  "description": "Grab all 3MF print settings into plain text",
+  "description": "Import 3MF and extract, review, and export print settings",
   "main": "script.js",
   "scripts": {
     "test": "node --test tests/*.test.cjs"

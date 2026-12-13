@@ -8,7 +8,7 @@
 - Add drag-and-drop file selection.
 - Support multiple-file/batch processing.
 - Compare settings across two or more files, highlighting matching, different, missing, and unsupported values.
-- Support additional 3MF project layouts outside current Orca/Elegoo conventions.
+- Support additional 3MF project layouts outside current Bambu/Elegoo/Orca conventions.
 - Add reusable export templates or presets.
 - Evaluate Printables integration only after the publishing/privacy model is defined.
 

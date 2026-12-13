@@ -1,14 +1,20 @@
-# Grabber
+# 3MF Grabber
 
-**Grabs All Your 3MF Print Settings**
+**Import 3MF | Extract All Settings | Export .JSON, .CSV, .MD**
 
-Per-STL object overrides, height-range modifiers, profile changes, and global settings into plain text—so you can troubleshoot failed prints or fine-tune successful ones. Works with .3MF files from Bambu Studio, ElegooSlicer, and OrcaSlicer.
+Per-STL object overrides | height-range modifiers | profile changes | all global settings | plain text export
+
+*Works with Bambu Studio, ElegooSlicer, and OrcaSlicer.*
 
 🔗 **Live App:** https://mindcubby.com/3d/apps/grabber/
 
 **Recent Updates:**
 - 3D App Navigation: The native 3×3 apps control switches among Grabber, Rotater, Spooler, All Apps, and MindCubby Home.
 - 3MF Setup Handoffs: Grabber maps STL filenames to per-object settings and exact height-range modifiers while retaining complete project settings.
+- Assembly Support: Grabber separates assembly/object settings from per-STL instance overrides, preserving values such as an instance-specific outer-wall speed.
+- Plate Organization: Multi-plate projects are grouped into separate plate sections in the on-screen summary and exports.
+- Filament-Aware Labels: Indexed settings identify each single-extruder multi-material filament slot with its actual profile name; true multi-extruder projects retain Extruder labels.
+- Slicer-Aligned Presentation: Printer/profile matrices use filament columns and First Layer / Other Layers rows to mirror the slicer UI where supported metadata makes that distinction available.
 - Profile Modifications: Exposes Process, Filament, and Printer values that differ from the selected slicer profile, while clearly noting that baseline values are not embedded in the 3MF.
 - Structured Exports: Export JSON, CSV, a human-readable 3MF Markdown guide, or a ZIP containing the available exports plus the original upload.
 - PWA & Apple Touch Icon Fix: Added proper `apple-touch-icon.png` and `apple-touch-icon-precomposed` meta tags. Safari dock icon now correctly displays the logo without switching to fallback.

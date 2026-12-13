@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wrapped the results actions, processed timestamp, and long restored filenames on phone widths so GCODER no longer overflows the viewport after loading a file.
 
 ### Changed
+- Grouped per-filament printer/profile settings into a matrix with filament columns and separate First Layer / Other Layers rows; the matrix scrolls locally on narrow screens.
+- Labeled indexed print settings with their actual filament profile when the 3MF represents a single-extruder multi-material project, and with Extruder labels for true multi-extruder projects.
+- Added explicit Extruder 1/2/3 labels and units for indexed profile values in the on-screen and Markdown views, while retaining raw values in JSON and CSV exports.
+- Added readable labels for common slicer enum values in rendered summaries and Markdown, including surface patterns, brim types, seam positions, skirt scope, wall generators, and fuzzy skin modes.
+- Organized multi-plate 3MF results into separate Plate 1 / Plate 2 summary sections and added plate grouping to JSON, CSV, and Markdown exports.
+- Preserved assembly and STL instance overrides separately, so values stored on an assembled part remain visible instead of being flattened into the parent Assembly object.
 - Updated the Grabber page headline and supporting copy to emphasize grabbing all 3MF print settings and named support for Bambu Studio, ElegooSlicer, and OrcaSlicer 3MF projects.
 - Updated the public tagline and footer to reflect 3MF troubleshooting/refinement workflows and direct visitors to MindCubby instead of the GitHub repository.
 - Replaced the cdnjs JSZip request with a pinned, locally hosted 3.10.1 build and retained its license alongside the vendored runtime.

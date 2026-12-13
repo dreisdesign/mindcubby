@@ -129,7 +129,7 @@ test('maps height ranges to objects using component-aware geometry', () => {
     const cap = guide.objects.find(object => object.id === '4');
     const container = guide.objects.find(object => object.id === '2');
 
-    assert.equal(guide.version, 5);
+    assert.equal(guide.version, 6);
     assert.equal(cap.association, 'geometry');
     assert.equal(cap.rangeGroupId, '2');
     assert.equal(container.association, 'component-id');
@@ -196,6 +196,161 @@ test('produces structured object summaries for export', () => {
     assert.equal(guide.objects[1].ranges.length, 4);
     assert.equal(guide.objects[0].sourceFiles[0], 'cap.stl');
     assert.equal(guide.objects[1].sourceFiles[0], 'container.stl');
+});
+
+test('preserves assembly and STL instance overrides separately', () => {
+    const metadata = sampleMetadata();
+    metadata.modelSettings.objects.push({
+        id: '3',
+        name: 'Assembly',
+        sourceFiles: ['TEST_Cream.stl'],
+        partIds: ['1'],
+        settings: {
+            extruder: '2',
+            outer_wall_speed: '70',
+        },
+        parts: [
+            {
+                id: '1',
+                name: 'TEST_Cream.stl',
+                sourceFile: 'TEST_Cream.stl',
+                settings: {
+                    extruder: '2',
+                    outer_wall_speed: '20',
+                },
+            },
+            {
+                id: '1',
+                name: 'TEST_Cream.stl',
+                sourceFile: 'TEST_Cream.stl',
+                settings: {
+                    extruder: '3',
+                },
+            },
+        ],
+    });
+
+    const guide = buildPrintGuide(metadata);
+    const assembly = guide.objects.find(object => object.name === 'Assembly');
+
+    assert.equal(assembly.baseOverrides.find(entry => entry.key === 'outer_wall_speed').value, '70');
+    assert.equal(assembly.partOverrides.length, 2);
+    assert.equal(assembly.partOverrides[0].instance, 1);
+    assert.equal(assembly.partOverrides[0].settings.find(entry => entry.key === 'outer_wall_speed').value, '20');
+    assert.equal(assembly.partOverrides[1].settings.find(entry => entry.key === 'extruder').value, '3');
+});
+
+test('includes assembly STL instance overrides in Markdown output', () => {
+    const metadata = sampleMetadata();
+    metadata.modelSettings.objects.push({
+        id: '3',
+        name: 'Assembly',
+        sourceFiles: ['TEST_Cream.stl'],
+        partIds: ['1'],
+        settings: {
+            extruder: '2',
+            outer_wall_speed: '70',
+        },
+        parts: [
+            {
+                id: '1',
+                name: 'TEST_Cream.stl',
+                sourceFile: 'TEST_Cream.stl',
+                settings: {
+                    extruder: '2',
+                    outer_wall_speed: '20',
+                },
+            },
+        ],
+    });
+
+    const guide = buildPrintGuide(metadata);
+    const markdown = generateMarkdown(guide, metadata.globalSettings);
+
+    assert.match(markdown, /Assembly \/ STL instance overrides/);
+    assert.match(markdown, /Instance 1 — TEST\\_Cream\.stl/);
+    assert.match(markdown, /Outer Wall Speed/);
+    assert.match(markdown, /\(`outer_wall_speed`\): 20/);
+});
+
+test('formats common slicer enum values as readable text', () => {
+    const guideApi = require('../print-guide.js');
+    assert.equal(guideApi.formatValue('bottom_surface_pattern', 'monotonicline'), 'Monotonic Line');
+    assert.equal(guideApi.formatValue('top_surface_pattern', 'monotonicline'), 'Monotonic Line');
+    assert.equal(guideApi.formatValue('brim_type', 'outer_only'), 'Outer only');
+    assert.equal(guideApi.formatValue('seam_position', 'aligned_back'), 'Aligned back');
+    assert.equal(guideApi.formatValue('skirt_type', 'perobject'), 'Per object');
+    assert.equal(guideApi.formatValue('wall_generator', 'arachne'), 'Arachne');
+    assert.equal(guideApi.formatValue('fuzzy_skin', 'external'), 'External');
+});
+
+test('assigns ambiguous height ranges to the assembly with plate-specific instance metadata', () => {
+    const metadata = sampleMetadata();
+    metadata.modelSettings.objects = [
+        {
+            id: '5',
+            name: 'Assembly',
+            sourceFiles: ['TEST_Cream.stl'],
+            partIds: ['3'],
+            settings: { extruder: '2', outer_wall_speed: '70' },
+            parts: [
+                {
+                    id: '3',
+                    name: 'TEST_Cream.stl',
+                    sourceFile: 'TEST_Cream.stl',
+                    settings: { extruder: '2', outer_wall_speed: '20' },
+                },
+            ],
+        },
+        {
+            id: '10',
+            name: 'Assembly',
+            sourceFiles: ['TEST_Cream.stl'],
+            partIds: ['8', '9'],
+            settings: { extruder: '2', outer_wall_speed: '70' },
+            parts: [
+                {
+                    id: '8',
+                    name: 'TEST_Cream.stl',
+                    sourceFile: 'TEST_Cream.stl',
+                    settings: { extruder: '2', fuzzy_skin: 'external', outer_wall_speed: '20' },
+                },
+                {
+                    id: '9',
+                    name: 'TEST_Cream.stl',
+                    sourceFile: 'TEST_Cream.stl',
+                    settings: { extruder: '3' },
+                },
+            ],
+        },
+    ];
+    metadata.modelSettings.plates = [
+        { id: '1', name: 'Plate 1', objectIds: ['5'] },
+        { id: '2', name: 'Plate 2', objectIds: ['10'] },
+    ];
+    metadata.rangeGroups = [
+        {
+            id: '3',
+            ranges: [
+                {
+                    minZ: 0,
+                    maxZ: 2,
+                    settings: { extruder: '1', sparse_infill_density: '100%' },
+                },
+            ],
+        },
+    ];
+
+    const guide = buildPrintGuide(metadata);
+    const plateTwo = guide.objects.find(object =>
+        object.name === 'Assembly'
+        && object.plates.includes('Plate 2')
+    );
+
+    assert.ok(plateTwo);
+    assert.equal(plateTwo.ranges.length, 1);
+    assert.equal(plateTwo.ranges[0].changes.find(entry => entry.key === 'sparse_infill_density').value, '100%');
+    assert.deepEqual(guide.warnings, []);
 });
 
 test('generates a shareable Markdown setup summary', () => {
@@ -270,4 +425,91 @@ test('extracts process, filament, and printer modifications from the 3MF profile
     assert.match(markdown, /Current values differ from the selected profile baseline/);
     assert.match(markdown, /\(`initial_layer_speed`\): 20/);
     assert.doesNotMatch(markdown, /default_filament_colour/);
+});
+
+test('formats per-extruder arrays with explicit extruder labels and units', () => {
+    const guideApi = require('../print-guide.js');
+
+    assert.equal(
+        guideApi.formatValue('fan_max_speed', '100,100,100'),
+        'Extruder 1: 100%; Extruder 2: 100%; Extruder 3: 100%'
+    );
+    assert.equal(
+        guideApi.formatValue('nozzle_temperature', '220,215,215'),
+        'Extruder 1: 220 °C; Extruder 2: 215 °C; Extruder 3: 215 °C'
+    );
+    assert.equal(
+        guideApi.formatValue('dont_slow_down_outer_wall', '0,1,1'),
+        'Extruder 1: Disabled; Extruder 2: Enabled; Extruder 3: Enabled'
+    );
+});
+
+test('uses filament names and colours for single-extruder multi-material slots', () => {
+    const metadata = sampleMetadata();
+    metadata.globalSettings.single_extruder_multi_material = '1';
+    metadata.globalSettings.physical_extruder_map = ['0'];
+    metadata.globalSettings.filament_settings_id = [
+        'Elegoo PLA Basic @ECC2',
+        'Elegoo PLA Matte @ECC2(project copy)',
+        'Elegoo PLA Matte @ECC2(project copy)',
+    ];
+    metadata.globalSettings.filament_type = ['PLA', 'PLA', 'PLA'];
+    metadata.globalSettings.filament_colour = ['#7c4c00', '#d6d6d6', '#f4a4c0'];
+
+    const guide = buildPrintGuide(metadata);
+    const guideApi = require('../print-guide.js');
+
+    assert.deepEqual(
+        guide.filamentSlots.map(slot => [slot.kind, slot.index, slot.name, slot.color]),
+        [
+            ['Filament', 1, 'Elegoo PLA Basic', '#7c4c00'],
+            ['Filament', 2, 'Elegoo PLA Matte', '#d6d6d6'],
+            ['Filament', 3, 'Elegoo PLA Matte', '#f4a4c0'],
+        ]
+    );
+    assert.equal(
+        guideApi.formatValue('fan_max_speed', '100,100,100', guide.filamentSlots),
+        'Filament 1 · Elegoo PLA Basic: 100%; Filament 2 · Elegoo PLA Matte: 100%; Filament 3 · Elegoo PLA Matte: 100%'
+    );
+});
+
+test('uses extruder labels for true multi-extruder hardware', () => {
+    const metadata = sampleMetadata();
+    metadata.globalSettings.single_extruder_multi_material = '0';
+    metadata.globalSettings.physical_extruder_map = ['0', '1', '2'];
+    metadata.globalSettings.filament_settings_id = [
+        'Elegoo PLA Basic @ECC2',
+        'Elegoo PLA Matte @ECC2',
+        'Elegoo PLA Matte @ECC2',
+    ];
+    metadata.globalSettings.filament_type = ['PLA', 'PLA', 'PLA'];
+    metadata.globalSettings.filament_colour = ['#7c4c00', '#d6d6d6', '#f4a4c0'];
+
+    const guide = buildPrintGuide(metadata);
+
+    assert.deepEqual(
+        guide.filamentSlots.map(slot => slot.kind),
+        ['Extruder', 'Extruder', 'Extruder']
+    );
+});
+
+test('renders filament-oriented Markdown rows for first and other layers', () => {
+    const metadata = sampleMetadata();
+    metadata.globalSettings.single_extruder_multi_material = '1';
+    metadata.globalSettings.filament_settings_id = ['PLA Basic', 'PLA Matte', 'PLA Matte'];
+    metadata.globalSettings.filament_colour = ['#111111', '#222222', '#333333'];
+    metadata.globalSettings.different_settings_to_system = [
+        'initial_layer_speed',
+        'nozzle_temperature',
+        'print_host',
+    ];
+    metadata.globalSettings.nozzle_temperature = ['220', '215', '215'];
+    metadata.globalSettings.nozzle_temperature_initial_layer = ['220', '220', '220'];
+
+    const guide = buildPrintGuide(metadata);
+    const markdown = generateMarkdown(guide, metadata.globalSettings);
+
+    assert.match(markdown, /\| Filament 1 · PLA Basic \| Filament 2 · PLA Matte \| Filament 3 · PLA Matte \|/);
+    assert.match(markdown, /\| Nozzle Temperature — First Layer \| 220 °C \| 220 °C \| 220 °C \|/);
+    assert.match(markdown, /\| Nozzle Temperature — Other Layers \| 220 °C \| 215 °C \| 215 °C \|/);
 });

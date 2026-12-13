@@ -35,6 +35,60 @@
         'variable_layer_height',
     ]);
 
+    const SETTING_VALUE_LABELS = {
+        bottom_surface_pattern: {
+            monotonicline: 'Monotonic Line',
+        },
+        top_surface_pattern: {
+            monotonicline: 'Monotonic Line',
+        },
+        sparse_infill_pattern: {
+            rectilinear: 'Rectilinear',
+            gyroid: 'Gyroid',
+            grid: 'Grid',
+            honeycomb: 'Honeycomb',
+        },
+        infill_pattern: {
+            rectilinear: 'Rectilinear',
+            gyroid: 'Gyroid',
+            grid: 'Grid',
+            honeycomb: 'Honeycomb',
+        },
+        brim_type: {
+            outer_only: 'Outer only',
+            no_brim: 'No brim',
+            inner_only: 'Inner only',
+            outer_and_inner: 'Outer and inner',
+        },
+        seam_position: {
+            aligned_back: 'Aligned back',
+            aligned: 'Aligned',
+            aligned_front: 'Aligned front',
+            nearest: 'Nearest',
+            random: 'Random',
+        },
+        skirt_type: {
+            perobject: 'Per object',
+            combined: 'Combined',
+            none: 'None',
+        },
+        wall_generator: {
+            arachne: 'Arachne',
+            classic: 'Classic',
+        },
+        fuzzy_skin: {
+            external: 'External',
+            all: 'All',
+            none: 'None',
+            disabled: 'Disabled',
+            disabled_fuzzy: 'Disabled',
+        },
+        fuzzy_skin_mode: {
+            displacement: 'Displacement',
+            extrusion: 'Extrusion',
+        },
+    };
+
     const RANGE_BOILERPLATE_KEYS = new Set([
         'extruder',
         'layer_height',
@@ -145,10 +199,17 @@
 
             for (const partElement of directChildren(objectElement, 'part')) {
                 const partMetadata = metadataFor(partElement);
+                const settings = {};
+                for (const [key, value] of Object.entries(partMetadata)) {
+                    if (!STRUCTURAL_METADATA_KEYS.has(key)) {
+                        settings[key] = normalizeSetting(key, value, 'part');
+                    }
+                }
                 parts.push({
                     id: partElement.getAttribute('id') || '',
                     name: partMetadata.name || '',
                     sourceFile: partMetadata.source_file || partMetadata.name || '',
+                    settings,
                 });
             }
 
@@ -169,6 +230,7 @@
                 settings,
                 sourceFiles,
                 partIds: parts.map(part => part.id).filter(Boolean),
+                parts,
             });
         }
 
@@ -427,6 +489,48 @@
             }
         }
 
+        for (const [index, modelId] of geometryAssignments) {
+            const group = rangeGroups[index];
+            if (!group) continue;
+            const currentModel = models.find(item => String(item.id) === String(modelId));
+            if (!currentModel) continue;
+
+            const duplicateAssemblies = models.filter(model =>
+                model.name === 'Assembly'
+                && model.sourceFiles?.length
+                && currentModel.sourceFiles?.length
+                && model.sourceFiles.some(sourceFile =>
+                    currentModel.sourceFiles.includes(sourceFile)
+                )
+                && model.plateNames?.length
+            );
+
+            if (duplicateAssemblies.length > 1) {
+                const scored = duplicateAssemblies
+                    .map(model => ({
+                        model,
+                        partSettingCount: (model.parts || []).reduce(
+                            (count, part) => count + Object.keys(part.settings || {}).length,
+                            0
+                        ),
+                        plateIndex: Number(model.plateIndex ?? -1),
+                    }))
+                    .sort((left, right) =>
+                        right.partSettingCount - left.partSettingCount
+                        || right.plateIndex - left.plateIndex
+                        || String(left.model.id).localeCompare(String(right.model.id))
+                    );
+
+                const preferred = scored[0]?.model;
+                if (preferred && String(preferred.id) !== String(currentModel.id)) {
+                    assignments.delete(currentModel.id);
+                    assignedModels.delete(currentModel.id);
+                    assignments.set(preferred.id, group);
+                    assignedModels.add(preferred.id);
+                }
+            }
+        }
+
         const remainingGroups = rangeGroups
             .map((group, index) => ({ group, index }))
             .filter(item => !assignedGroups.has(item.index));
@@ -555,6 +659,52 @@
         });
     }
 
+    function arrayValue(value) {
+        if (Array.isArray(value)) return value;
+        if (value === null || value === undefined || value === '') return [];
+        return [value];
+    }
+
+    function filamentLabel(globalSettings, index) {
+        const profileName = arrayValue(globalSettings.filament_settings_id)[index];
+        const simplifiedProfileName = String(profileName || '')
+            .replace(/\s+\(.*$/, '')
+            .replace(/\s+@.*$/, '')
+            .trim();
+        const type = arrayValue(globalSettings.filament_type)[index];
+        const vendor = arrayValue(globalSettings.filament_vendor)[index];
+        const fallbackName = [vendor, type].filter(Boolean).join(' ');
+        const singleExtruderMultiMaterial = arrayValue(
+            globalSettings.single_extruder_multi_material
+        )[0] === '1';
+        const physicalExtruders = arrayValue(globalSettings.physical_extruder_map)
+            .map(value => String(value))
+            .filter((value, position, all) => all.indexOf(value) === position);
+        const isFilamentSlot = singleExtruderMultiMaterial
+            || (physicalExtruders.length <= 1 && arrayValue(globalSettings.filament_settings_id).length > 1);
+        const rawColor = arrayValue(globalSettings.filament_colour)[index]
+            || arrayValue(globalSettings.filament_multi_colour)[index]
+            || '';
+        const color = /^#[0-9a-f]{6}$/i.test(String(rawColor)) ? String(rawColor) : '';
+
+        return {
+            index: index + 1,
+            kind: isFilamentSlot ? 'Filament' : 'Extruder',
+            name: simplifiedProfileName || fallbackName || '',
+            color,
+        };
+    }
+
+    function filamentSlots(globalSettings) {
+        const count = Math.max(
+            arrayValue(globalSettings.filament_settings_id).length,
+            arrayValue(globalSettings.filament_type).length,
+            arrayValue(globalSettings.filament_colour).length,
+            arrayValue(globalSettings.filament_multi_colour).length
+        );
+        return Array.from({ length: count }, (_, index) => filamentLabel(globalSettings, index));
+    }
+
     function associationMethod(model, rangeGroup) {
         if (!rangeGroup) return 'none';
         if (String(rangeGroup.id) === String(model.id)) return 'exact';
@@ -570,6 +720,7 @@
         rangeGroups = [],
         coreModel = { metadata: {}, objectHeights: {}, objectAliases: {} },
     }) {
+        const plates = modelSettings.plates || [];
         const models = (modelSettings.objects || []).map(model => {
             const ownAliases = [model.id, ...(model.partIds || [])]
                 .map(String)
@@ -591,9 +742,17 @@
                 ...model,
                 height: heights.length > 0 ? Math.max(...heights) : null,
                 rangeAliases: [...aliases],
+                plateNames: plates
+                    .filter(plate => plate.objectIds.includes(String(model.id)))
+                    .map(plate => plate.name)
+                    .filter(Boolean),
+                plateIds: plates
+                    .filter(plate => plate.objectIds.includes(String(model.id)))
+                    .map(plate => plate.id),
+                plateIndex: Math.max(-1, ...plates
+                    .map((plate, index) => plate.objectIds.includes(String(model.id)) ? index : -1)),
             };
         });
-        const plates = modelSettings.plates || [];
         const { assignments, warnings } = assignRangeGroups(models, rangeGroups);
         const guideObjects = [];
         const relevantKeys = new Set();
@@ -607,6 +766,15 @@
 
             const baseOverrides = filteredObjectSettings(model.settings, globalSettings);
             const ranges = buildEffectiveRanges(rangeGroup, model.settings, globalSettings);
+            const partOverrides = (model.parts || []).map((part, index) => ({
+                instance: index + 1,
+                id: part.id || '',
+                name: part.name || '',
+                sourceFile: part.sourceFile || '',
+                settings: Object.entries(part.settings || {})
+                    .filter(([, value]) => hasMeaningfulValue(value))
+                    .map(([key, value]) => settingEntry(key, value, model.settings?.[key] ?? globalSettings[key] ?? null)),
+            })).filter(part => part.settings.length > 0);
 
             guideObjects.push({
                 id: model.id,
@@ -614,6 +782,7 @@
                 sourceFiles: model.sourceFiles || [],
                 plates: getPlateNames(plates, model.id),
                 baseOverrides,
+                partOverrides,
                 ranges,
                 rangeGroupId: rangeGroup?.id ?? null,
                 association: associationMethod(model, rangeGroup),
@@ -646,7 +815,7 @@
         }
 
         return {
-            version: 5,
+            version: 6,
             projectName: projectNameFromFilename(filename),
             sourceFilename: filename || '',
             slicer: coreModel.metadata?.Application || '',
@@ -657,6 +826,7 @@
             filament: canonicalValue(globalSettings.filament_type),
             filamentProfile: canonicalValue(globalSettings.filament_settings_id),
             printProfile: canonicalValue(globalSettings.print_settings_id || globalSettings.default_print_profile),
+            filamentSlots: filamentSlots(globalSettings),
             projectDefaults: projectDefaults(globalSettings, relevantKeys),
             profileOverrides: profileOverrides(globalSettings),
             objects: guideObjects,
@@ -705,12 +875,63 @@
         return Number.isFinite(numeric) ? `${numeric.toFixed(2)} mm` : `${canonicalValue(value)} mm`;
     }
 
-    function settingValueText(key, value) {
+    function settingValueText(key, value, slots = []) {
         const normalized = canonicalValue(value);
         const numeric = Number(normalized);
 
+        const indexedValues = Array.isArray(value)
+            ? value
+            : typeof value === 'string' && value.includes(',')
+                ? value.split(',').map(item => item.trim())
+                : null;
+        if (indexedValues?.length >= 2
+            && [
+                'additional_cooling_fan_speed',
+                'dont_slow_down_outer_wall',
+                'fan_max_speed',
+                'fan_min_speed',
+                'nozzle_temperature',
+                'slow_down_for_layer_cooling',
+            ].includes(key)) {
+            return indexedValues
+                .map((item, index) => {
+                    const slot = slots[index];
+                    const label = slot
+                        ? `${slot.kind} ${slot.index}${slot.name ? ` · ${slot.name}` : ''}`
+                        : `Extruder ${index + 1}`;
+                    let display = String(item);
+                    if (key === 'dont_slow_down_outer_wall' || key === 'slow_down_for_layer_cooling') {
+                        display = item === '1' ? 'Enabled' : item === '0' ? 'Disabled' : display;
+                    } else if (key === 'additional_cooling_fan_speed'
+                        || key === 'fan_max_speed'
+                        || key === 'fan_min_speed') {
+                        display = `${display}%`;
+                    } else if (key === 'nozzle_temperature') {
+                        display = `${display} °C`;
+                    }
+                    return `${label}: ${display}`;
+                })
+                .join('; ');
+        }
+
         if (key === 'extruder' && Number.isInteger(numeric)) return `Extruder ${numeric}`;
         if (BOOLEAN_SETTING_KEYS.has(key) && (normalized === '0' || normalized === '1')) {
+            return normalized === '1' ? 'Enabled' : 'Disabled';
+        }
+        if (SETTING_VALUE_LABELS[key]?.[normalized]) {
+            return SETTING_VALUE_LABELS[key][normalized];
+        }
+        if ([
+            'additional_cooling_fan_speed',
+            'fan_max_speed',
+            'fan_min_speed',
+        ].includes(key) && Number.isFinite(numeric)) {
+            return `${numberText(numeric)}%`;
+        }
+        if ([
+            'dont_slow_down_outer_wall',
+            'slow_down_for_layer_cooling',
+        ].includes(key) && (normalized === '0' || normalized === '1')) {
             return normalized === '1' ? 'Enabled' : 'Disabled';
         }
         if (key === 'layer_height' || /_layer_height$/.test(key)) {
@@ -739,8 +960,75 @@
         return String(value ?? '').replace(/`/g, '\\`').replace(/\r?\n/g, ' ').trim();
     }
 
-    function markdownSetting(entry) {
-        return `- **${markdownInline(settingLabel(entry.key))}** (\`${markdownCode(entry.key)}\`): ${markdownInline(settingValueText(entry.key, entry.value))}`;
+    function markdownSetting(entry, slots = []) {
+        return `- **${markdownInline(settingLabel(entry.key))}** (\`${markdownCode(entry.key)}\`): ${markdownInline(settingValueText(entry.key, entry.value, slots))}`;
+    }
+
+    function markdownIndexedProfileTable(entries, slots = [], globalSettings = {}) {
+        const layerPairs = {
+            nozzle_temperature: 'nozzle_temperature_initial_layer',
+            bed_temperature: 'bed_temperature_initial_layer',
+            cool_plate_temp: 'cool_plate_temp_initial_layer',
+            engineering_plate_temp: 'engineering_plate_temp_initial_layer',
+            textured_plate_temp: 'textured_plate_temp_initial_layer',
+        };
+        const expanded = [];
+        for (const entry of entries) {
+            const initialLayerKey = layerPairs[entry.key];
+            if (initialLayerKey && hasMeaningfulValue(globalSettings[initialLayerKey])) {
+                expanded.push({
+                    key: initialLayerKey,
+                    value: globalSettings[initialLayerKey],
+                    displayLabel: `${settingLabel(entry.key)} — First Layer`,
+                });
+                expanded.push({
+                    ...entry,
+                    displayLabel: `${settingLabel(entry.key)} — Other Layers`,
+                });
+            } else {
+                expanded.push(entry);
+            }
+        }
+
+        const indexedEntries = expanded.filter(entry => (
+            (Array.isArray(entry.value)
+                ? entry.value
+                : typeof entry.value === 'string' && entry.value.includes(',')
+                    ? entry.value.split(',')
+                    : []
+            ).length > 1
+        ));
+        if (indexedEntries.length === 0) return expanded.map(entry => markdownSetting(entry, slots));
+
+        const slotCount = Math.max(slots.length, ...indexedEntries.map(entry =>
+            Array.isArray(entry.value)
+                ? entry.value.length
+                : String(entry.value).split(',').length
+        ));
+        const lines = [];
+        const columnSlots = Array.from({ length: slotCount }, (_, index) => (
+            slots[index] || { kind: 'Extruder', index: index + 1, name: '' }
+        ));
+
+        lines.push(
+            `| Setting | ${columnSlots.map(slot =>
+                `${slot.kind} ${slot.index}${slot.name ? ` · ${markdownInline(slot.name)}` : ''}`
+            ).join(' | ')} |`,
+            `| --- | ${columnSlots.map(() => '---').join(' | ')} |`
+        );
+        for (const entry of indexedEntries) {
+            const values = Array.isArray(entry.value)
+                ? entry.value
+                : String(entry.value).split(',').map(item => item.trim());
+            lines.push(`| ${markdownInline(entry.displayLabel || settingLabel(entry.key))} | ${columnSlots.map((slot, index) =>
+                markdownInline(settingValueText(entry.key, values[index] ?? '', [slot]))
+            ).join(' | ')} |`);
+        }
+        return lines.concat(
+            expanded
+                .filter(entry => !indexedEntries.includes(entry))
+                .map(entry => markdownSetting(entry, slots))
+        );
     }
 
     function generateMarkdown(guide, globalSettings = {}) {
@@ -766,20 +1054,77 @@
             if (value) lines.push(`- **${label}:** ${markdownInline(value)}`);
         }
 
-        lines.push('', '## STL files', '');
-        for (const object of guide.objects || []) {
-            const sourceFiles = object.sourceFiles?.length ? object.sourceFiles : [object.name];
-            for (const sourceFile of sourceFiles) {
-                lines.push(`- \`${markdownCode(sourceFile)}\`${object.plates?.length ? ` — plate: ${markdownInline(object.plates.join(', '))}` : ''}`);
+        const plateNames = (guide.objects || [])
+            .flatMap(object => object.plates?.length ? object.plates : [])
+            .filter((name, index, all) => all.indexOf(name) === index);
+        const plateSections = plateNames.length > 0
+            ? plateNames.map(name => ({ name, objects: (guide.objects || []).filter(object => object.plates?.includes(name)) }))
+            : [{ name: 'Project', objects: guide.objects || [] }];
+
+        for (const plate of plateSections) {
+            lines.push('', `## ${markdownInline(plate.name)}`, '', '### STL files', '');
+            const plateSourceFiles = plate.objects
+                .flatMap(object => object.sourceFiles?.length ? object.sourceFiles : [object.name])
+                .filter((name, index, all) => all.indexOf(name) === index);
+            for (const sourceFile of plateSourceFiles) {
+                lines.push(`- \`${markdownCode(sourceFile)}\``);
+            }
+
+            for (const object of plate.objects) {
+                lines.push('', `### ${markdownInline(object.name)}`, '', '#### Object overrides', '');
+                if (object.baseOverrides?.length) {
+                    object.baseOverrides.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
+                } else {
+                    lines.push('- No object overrides.');
+                }
+
+                if (object.partOverrides?.length) {
+                    lines.push('', '#### Assembly / STL instance overrides', '');
+                    for (const part of object.partOverrides) {
+                        const label = part.sourceFile
+                            ? `##### Instance ${part.instance} — ${markdownInline(part.sourceFile)}`
+                            : `##### Instance ${part.instance}`;
+                        lines.push(label, '');
+                        part.settings.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
+                        lines.push('');
+                    }
+                }
+
+                lines.push('', '#### Object height range modifiers', '');
+                if (!object.ranges?.length) {
+                    lines.push('- No height range modifiers.');
+                }
+                for (const range of object.ranges || []) {
+                    lines.push(`##### ${heightText(range.minZ)}–${heightText(range.maxZ)}`, '');
+                    if (range.changes?.length) {
+                        range.changes.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
+                    } else {
+                        lines.push('- No explicit settings in this range.');
+                    }
+                    lines.push('');
+                }
             }
         }
 
         for (const object of guide.objects || []) {
+            if (object.plates?.length) continue;
             lines.push('', `## ${markdownInline(object.name)}`, '', '### Object overrides', '');
             if (object.baseOverrides?.length) {
-                object.baseOverrides.forEach(entry => lines.push(markdownSetting(entry)));
+                object.baseOverrides.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
             } else {
                 lines.push('- No object overrides.');
+            }
+
+            if (object.partOverrides?.length) {
+                lines.push('', '### Assembly / STL instance overrides', '');
+                for (const part of object.partOverrides) {
+                    const label = part.sourceFile
+                        ? `#### Instance ${part.instance} — ${markdownInline(part.sourceFile)}`
+                        : `#### Instance ${part.instance}`;
+                    lines.push(label, '');
+                    part.settings.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
+                    lines.push('');
+                }
             }
 
             lines.push('', '### Object height range modifiers', '');
@@ -789,7 +1134,7 @@
             for (const range of object.ranges || []) {
                 lines.push(`#### ${heightText(range.minZ)}–${heightText(range.maxZ)}`, '');
                 if (range.changes?.length) {
-                    range.changes.forEach(entry => lines.push(markdownSetting(entry)));
+                    range.changes.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
                 } else {
                     lines.push('- No explicit settings in this range.');
                 }
@@ -799,7 +1144,7 @@
 
         if (guide.projectDefaults?.length) {
             lines.push('## Referenced project defaults', '');
-            guide.projectDefaults.forEach(entry => lines.push(markdownSetting(entry)));
+            guide.projectDefaults.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
         }
 
         const profileOverrideGroups = (guide.profileOverrides || []).filter(group => group.settings?.length);
@@ -808,7 +1153,11 @@
             for (const group of profileOverrideGroups) {
                 lines.push(`### ${markdownInline(group.label)}${group.profileName ? ` — ${markdownInline(group.profileName)}` : ''}`, '');
                 lines.push('> Current values differ from the selected profile baseline; the 3MF does not store the previous baseline values.', '');
-                group.settings.forEach(entry => lines.push(markdownSetting(entry)));
+                lines.push(...markdownIndexedProfileTable(
+                    group.settings,
+                    guide.filamentSlots,
+                    globalSettings
+                ));
                 lines.push('');
             }
         }
@@ -825,7 +1174,7 @@
                 `<summary>${globalEntries.length} settings</summary>`,
                 ''
             );
-            globalEntries.forEach(entry => lines.push(markdownSetting(entry)));
+            globalEntries.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
             lines.push('', '</details>');
         }
 

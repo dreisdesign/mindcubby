@@ -1,7 +1,7 @@
 {
-    "name": "Grabber - 3MF Print Setup Inspector",
-    "short_name": "Grabber",
-    "description": "Grab all 3MF print settings in plain text",
+    "name": "3MF Grabber",
+    "short_name": "3MF Grabber",
+    "description": "Import 3MF. Extract all settings. Export JSON, CSV, or Markdown.",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",

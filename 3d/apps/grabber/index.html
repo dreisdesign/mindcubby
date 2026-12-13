@@ -6,22 +6,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-    <meta name="app-name" content="Grabber">
-    <meta name="application-name" content="Grabber">
+    <meta name="app-name" content="3MF Grabber">
+    <meta name="application-name" content="3MF Grabber">
     <meta name="description"
-        content="Grab all 3MF print settings. Review per-STL object overrides, height-range modifiers, profile changes, and global settings in plain text.">
+        content="Import 3MF. Extract object overrides, height-range modifiers, profile changes, and global settings. Export JSON, CSV, Markdown, or plain text.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Grabber">
-    <title>Grabber - Grabs All Your 3MF Print Settings</title>
+    <meta name="apple-mobile-web-app-title" content="3MF Grabber">
+    <title>3MF Grabber - Import, Extract, and Export</title>
     <link rel="canonical" href="https://mindcubby.com/3d/apps/grabber/">
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=rounded-20261207">
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=rounded-20261207">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=rounded-20261207">
     <link rel="apple-touch-icon-precomposed" href="apple-touch-icon.png?v=rounded-20261207">
     <link rel="manifest" href="gcoder.webmanifest?v=rounded-20261207">
-    <link rel="stylesheet" href="style.css?v=20261212-grabber-header-v2">
+    <link rel="stylesheet" href="style.css?v=20261212-grabber-assembly-v4">
 </head>
 
 <body>
@@ -42,9 +42,10 @@
             </select>
         </label>
         <header>
-            <h1>Grabber</h1>
-            <h2 class="grabber-tagline">Grabs All Your 3MF Print Settings</h2>
-            <p class="grabber-description">Per-STL object overrides, height-range modifiers, profile changes, and global settings in plain text—works with Bambu Studio, ElegooSlicer, and OrcaSlicer.</p>
+            <h1>3MF Grabber</h1>
+            <p class="grabber-description">Import 3MF | Extract All Settings | Export .JSON, .CSV, .MD</p>
+            <i>Per-STL object overrides | height-range modifiers | profile changes</i>
+            <i>For Bambu Studio, ElegooSlicer, and OrcaSlicer.</i>
         </header>
 
         <main>
@@ -203,8 +204,8 @@
             window.history.replaceState({}, document.title, window.location.pathname);
         }
     </script>
-    <script src="print-guide.js?v=20261204-grabber-v8"></script>
-    <script src="script.js?v=20261204-grabber-v8"></script>
+    <script src="print-guide.js?v=20261213-filament-matrix-v1"></script>
+    <script src="script.js?v=20261213-filament-matrix-v1"></script>
 </body>
 
 </html>
