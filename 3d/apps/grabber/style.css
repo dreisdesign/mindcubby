@@ -302,16 +302,45 @@ button:disabled:hover {
     margin-bottom: 2rem;
 }
 
-.structured-summary > h3,
+.summary-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
+    margin: 0 0 1.25rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.85rem;
+}
+
+.summary-nav a {
+    color: var(--primary-color);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.summary-nav a:hover,
+.summary-nav a:focus-visible {
+    text-decoration: underline;
+}
+
+.summary-nav span {
+    color: #aaa;
+}
+
+.structured-summary > h2,
 .summary-files h4,
 .object-summary h4,
 .summary-group h5,
-.height-range h5 {
+.height-range h6 {
     margin-top: 0;
 }
 
+.structured-summary h2,
 .structured-summary h3,
-.object-summary h4 {
+.object-summary h4,
+.object-summary h3 {
     color: var(--primary-color);
 }
 
@@ -326,7 +355,15 @@ button:disabled:hover {
     margin: 0 0 1.5rem;
 }
 
-.project-summary h3 {
+.project-summary h2 {
+    margin-bottom: 0.75rem;
+}
+
+.filament-summary {
+    margin: 0 0 1.5rem;
+}
+
+.filament-summary h2 {
     margin-bottom: 0.75rem;
 }
 
@@ -382,7 +419,7 @@ button:disabled:hover {
     margin-top: 0.9rem;
 }
 
-.height-range h5 {
+.height-range h6 {
     margin-bottom: 0.4rem;
     color: #444;
     font-size: 0.9rem;
@@ -461,7 +498,8 @@ button:disabled:hover {
     text-align: center;
 }
 
-.settings-table.project-summary-table th:first-child {
+.settings-table.project-summary-table th:first-child,
+.settings-table.project-summary-table td:first-child {
     width: 28%;
     color: var(--primary-color);
     font-size: 0.85rem;
@@ -469,9 +507,61 @@ button:disabled:hover {
     text-transform: none;
 }
 
+.settings-table.project-summary-table th:last-child,
 .settings-table.project-summary-table td:last-child {
     width: 72%;
     text-align: left;
+}
+
+.project-summary-table {
+    min-width: 0;
+}
+
+.project-summary-table th:nth-child(2),
+.project-summary-table td:nth-child(2) {
+    width: 72%;
+}
+
+.filament-summary-table {
+    min-width: 520px;
+}
+
+.filament-summary-table th:first-child,
+.filament-summary-table td:first-child {
+    width: 28%;
+    color: var(--primary-color);
+    text-align: left;
+    text-transform: none;
+}
+
+.filament-summary-table th:nth-child(2),
+.filament-summary-table td:nth-child(2) {
+    width: auto;
+}
+
+.filament-summary-table th:nth-child(3),
+.filament-summary-table td:nth-child(3) {
+    width: 4rem;
+    min-width: 4rem;
+    text-align: center;
+}
+
+.filament-summary-table th:nth-child(4),
+.filament-summary-table td:nth-child(4) {
+    width: 6rem;
+    min-width: 6rem;
+    text-align: left;
+}
+
+.filament-summary-color[style] {
+    padding: 0;
+    background: var(--filament-color);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.filament-summary-hex code {
+    margin: 0;
+    color: #555;
 }
 
 .settings-table td code {
@@ -488,9 +578,18 @@ button:disabled:hover {
     font-size: 0.85rem;
 }
 
-.global-settings {
-    margin-top: 1.5rem;
+.global-settings-section {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
     border-top: 1px solid var(--border-color);
+}
+
+.global-settings-section h2 {
+    margin: 0 0 0.5rem;
+}
+
+.global-settings {
+    border-top: none;
 }
 
 .profile-overrides {
@@ -509,11 +608,11 @@ button:disabled:hover {
     margin-top: 1.5rem;
 }
 
-.profile-overrides .summary-group h4 {
+.profile-overrides .summary-group h3 {
     margin: 0 0 0.75rem;
 }
 
-.profile-overrides h4 span {
+.profile-overrides h3 span {
     color: #777;
     font-size: 0.8rem;
     font-weight: 500;
@@ -555,8 +654,10 @@ button:disabled:hover {
     border-top: 2px solid var(--primary-color);
 }
 
-.plate-summary:first-child {
+.plates-summary > .plate-summary:first-of-type {
     margin-top: 0;
+    padding-top: 0;
+    border-top: none;
 }
 
 .plate-summary > h3 {
@@ -564,11 +665,20 @@ button:disabled:hover {
     color: var(--primary-color);
 }
 
+.plates-summary,
+.objects-summary {
+    margin-top: 2rem;
+}
+
+.structured-summary section[id] {
+    scroll-margin-top: 1rem;
+}
+
 .instance-overrides {
     margin-top: 0.75rem;
 }
 
-.instance-overrides h5 {
+.instance-overrides h6 {
     margin: 0 0 0.5rem;
     color: var(--primary-color);
 }

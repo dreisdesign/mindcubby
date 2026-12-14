@@ -25,7 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wrapped the results actions, processed timestamp, and long restored filenames on phone widths so GCODER no longer overflows the viewport after loading a file.
 
 ### Changed
-- Replaced the pipe-delimited project context line with a compact Project Details table and one readable row per Filament or Extruder.
+- Added a separate Filament table with profile, filled Color cell, and exact hex value.
+- Added a text jump navigation and corrected the result heading hierarchy to Project Details, Plates, Profile Modifications, and Global Settings.
+- Replaced the pipe-delimited project context line with compact Project Details and separate Filament tables, one readable row per Filament or Extruder.
 - Resolved scalar per-object, assembly-instance, and height-range Extruder values to their Filament or physical Extruder profile names outside the raw Global Settings section.
 - Grouped per-filament printer/profile settings into a matrix with filament columns and separate First Layer / Other Layers rows; the matrix scrolls locally on narrow screens.
 - Labeled indexed print settings with their actual filament profile when the 3MF represents a single-extruder multi-material project, and with Extruder labels for true multi-extruder projects.

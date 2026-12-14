@@ -1045,7 +1045,7 @@
             '',
             `Generated from \`${markdownCode(guide.sourceFilename)}\` by Grabber.`,
             '',
-            '## Project setup',
+            '## Project Details',
         ];
 
         const projectLines = [
@@ -1053,22 +1053,48 @@
             ['Printer', guide.printer],
             ['Nozzle', guide.nozzleDiameter ? `${guide.nozzleDiameter} mm` : ''],
             ['Layer height', guide.layerHeight ? `${guide.layerHeight} mm` : ''],
-            ['Filament', [guide.filament, guide.filamentProfile].filter(Boolean).join(' — ')],
             ['Print profile', guide.printProfile],
         ];
         for (const [label, value] of projectLines) {
             if (value) lines.push(`- **${label}:** ${markdownInline(value)}`);
         }
 
+        if (guide.filamentSlots?.length) {
+            lines.push('', '## Filament', '');
+            lines.push('| Slot | Profile | Hex |');
+            lines.push('|---|---|---|');
+            for (const slot of guide.filamentSlots) {
+                const slotLabel = `${slot.kind} ${slot.index}`;
+                const profile = slot.name || '';
+                const color = slot.color || '';
+                lines.push(`| ${markdownInline(slotLabel)} | ${markdownInline(profile)} | ${markdownInline(color)} |`);
+            }
+        } else {
+            const filament = [guide.filament, guide.filamentProfile].filter(Boolean).join(' — ');
+            if (filament) {
+                lines.push('', '## Filament', '');
+                lines.push(`- **Filament:** ${markdownInline(filament)}`);
+            }
+        }
+
+        if (guide.projectDefaults?.length) {
+            lines.push('', '### Referenced project defaults', '');
+            guide.projectDefaults.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
+        }
+
         const plateNames = (guide.objects || [])
             .flatMap(object => object.plates?.length ? object.plates : [])
             .filter((name, index, all) => all.indexOf(name) === index);
-        const plateSections = plateNames.length > 0
-            ? plateNames.map(name => ({ name, objects: (guide.objects || []).filter(object => object.plates?.includes(name)) }))
-            : [{ name: 'Project', objects: guide.objects || [] }];
+        const plateSections = plateNames.map(name => ({
+            name,
+            objects: (guide.objects || []).filter(object => object.plates?.includes(name)),
+        }));
 
+        if (plateSections.length > 0) {
+            lines.push('', '## Plates', '');
+        }
         for (const plate of plateSections) {
-            lines.push('', `## ${markdownInline(plate.name)}`, '', '### STL files', '');
+            lines.push('', `### ${markdownInline(plate.name)}`, '', '#### STL files', '');
             const plateSourceFiles = plate.objects
                 .flatMap(object => object.sourceFiles?.length ? object.sourceFiles : [object.name])
                 .filter((name, index, all) => all.indexOf(name) === index);
@@ -1077,7 +1103,7 @@
             }
 
             for (const object of plate.objects) {
-                lines.push('', `### ${markdownInline(object.name)}`, '', '#### Object overrides', '');
+                lines.push('', `#### ${markdownInline(object.name)}`, '', '##### Object overrides', '');
                 if (object.baseOverrides?.length) {
                     object.baseOverrides.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
                 } else {
@@ -1085,23 +1111,23 @@
                 }
 
                 if (object.partOverrides?.length) {
-                    lines.push('', '#### Assembly / STL instance overrides', '');
+                    lines.push('', '##### Assembly / STL instance overrides', '');
                     for (const part of object.partOverrides) {
                         const label = part.sourceFile
-                            ? `##### Instance ${part.instance} — ${markdownInline(part.sourceFile)}`
-                            : `##### Instance ${part.instance}`;
+                            ? `###### Instance ${part.instance} — ${markdownInline(part.sourceFile)}`
+                            : `###### Instance ${part.instance}`;
                         lines.push(label, '');
                         part.settings.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
                         lines.push('');
                     }
                 }
 
-                lines.push('', '#### Object height range modifiers', '');
+                lines.push('', '##### Object height range modifiers', '');
                 if (!object.ranges?.length) {
                     lines.push('- No height range modifiers.');
                 }
                 for (const range of object.ranges || []) {
-                    lines.push(`##### ${heightText(range.minZ)}–${heightText(range.maxZ)}`, '');
+                    lines.push(`###### ${heightText(range.minZ)}–${heightText(range.maxZ)}`, '');
                     if (range.changes?.length) {
                         range.changes.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
                     } else {
@@ -1112,9 +1138,12 @@
             }
         }
 
-        for (const object of guide.objects || []) {
-            if (object.plates?.length) continue;
-            lines.push('', `## ${markdownInline(object.name)}`, '', '### Object overrides', '');
+        const unplacedObjects = (guide.objects || []).filter(object => !object.plates?.length);
+        if (unplacedObjects.length > 0) {
+            lines.push('', '## Objects', '');
+        }
+        for (const object of unplacedObjects) {
+            lines.push('', `### ${markdownInline(object.name)}`, '', '#### Object overrides', '');
             if (object.baseOverrides?.length) {
                 object.baseOverrides.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
             } else {
@@ -1122,23 +1151,23 @@
             }
 
             if (object.partOverrides?.length) {
-                lines.push('', '### Assembly / STL instance overrides', '');
+                lines.push('', '#### Assembly / STL instance overrides', '');
                 for (const part of object.partOverrides) {
                     const label = part.sourceFile
-                        ? `#### Instance ${part.instance} — ${markdownInline(part.sourceFile)}`
-                        : `#### Instance ${part.instance}`;
+                        ? `##### Instance ${part.instance} — ${markdownInline(part.sourceFile)}`
+                        : `##### Instance ${part.instance}`;
                     lines.push(label, '');
                     part.settings.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
                     lines.push('');
                 }
             }
 
-            lines.push('', '### Object height range modifiers', '');
+            lines.push('', '#### Object height range modifiers', '');
             if (!object.ranges?.length) {
                 lines.push('- No height range modifiers.');
             }
             for (const range of object.ranges || []) {
-                lines.push(`#### ${heightText(range.minZ)}–${heightText(range.maxZ)}`, '');
+                lines.push(`##### ${heightText(range.minZ)}–${heightText(range.maxZ)}`, '');
                 if (range.changes?.length) {
                     range.changes.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
                 } else {
@@ -1146,11 +1175,6 @@
                 }
                 lines.push('');
             }
-        }
-
-        if (guide.projectDefaults?.length) {
-            lines.push('## Referenced project defaults', '');
-            guide.projectDefaults.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
         }
 
         const profileOverrideGroups = (guide.profileOverrides || []).filter(group => group.settings?.length);
@@ -1174,7 +1198,7 @@
         if (globalEntries.length > 0) {
             lines.push(
                 '',
-                '## Complete global settings',
+                '## Global Settings',
                 '',
                 `<details>`,
                 `<summary>${globalEntries.length} settings</summary>`,

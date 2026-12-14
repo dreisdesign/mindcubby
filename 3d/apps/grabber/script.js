@@ -1156,43 +1156,44 @@ document.addEventListener('DOMContentLoaded', () => {
         const api = window.GCODERPrintGuide;
         const safe = (value) => escapeHtml(value);
         const profileOverrideGroups = (guide.profileOverrides || []).filter(group => group.settings?.length);
-        const profileOverrideCount = profileOverrideGroups.reduce(
-            (total, group) => total + group.settings.length,
-            0
-        );
         const globalEntries = Object.entries(specs.hierarchy?.global_settings || {})
             .filter(([, value]) => api.hasMeaningfulValue(value))
             .map(([key, value]) => ({ key, value: String(value ?? '') }));
         const projectFacts = [
-            ['Slicer', [guide.slicer, guide.orcaVersion].filter(Boolean).join(' / ')],
-            ['Printer', guide.printer],
-            ['Layer height', guide.layerHeight ? `${guide.layerHeight} mm` : ''],
-            ...(guide.filamentSlots?.length
-                ? guide.filamentSlots.map(slot => [
-                    `${slot.kind} ${slot.index}`,
-                    slot.name || '',
-                ])
-                : [['Filament', [guide.filament, guide.filamentProfile].filter(Boolean).join(' — ')]]),
-        ].filter(([, value]) => value);
+            { label: 'Slicer', value: [guide.slicer, guide.orcaVersion].filter(Boolean).join(' / ') },
+            { label: 'Printer', value: guide.printer },
+            { label: 'Layer height', value: guide.layerHeight ? `${guide.layerHeight} mm` : '' },
+        ].filter(fact => fact.value);
+        const filamentFacts = guide.filamentSlots?.length
+            ? guide.filamentSlots.map(slot => ({
+                label: `${slot.kind} ${slot.index}`,
+                value: slot.name || '',
+                color: slot.color || '',
+            })).filter(fact => fact.value || fact.color)
+            : [{
+                label: 'Filament',
+                value: [guide.filament, guide.filamentProfile].filter(Boolean).join(' — '),
+                color: '',
+            }].filter(fact => fact.value);
 
-        const renderObjectHTML = object => {
+        const renderObjectHTML = (object, headingTag = 'h4') => {
             const rangesHTML = (object.ranges || []).map(range => `
                 <section class="height-range">
-                    <h5>${safe(api.heightText(range.minZ))}–${safe(api.heightText(range.maxZ))}</h5>
+                    <h6>${safe(api.heightText(range.minZ))}–${safe(api.heightText(range.maxZ))}</h6>
                     ${renderSettingTable(range.changes, 'No explicit settings in this range.')}
                 </section>
             `).join('');
 
             const partOverridesHTML = (object.partOverrides || []).map(part => `
                 <section class="instance-overrides">
-                    <h5>Instance ${safe(part.instance)}${part.sourceFile ? ` — ${safe(part.sourceFile)}` : ''}</h5>
+                    <h6>Instance ${safe(part.instance)}${part.sourceFile ? ` — ${safe(part.sourceFile)}` : ''}</h6>
                     ${renderSettingTable(part.settings, 'No instance overrides.')}
                 </section>
             `).join('');
 
             return `
                 <section class="object-summary">
-                    <h4>${safe(object.name)}</h4>
+                    <${headingTag}>${safe(object.name)}</${headingTag}>
                     ${object.plates?.length > 0
                         ? `<p class="object-meta">Plate: ${object.plates.map(safe).join(', ')}</p>`
                         : ''}
@@ -1214,13 +1215,15 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         };
 
-        const plateNames = guide.objects
+        const actualPlateNames = guide.objects
             .flatMap(object => object.plates?.length ? object.plates : [])
             .filter((name, index, all) => all.indexOf(name) === index);
         const hasUnplacedObjects = guide.objects.some(object => !object.plates?.length);
-        if (hasUnplacedObjects) plateNames.push('Project');
-        const plateSections = plateNames.length > 0
-            ? plateNames.map(plateName => {
+        const groupedPlateNames = [
+            ...actualPlateNames,
+            ...(hasUnplacedObjects && actualPlateNames.length > 0 ? ['Project'] : []),
+        ];
+        const plateSections = groupedPlateNames.map(plateName => {
                 const plateObjects = plateName === 'Project'
                     ? guide.objects.filter(object => !object.plates?.length)
                     : guide.objects.filter(object => object.plates?.includes(plateName));
@@ -1237,7 +1240,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 );
                 return `
                     <section class="plate-summary">
-                        <h3>${safe(plateName)}</h3>
+                        <h3 id="${plateName === 'Project' ? 'plate-project' : `plate-${plateName.replace(/\D/g, '') || plateName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}">${safe(plateName)}</h3>
                         <p class="summary-counts">
                             <strong>${safe(plateSourceFiles.length)}</strong> STL file${plateSourceFiles.length === 1 ? '' : 's'}
                             <span aria-hidden="true"> | </span>
@@ -1251,11 +1254,26 @@ document.addEventListener('DOMContentLoaded', () => {
                             <h4>STL Files</h4>
                             <ul>${plateSourceFiles.map(file => `<li><code>${safe(file)}</code></li>`).join('')}</ul>
                         </section>
-                        <div class="summary-objects">${plateObjects.map(renderObjectHTML).join('')}</div>
+                        <div class="summary-objects">${plateObjects.map(object =>
+                            renderObjectHTML(object)
+                        ).join('')}</div>
                     </section>
                 `;
-            }).join('')
-            : `<div class="summary-objects">${guide.objects.map(renderObjectHTML).join('')}</div>`;
+            }).join('');
+
+        const profileNavItems = profileOverrideGroups.map(group => ({
+            id: `profile-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+            label: group.label,
+        }));
+        const navItems = [
+            ...(projectFacts.length > 0 ? [{ id: 'project-details', label: 'Project Details' }] : []),
+            ...(filamentFacts.length > 0 ? [{ id: 'filament', label: 'Filament' }] : []),
+            ...(actualPlateNames.length > 0
+                ? [{ id: 'plates', label: `Plates (${actualPlateNames.length})` }]
+                : [{ id: 'objects', label: `Objects (${guide.objects.length})` }]),
+            ...profileNavItems,
+            { id: 'global-settings', label: 'Global Settings' },
+        ];
 
         const warningsHTML = guide.warnings?.length > 0
             ? `<aside class="summary-note"><strong>Review:</strong><ul>${guide.warnings.map(warning => `<li>${safe(warning)}</li>`).join('')}</ul></aside>`
@@ -1263,29 +1281,88 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return `
             <section class="structured-summary">
+                <nav class="summary-nav" aria-label="Jump to Grabber result sections">
+                    ${navItems.map(item => `<a href="#${item.id}">${safe(item.label)}</a>`).join('<span aria-hidden="true">·</span>')}
+                </nav>
                 ${projectFacts.length > 0 ? `
-                    <section class="project-summary">
-                        <h3>Project Details</h3>
-                        <table class="settings-table project-summary-table">
-                            <tbody>
-                                ${projectFacts.map(([label, value]) => `
+                    <section class="project-summary" id="project-details">
+                        <h2>Project Details</h2>
+                        <div class="settings-table-scroll">
+                            <table class="settings-table project-summary-table">
+                                <thead>
                                     <tr>
-                                        <th scope="row">${safe(label)}</th>
-                                        <td>${safe(value)}</td>
+                                        <th scope="col">Detail</th>
+                                        <th scope="col">Value</th>
                                     </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    ${projectFacts.map(fact => {
+                                        return `
+                                            <tr>
+                                                <th scope="row">${safe(fact.label)}</th>
+                                                <td>${safe(fact.value)}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
                     </section>
                 ` : ''}
-                ${plateSections}
+                ${filamentFacts.length > 0 ? `
+                    <section class="filament-summary" id="filament">
+                        <h2>Filament</h2>
+                        <div class="settings-table-scroll">
+                            <table class="settings-table filament-summary-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Slot</th>
+                                        <th scope="col">Profile</th>
+                                        <th scope="col">Color</th>
+                                        <th scope="col">Hex</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${filamentFacts.map(fact => {
+                                        const color = /^#[0-9a-f]{6}$/i.test(fact.color || '')
+                                            ? fact.color
+                                            : '';
+                                        return `
+                                            <tr>
+                                                <th scope="row">${safe(fact.label)}</th>
+                                                <td>${safe(fact.value)}</td>
+                                                <td class="filament-summary-color"${color
+                                                    ? ` style="--filament-color: ${safe(color)}" aria-label="${safe(`${fact.label} color ${color}`)}"`
+                                                    : ''}></td>
+                                                <td class="filament-summary-hex">${color ? `<code>${safe(color)}</code>` : ''}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                ` : ''}
+                ${actualPlateNames.length > 0 ? `
+                    <section class="plates-summary" id="plates">
+                        <h2>Plates</h2>
+                        ${plateSections}
+                    </section>
+                ` : `
+                    <section class="objects-summary" id="objects">
+                        <h2>Objects</h2>
+                        <div class="summary-objects">${guide.objects.map(object =>
+                            renderObjectHTML(object, 'h3')
+                        ).join('')}</div>
+                    </section>
+                `}
                 ${profileOverrideGroups.length > 0 ? `
                     <section class="profile-overrides">
-                        <h3>Profile Modifications</h3>
+                        <h2>Profile Modifications</h2>
                         <p class="profile-overrides-note">Current values differ from the selected slicer profile. The 3MF does not store the previous baseline values.</p>
                         ${profileOverrideGroups.map(group => `
-                            <section class="summary-group">
-                                <h4>${safe(group.label)}${group.profileName ? ` <span>— ${safe(group.profileName)}</span>` : ''}</h4>
+                            <section class="summary-group" id="profile-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}">
+                                <h3>${safe(group.label)}${group.profileName ? ` <span>— ${safe(group.profileName)}</span>` : ''}</h3>
                                 ${renderIndexedProfileTable(
                                     group.settings,
                                     guide.filamentSlots || [],
@@ -1296,10 +1373,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         `).join('')}
                     </section>
                 ` : ''}
-                <details class="global-settings">
-                    <summary>Global Settings <span>${safe(globalEntries.length)} entries</span></summary>
-                    ${renderSettingTable(globalEntries, 'No global settings found.', false)}
-                </details>
+                <section class="global-settings-section" id="global-settings">
+                    <h2>Global Settings</h2>
+                    <details class="global-settings">
+                        <summary><span>${safe(globalEntries.length)} entries</span></summary>
+                        ${renderSettingTable(globalEntries, 'No global settings found.', false)}
+                    </details>
+                </section>
                 ${warningsHTML}
             </section>
         `;

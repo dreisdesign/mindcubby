@@ -358,11 +358,15 @@ test('generates a shareable Markdown setup summary', () => {
     const markdown = generateMarkdown(buildPrintGuide(metadata), metadata.globalSettings);
 
     assert.match(markdown, /# SpoolPod — 3MF Setup Summary/);
-    assert.match(markdown, /## cap\.stl/);
-    assert.match(markdown, /#### 0\.00 mm–0\.60 mm/);
+    assert.match(markdown, /## Project Details/);
+    assert.doesNotMatch(markdown, /## Filament/);
+    assert.match(markdown, /## Plates/);
+    assert.match(markdown, /### SpoolPod/);
+    assert.match(markdown, /#### cap\.stl/);
+    assert.match(markdown, /###### 0\.00 mm–0\.60 mm/);
     assert.match(markdown, /\(`wall_loops`\): 4/);
     assert.match(markdown, /#### 41\.00 mm–99\.00 mm/);
-    assert.match(markdown, /## Complete global settings/);
+    assert.match(markdown, /## Global Settings/);
     assert.match(markdown, /JSON\/CSV keep the same data/);
 });
 
@@ -475,6 +479,12 @@ test('uses filament names and colours for single-extruder multi-material slots',
         guideApi.formatValue('extruder', '2', guide.filamentSlots),
         'Filament 2 · Elegoo PLA Matte'
     );
+
+    const markdown = generateMarkdown(guide, metadata.globalSettings);
+    assert.match(markdown, /\| Filament 1 \| Elegoo PLA Basic \| #7c4c00 \|/);
+    assert.match(markdown, /\| Filament 2 \| Elegoo PLA Matte \| #d6d6d6 \|/);
+    assert.match(markdown, /\| Filament 3 \| Elegoo PLA Matte \| #f4a4c0 \|/);
+    assert.doesNotMatch(markdown, /\*\*Filament 1:\*\*/);
 });
 
 test('uses extruder labels for true multi-extruder hardware', () => {
