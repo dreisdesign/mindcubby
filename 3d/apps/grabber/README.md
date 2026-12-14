@@ -13,7 +13,8 @@ Per-STL object overrides | height-range modifiers | profile changes | all global
 - 3MF Setup Handoffs: Grabber maps STL filenames to per-object settings and exact height-range modifiers while retaining complete project settings.
 - Assembly Support: Grabber separates assembly/object settings from per-STL instance overrides, preserving values such as an instance-specific outer-wall speed.
 - Plate Organization: Multi-plate projects are grouped into separate plate sections in the on-screen summary and exports.
-- Plate Previews: Grabber shows each available 3MF plate thumbnail beside its STL filenames for visual context.
+- Plate Previews: Grabber shows each available 3MF plate thumbnail beside its object hierarchy for visual context.
+- Object Hierarchy: Plate sections list readable slicer objects first, with Assembly members and STL source details beneath each Assembly.
 - Filament-Aware Labels: Indexed settings identify each single-extruder multi-material filament slot with its actual profile name; true multi-extruder projects retain Extruder labels.
 - Slicer-Aligned Presentation: Printer/profile matrices use filament columns and First Layer / Other Layers rows to mirror the slicer UI where supported metadata makes that distinction available.
 - Profile Modifications: Exposes Process, Filament, and Printer values that differ from the selected slicer profile, while clearly noting that baseline values are not embedded in the 3MF.

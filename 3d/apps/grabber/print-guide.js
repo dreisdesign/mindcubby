@@ -237,14 +237,22 @@
         const plates = [];
         for (const plateElement of directChildren(rootElement, 'plate')) {
             const plateMetadata = metadataFor(plateElement);
-            const objectIds = directChildren(plateElement, 'model_instance')
-                .map(instance => metadataFor(instance).object_id)
-                .filter(safeKey)
-                .filter(Boolean);
+            const modelInstances = directChildren(plateElement, 'model_instance')
+                .map(instance => {
+                    const metadata = metadataFor(instance);
+                    return {
+                        objectId: safeKey(metadata.object_id) || '',
+                        instanceId: safeKey(metadata.instance_id) || '',
+                        identifyId: safeKey(metadata.identify_id) || '',
+                    };
+                })
+                .filter(instance => instance.objectId);
             plates.push({
                 id: plateMetadata.plater_id || '',
                 name: plateMetadata.plater_name || `Plate ${plates.length + 1}`,
-                objectIds,
+                objectIds: modelInstances.map(instance => instance.objectId)
+                    .filter((value, index, all) => all.indexOf(value) === index),
+                modelInstances,
                 thumbnailFile: plateMetadata.thumbnail_file || '',
             });
         }
@@ -753,7 +761,6 @@
                 .filter(Boolean);
             const aliases = new Set(ownAliases);
             const heights = [];
-
             for (const alias of ownAliases) {
                 for (const coreAlias of coreModel.objectAliases?.[alias] || []) aliases.add(String(coreAlias));
                 const height = Number(coreModel.objectHeights?.[alias]);
@@ -801,12 +808,19 @@
                     .filter(([, value]) => hasMeaningfulValue(value))
                     .map(([key, value]) => settingEntry(key, value, model.settings?.[key] ?? globalSettings[key] ?? null)),
             })).filter(part => part.settings.length > 0);
+            const instances = (model.parts || []).map((part, index) => ({
+                instance: index + 1,
+                id: part.id || '',
+                name: part.name || '',
+                sourceFile: part.sourceFile || '',
+            }));
 
             guideObjects.push({
                 id: model.id,
                 name: model.name,
                 sourceFiles: model.sourceFiles || [],
                 plates: getPlateNames(plates, model.id),
+                instances,
                 baseOverrides,
                 partOverrides,
                 ranges,
@@ -841,7 +855,7 @@
         }
 
         return {
-            version: 7,
+            version: 9,
             projectName: projectNameFromFilename(filename),
             sourceFilename: filename || '',
             slicer: coreModel.metadata?.Application || '',
@@ -1123,16 +1137,34 @@
             lines.push('', '## Plates', '');
         }
         for (const plate of plateSections) {
-            lines.push('', `### ${markdownInline(plate.name)}`, '', '#### STL files', '');
-            const plateSourceFiles = plate.objects
-                .flatMap(object => object.sourceFiles?.length ? object.sourceFiles : [object.name])
-                .filter((name, index, all) => all.indexOf(name) === index);
-            for (const sourceFile of plateSourceFiles) {
-                lines.push(`- \`${markdownCode(sourceFile)}\``);
-            }
+            lines.push('', `### ${markdownInline(plate.name)}`, '', '#### Objects', '');
+            plate.objects.forEach((object, index) => {
+                const objectLabel = `Object ${index + 1}`;
+                const objectName = object.name || object.sourceFiles?.[0] || 'Unnamed object';
+                lines.push(`- **${markdownInline(objectLabel)} — ${markdownInline(objectName)}**`);
+                const instances = object.instances || [];
+                const isAssembly = object.name === 'Assembly'
+                    || instances.length > 1;
+                if (isAssembly) {
+                    for (const instance of instances) {
+                        const sourceLabel = instance.sourceFile
+                            ? ` — ${markdownInline(instance.sourceFile)}`
+                            : '';
+                        lines.push(`  - Instance ${instance.instance}${sourceLabel}`);
+                    }
+                }
+            });
 
             for (const object of plate.objects) {
-                lines.push('', `#### ${markdownInline(object.name)}`, '', '##### Object overrides', '');
+                const objectIndex = plate.objects.indexOf(object) + 1;
+                const objectName = object.name || object.sourceFiles?.[0] || 'Unnamed object';
+                lines.push(
+                    '',
+                    `#### Object ${objectIndex} — ${markdownInline(objectName)}`,
+                    '',
+                    '##### Object overrides',
+                    ''
+                );
                 if (object.baseOverrides?.length) {
                     object.baseOverrides.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
                 } else {
@@ -1171,8 +1203,9 @@
         if (unplacedObjects.length > 0) {
             lines.push('', '## Objects', '');
         }
-        for (const object of unplacedObjects) {
-            lines.push('', `### ${markdownInline(object.name)}`, '', '#### Object overrides', '');
+        for (const [index, object] of unplacedObjects.entries()) {
+            const objectName = object.name || object.sourceFiles?.[0] || 'Unnamed object';
+            lines.push('', `### Object ${index + 1} — ${markdownInline(objectName)}`, '', '#### Object overrides', '');
             if (object.baseOverrides?.length) {
                 object.baseOverrides.forEach(entry => lines.push(markdownSetting(entry, guide.filamentSlots)));
             } else {

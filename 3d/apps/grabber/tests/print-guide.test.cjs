@@ -129,7 +129,7 @@ test('maps height ranges to objects using component-aware geometry', () => {
     const cap = guide.objects.find(object => object.id === '4');
     const container = guide.objects.find(object => object.id === '2');
 
-    assert.equal(guide.version, 7);
+    assert.equal(guide.version, 9);
     assert.equal(cap.association, 'geometry');
     assert.equal(cap.rangeGroupId, '2');
     assert.equal(container.association, 'component-id');
@@ -151,6 +151,77 @@ test('includes matching plate preview metadata from the 3MF', () => {
     assert.equal(guide.plates[0].name, 'SpoolPod');
     assert.equal(guide.plates[0].thumbnailFile, 'Metadata/plate_1.png');
     assert.equal(guide.plates[0].thumbnail, 'data:image/png;base64,AAAA');
+});
+
+test('includes readable object and STL instance structure', () => {
+    const metadata = sampleMetadata();
+    metadata.modelSettings.objects = [
+        {
+            id: '2',
+            name: 'TEST_Cream.stl',
+            sourceFiles: ['TEST_Cream.stl'],
+            partIds: ['1'],
+            settings: { extruder: '1', outer_wall_speed: '30' },
+            parts: [
+                {
+                    id: '1',
+                    name: 'TEST_Cream.stl',
+                    sourceFile: 'TEST_Cream.stl',
+                    settings: {},
+                },
+            ],
+        },
+        {
+            id: '5',
+            name: 'Assembly',
+            sourceFiles: ['TEST_Cream.stl'],
+            partIds: ['3', '4'],
+            settings: { extruder: '2', outer_wall_speed: '70' },
+            parts: [
+                {
+                    id: '3',
+                    name: 'TEST_Cream.stl',
+                    sourceFile: 'TEST_Cream.stl',
+                    settings: { extruder: '2', outer_wall_speed: '20' },
+                },
+                {
+                    id: '4',
+                    name: 'TEST_Cream.stl',
+                    sourceFile: 'TEST_Cream.stl',
+                    settings: { extruder: '3' },
+                },
+            ],
+        },
+    ];
+    metadata.modelSettings.plates = [{
+        id: '1',
+        name: 'Plate 1',
+        objectIds: ['2', '5'],
+        modelInstances: [
+            { objectId: '2', instanceId: '0' },
+            { objectId: '5', instanceId: '0' },
+        ],
+    }];
+
+    const guide = buildPrintGuide(metadata);
+    const standalone = guide.objects.find(object => object.name === 'TEST_Cream.stl');
+    const assembly = guide.objects.find(object => object.name === 'Assembly');
+
+    assert.deepEqual(
+        standalone.instances.map(instance => [instance.instance, instance.sourceFile]),
+        [[1, 'TEST_Cream.stl']]
+    );
+    assert.deepEqual(
+        assembly.instances.map(instance => [instance.instance, instance.sourceFile]),
+        [[1, 'TEST_Cream.stl'], [2, 'TEST_Cream.stl']]
+    );
+
+    const markdown = generateMarkdown(guide, metadata.globalSettings);
+    assert.match(markdown, /#### Objects/);
+    assert.match(markdown, /\*\*Object 1 — TEST\\_Cream\.stl\*\*/);
+    assert.match(markdown, /\*\*Object 2 — Assembly\*\*/);
+    assert.match(markdown, /Instance 1 — TEST\\_Cream\.stl/);
+    assert.match(markdown, /Instance 2 — TEST\\_Cream\.stl/);
 });
 
 test('filters range boilerplate but preserves every original modifier boundary', () => {
@@ -378,7 +449,10 @@ test('generates a shareable Markdown setup summary', () => {
     assert.doesNotMatch(markdown, /## Filament/);
     assert.match(markdown, /## Plates/);
     assert.match(markdown, /### SpoolPod/);
-    assert.match(markdown, /#### cap\.stl/);
+    assert.match(markdown, /#### Objects/);
+    assert.match(markdown, /\*\*Object 1 — cap\.stl\*\*/);
+    assert.match(markdown, /\*\*Object 2 — container\.stl\*\*/);
+    assert.match(markdown, /#### Object 1 — cap\.stl/);
     assert.match(markdown, /###### 0\.00 mm–0\.60 mm/);
     assert.match(markdown, /\(`wall_loops`\): 4/);
     assert.match(markdown, /#### 41\.00 mm–99\.00 mm/);

@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (
                     specs.source_format !== '3mf'
-                    || specs.print_guide?.version !== 7
+                    || specs.print_guide?.version !== 9
                 ) {
                     clearSession();
                     statusMessage.textContent = 'Grabber updated its 3MF summary. Select the 3MF again to rebuild the summary.';
@@ -549,8 +549,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 );
                 rows.push({ type: 'section_header', label: plateName === 'Project' ? 'Project Objects' : `Plate: ${plateName}` });
 
-                for (const object of plateObjects) {
-                    rows.push({ type: 'section_header', label: `Object: ${object.name}` });
+                for (const [objectIndex, object] of plateObjects.entries()) {
+                    rows.push({ type: 'section_header', label: `Object ${objectIndex + 1}: ${object.name}` });
                     rows.push({ type: 'subcategory_header', label: 'Object Overrides' });
                     for (const entry of object.baseOverrides || []) {
                         rows.push({
@@ -717,6 +717,12 @@ document.addEventListener('DOMContentLoaded', () => {
             name: object.name,
             source_files: object.sourceFiles || [],
             plates: object.plates || [],
+            instances: (object.instances || []).map(instance => ({
+                instance: instance.instance,
+                part_id: instance.id,
+                name: instance.name,
+                source_file: instance.sourceFile,
+            })),
             object_overrides: Object.fromEntries(
                 (object.baseOverrides || []).map(entry => [entry.key, entry.value])
             ),
@@ -781,9 +787,16 @@ document.addEventListener('DOMContentLoaded', () => {
             name,
             objects: (currentSpecs.print_guide?.objects || [])
                 .filter(object => object.plates?.includes(name))
-                .map(object => ({
+                .map((object, objectIndex) => ({
+                    object_index: objectIndex + 1,
                     name: object.name,
                     source_files: object.sourceFiles || [],
+                    instances: (object.instances || []).map(instance => ({
+                        instance: instance.instance,
+                        part_id: instance.id,
+                        name: instance.name,
+                        source_file: instance.sourceFile,
+                    })),
                     object_overrides: Object.fromEntries(
                         (object.baseOverrides || []).map(entry => [entry.key, entry.value])
                     ),
@@ -1196,7 +1209,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 value: [guide.filament, guide.filamentProfile].filter(Boolean).join(' — '),
                 color: '',
             }].filter(fact => fact.value);
-        const renderObjectHTML = (object, headingTag = 'h4') => {
+        const renderObjectHTML = (object, headingTag = 'h4', objectIndex = null) => {
             const rangesHTML = (object.ranges || []).map(range => `
                 <section class="height-range">
                     <h6>${safe(api.heightText(range.minZ))}–${safe(api.heightText(range.maxZ))}</h6>
@@ -1212,7 +1225,9 @@ document.addEventListener('DOMContentLoaded', () => {
             `).join('');
             return `
                 <section class="object-summary">
-                    <${headingTag}>${safe(object.name)}</${headingTag}>
+                    <${headingTag}>${objectIndex
+                        ? `Object ${safe(objectIndex)} — ${safe(object.name)}`
+                        : safe(object.name)}</${headingTag}>
                     ${object.plates?.length > 0
                         ? `<p class="object-meta">Plate: ${object.plates.map(safe).join(', ')}</p>`
                         : ''}
@@ -1246,9 +1261,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const plateObjects = plateName === 'Project'
                     ? guide.objects.filter(object => !object.plates?.length)
                     : guide.objects.filter(object => object.plates?.includes(plateName));
-                const plateSourceFiles = plateObjects
-                    .flatMap(object => object.sourceFiles?.length ? object.sourceFiles : [object.name])
-                    .filter((name, index, all) => all.indexOf(name) === index);
                 const plateInfo = (guide.plates || []).find(plate =>
                     plate.name === plateName
                     || plate.id === plateName.replace(/\D/g, '')
@@ -1264,12 +1276,27 @@ document.addEventListener('DOMContentLoaded', () => {
                     (count, object) => count + (object.partOverrides?.length || 0),
                     0
                 );
+                const plateObjectList = plateObjects.map((object, index) => {
+                    const instances = object.instances || [];
+                    const isAssembly = object.name === 'Assembly' || instances.length > 1;
+                    const instanceList = isAssembly
+                        ? `<ul class="plate-object-instance-list">${instances.map(instance =>
+                            `<li>Instance ${safe(instance.instance)}${instance.sourceFile
+                                ? ` — <code>${safe(instance.sourceFile)}</code>`
+                                : ''}</li>`
+                        ).join('')}</ul>`
+                        : '';
+                    return `
+                        <li>
+                            <strong>Object ${index + 1} — ${safe(object.name)}</strong>
+                            ${instanceList}
+                        </li>
+                    `;
+                }).join('');
                 return `
                     <section class="plate-summary">
                         <h3 id="${plateName === 'Project' ? 'plate-project' : `plate-${plateName.replace(/\D/g, '') || plateName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}">${safe(plateName)}</h3>
                         <p class="summary-counts">
-                            <strong>${safe(plateSourceFiles.length)}</strong> STL file${plateSourceFiles.length === 1 ? '' : 's'}
-                            <span aria-hidden="true"> | </span>
                             <strong>${safe(plateObjects.length)}</strong> object${plateObjects.length === 1 ? '' : 's'}
                             <span aria-hidden="true"> | </span>
                             <strong>${safe(plateInstanceOverrideCount)}</strong> instance override${plateInstanceOverrideCount === 1 ? '' : 's'}
@@ -1284,13 +1311,13 @@ document.addEventListener('DOMContentLoaded', () => {
                                     </figure>
                                 ` : ''}
                                 <div>
-                                    <h4>STL Files</h4>
-                                    <ul>${plateSourceFiles.map(file => `<li><code>${safe(file)}</code></li>`).join('')}</ul>
+                                    <h4>Objects</h4>
+                                    <ol class="plate-object-list">${plateObjectList}</ol>
                                 </div>
                             </div>
                         </section>
-                        <div class="summary-objects">${plateObjects.map(object =>
-                            renderObjectHTML(object)
+                        <div class="summary-objects">${plateObjects.map((object, index) =>
+                            renderObjectHTML(object, 'h4', index + 1)
                         ).join('')}</div>
                     </section>
                 `;
@@ -1386,8 +1413,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 ` : `
                     <section class="objects-summary" id="objects">
                         <h2>Objects</h2>
-                        <div class="summary-objects">${guide.objects.map(object =>
-                            renderObjectHTML(object, 'h3')
+                        <div class="summary-objects">${guide.objects.map((object, index) =>
+                            renderObjectHTML(object, 'h3', index + 1)
                         ).join('')}</div>
                     </section>
                 `}

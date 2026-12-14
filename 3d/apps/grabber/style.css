@@ -441,6 +441,21 @@ button:disabled:hover {
     font-size: 0.85rem;
 }
 
+.plate-object-list {
+    margin: 0.5rem 0 0;
+    padding-left: 1.35rem;
+}
+
+.plate-object-list > li {
+    margin: 0.35rem 0;
+}
+
+.plate-object-instance-list {
+    margin: 0.25rem 0 0;
+    padding-left: 1.35rem;
+    color: #777;
+}
+
 .object-summary {
     padding: 1.5rem 0;
     border-top: 1px solid var(--border-color);
