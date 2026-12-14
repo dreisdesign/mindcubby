@@ -245,6 +245,7 @@
                 id: plateMetadata.plater_id || '',
                 name: plateMetadata.plater_name || `Plate ${plates.length + 1}`,
                 objectIds,
+                thumbnailFile: plateMetadata.thumbnail_file || '',
             });
         }
 
@@ -719,8 +720,33 @@
         modelSettings = { objects: [], plates: [] },
         rangeGroups = [],
         coreModel = { metadata: {}, objectHeights: {}, objectAliases: {} },
+        platePreviews = {},
     }) {
         const plates = modelSettings.plates || [];
+        const normalizedPlatePreviews = Object.fromEntries(
+            Object.entries(platePreviews || {}).map(([path, preview]) => [
+                String(path).replace(/^\/+/, '').toLowerCase(),
+                preview,
+            ])
+        );
+        const guidePlates = plates.map((plate, index) => {
+            const candidates = [
+                plate.thumbnailFile,
+                plate.id ? `Metadata/plate_${plate.id}.png` : '',
+                `Metadata/plate_${index + 1}.png`,
+            ].filter(Boolean);
+            const thumbnail = candidates
+                .map(candidate => normalizedPlatePreviews[
+                    String(candidate).replace(/^\/+/, '').toLowerCase()
+                ])
+                .find(value => /^data:image\/(?:png|jpeg|webp);base64,/i.test(String(value || '')));
+            return {
+                id: plate.id || '',
+                name: plate.name || `Plate ${index + 1}`,
+                thumbnailFile: plate.thumbnailFile || '',
+                thumbnail: thumbnail || '',
+            };
+        });
         const models = (modelSettings.objects || []).map(model => {
             const ownAliases = [model.id, ...(model.partIds || [])]
                 .map(String)
@@ -815,7 +841,7 @@
         }
 
         return {
-            version: 6,
+            version: 7,
             projectName: projectNameFromFilename(filename),
             sourceFilename: filename || '',
             slicer: coreModel.metadata?.Application || '',
@@ -829,6 +855,7 @@
             filamentSlots: filamentSlots(globalSettings),
             projectDefaults: projectDefaults(globalSettings, relevantKeys),
             profileOverrides: profileOverrides(globalSettings),
+            plates: guidePlates,
             objects: guideObjects,
             warnings,
         };
@@ -840,6 +867,7 @@
         modelSettingsContent,
         layerRangesContent,
         modelXmlContent,
+        platePreviews = {},
     }) {
         const globalSettings = parseProjectSettings(projectSettingsContent);
         const modelSettings = parseModelSettings(modelSettingsContent);
@@ -854,6 +882,7 @@
             modelSettings,
             rangeGroups,
             coreModel,
+            platePreviews,
         });
     }
 

@@ -184,9 +184,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function sanitizeStoredString(value, maxLength = 10000) {
+        const isEmbeddedImage = /^data:image\/(?:png|jpeg|webp);base64,/i.test(String(value));
+        const isEmbeddedSvg = /^<svg(?:\s|>)/i.test(String(value));
+        const effectiveMaxLength = isEmbeddedImage || isEmbeddedSvg ? 400000 : maxLength;
         return String(value ?? '')
             .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
-            .slice(0, maxLength);
+            .slice(0, effectiveMaxLength);
     }
 
     function sanitizeStoredData(value, depth = 0) {
@@ -269,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (
                     specs.source_format !== '3mf'
-                    || specs.print_guide?.version !== 6
+                    || specs.print_guide?.version !== 7
                 ) {
                     clearSession();
                     statusMessage.textContent = 'Grabber updated its 3MF summary. Select the 3MF again to rebuild the summary.';
@@ -358,6 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
             modelSettingsContent: fileContents.modelSettingsContent,
             layerRangesContent: fileContents.layerRangesContent,
             modelXmlContent: fileContents.modelXmlContent,
+            platePreviews: fileContents.platePreviews,
         });
         specs.source_format = '3mf';
 
@@ -383,12 +387,29 @@ document.addEventListener('DOMContentLoaded', () => {
             return zipContents.files[actualPath].async('string');
         }
 
+        const platePreviews = {};
+        for (const entryPath of entries) {
+            if (!/^metadata\/plate_\d+\.(png|jpe?g|webp)$/i.test(entryPath)) continue;
+            const file = zipContents.files[entryPath];
+            if (!file || file.dir) continue;
+            const base64 = await file.async('base64');
+            if (!base64 || base64.length > 400000) continue;
+            const extension = entryPath.split('.').pop()?.toLowerCase();
+            const mimeType = extension === 'jpg' || extension === 'jpeg'
+                ? 'image/jpeg'
+                : extension === 'webp'
+                    ? 'image/webp'
+                    : 'image/png';
+            platePreviews[entryPath.toLowerCase()] = `data:${mimeType};base64,${base64}`;
+        }
+
         const contents = {
             kind: '3mf',
             configContent: await readEntry('Metadata/project_settings.config'),
             layerRangesContent: await readEntry('Metadata/layer_config_ranges.xml'),
             modelSettingsContent: await readEntry('Metadata/model_settings.config'),
             modelXmlContent: await readEntry('3D/3dmodel.model'),
+            platePreviews,
         };
 
         if (!contents.configContent && !contents.modelSettingsContent && !contents.layerRangesContent) {
@@ -1175,7 +1196,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 value: [guide.filament, guide.filamentProfile].filter(Boolean).join(' — '),
                 color: '',
             }].filter(fact => fact.value);
-
         const renderObjectHTML = (object, headingTag = 'h4') => {
             const rangesHTML = (object.ranges || []).map(range => `
                 <section class="height-range">
@@ -1190,7 +1210,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${renderSettingTable(part.settings, 'No instance overrides.')}
                 </section>
             `).join('');
-
             return `
                 <section class="object-summary">
                     <${headingTag}>${safe(object.name)}</${headingTag}>
@@ -1230,6 +1249,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const plateSourceFiles = plateObjects
                     .flatMap(object => object.sourceFiles?.length ? object.sourceFiles : [object.name])
                     .filter((name, index, all) => all.indexOf(name) === index);
+                const plateInfo = (guide.plates || []).find(plate =>
+                    plate.name === plateName
+                    || plate.id === plateName.replace(/\D/g, '')
+                );
+                const plateThumbnail = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(
+                    String(plateInfo?.thumbnail || '')
+                ) ? plateInfo.thumbnail : '';
                 const plateRangeCount = plateObjects.reduce(
                     (count, object) => count + (object.ranges?.length || 0),
                     0
@@ -1251,8 +1277,17 @@ document.addEventListener('DOMContentLoaded', () => {
                             <strong>${safe(plateRangeCount)}</strong> height range modifier${plateRangeCount === 1 ? '' : 's'}
                         </p>
                         <section class="summary-files">
-                            <h4>STL Files</h4>
-                            <ul>${plateSourceFiles.map(file => `<li><code>${safe(file)}</code></li>`).join('')}</ul>
+                            <div class="plate-files-layout">
+                                ${plateThumbnail ? `
+                                    <figure class="plate-thumbnail">
+                                        <img src="${safe(plateThumbnail)}" alt="${safe(`${plateName} thumbnail`)}" loading="lazy">
+                                    </figure>
+                                ` : ''}
+                                <div>
+                                    <h4>STL Files</h4>
+                                    <ul>${plateSourceFiles.map(file => `<li><code>${safe(file)}</code></li>`).join('')}</ul>
+                                </div>
+                            </div>
                         </section>
                         <div class="summary-objects">${plateObjects.map(object =>
                             renderObjectHTML(object)

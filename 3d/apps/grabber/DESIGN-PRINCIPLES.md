@@ -5,6 +5,7 @@
 Grabber's readable summary should mirror the slicer's conceptual organization:
 
 - Group multi-plate projects by plate.
+- When the 3MF provides a plate preview, show it beside the plate's STL filenames for visual grounding.
 - Separate assembly/object settings from individual STL-instance overrides.
 - Group indexed material settings by Filament or physical Extruder.
 - Align First Layer and Other Layers values as sibling rows.

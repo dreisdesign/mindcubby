@@ -129,12 +129,28 @@ test('maps height ranges to objects using component-aware geometry', () => {
     const cap = guide.objects.find(object => object.id === '4');
     const container = guide.objects.find(object => object.id === '2');
 
-    assert.equal(guide.version, 6);
+    assert.equal(guide.version, 7);
     assert.equal(cap.association, 'geometry');
     assert.equal(cap.rangeGroupId, '2');
     assert.equal(container.association, 'component-id');
     assert.equal(container.rangeGroupId, '1');
     assert.match(guide.warnings.join('\n'), /model geometry/);
+});
+
+test('includes matching plate preview metadata from the 3MF', () => {
+    const metadata = sampleMetadata();
+    metadata.modelSettings.plates[0].thumbnailFile = 'Metadata/plate_1.png';
+
+    const guide = buildPrintGuide({
+        ...metadata,
+        platePreviews: {
+            'metadata/plate_1.png': 'data:image/png;base64,AAAA',
+        },
+    });
+
+    assert.equal(guide.plates[0].name, 'SpoolPod');
+    assert.equal(guide.plates[0].thumbnailFile, 'Metadata/plate_1.png');
+    assert.equal(guide.plates[0].thumbnail, 'data:image/png;base64,AAAA');
 });
 
 test('filters range boilerplate but preserves every original modifier boundary', () => {

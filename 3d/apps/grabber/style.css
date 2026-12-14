@@ -394,6 +394,46 @@ button:disabled:hover {
     padding-left: 1.35rem;
 }
 
+.plate-files-layout {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.plate-files-layout > div {
+    min-width: 0;
+}
+
+.plate-thumbnail {
+    width: 160px;
+    height: 160px;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    background: #fff;
+}
+
+.plate-thumbnail img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+@media (max-width: 560px) {
+    .plate-files-layout {
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    .plate-thumbnail {
+        width: 112px;
+        height: 112px;
+    }
+}
+
 .summary-files li,
 .object-meta {
     margin: 0.2rem 0;
