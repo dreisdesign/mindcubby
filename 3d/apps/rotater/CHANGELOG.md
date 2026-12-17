@@ -1,3 +1,8 @@
+## [Unreleased] - 2026-12-17
+
+### Fixed
+- **Export crop framing stays centered across workspace resizing**: Crop mode now caches the frame's viewer-relative scale instead of its absolute left/top offsets, so opening Export recenters the same-size crop within the expanded canvas. The preview camera also reuses the committed crop distance, elevation, and zoom, and completed camera drags now commit their final crop state.
+
 ## [Unreleased] - 2026-12-01
 
 ### Added

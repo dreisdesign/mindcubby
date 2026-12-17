@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { computeExportCropFrameRect } from '../modules/export-crop-frame.js';
+import { ensureAndConfigureExportPreviewCameraController } from '../modules/export-preview-camera.js';
 
 const ROOT = process.cwd();
 
@@ -71,6 +74,15 @@ function expectSubstring(relPath, needle) {
   pass(`Found '${needle}' in ${relPath}`);
 }
 
+function checkBehavior(label, assertion) {
+  try {
+    assertion();
+    pass(label);
+  } catch (err) {
+    fail(`${label}: ${err.message}`);
+  }
+}
+
 console.log('Running Rotater smoke checks...');
 
 assertFile('index.html');
@@ -121,6 +133,7 @@ assertFile('modules/export-preview-runtime.js');
 assertFile('modules/export-panel-drag.js');
 assertFile('modules/export-workspace-runtime.js');
 assertFile('modules/export-crop-ui.js');
+assertFile('modules/export-crop-frame.js');
 assertFile('modules/crop-dimensions-dock.js');
 assertFile('modules/export-progress-overlay.js');
 assertFile('modules/export-status.js');
@@ -185,6 +198,7 @@ checkNodeSyntax('modules/export-preview-runtime.js');
 checkNodeSyntax('modules/export-panel-drag.js');
 checkNodeSyntax('modules/export-workspace-runtime.js');
 checkNodeSyntax('modules/export-crop-ui.js');
+checkNodeSyntax('modules/export-crop-frame.js');
 checkNodeSyntax('modules/crop-dimensions-dock.js');
 checkNodeSyntax('modules/export-progress-overlay.js');
 checkNodeSyntax('modules/export-status.js');
@@ -245,6 +259,7 @@ checkCompileSyntax('modules/export-preview-runtime.js');
 checkCompileSyntax('modules/export-panel-drag.js');
 checkCompileSyntax('modules/export-workspace-runtime.js');
 checkCompileSyntax('modules/export-crop-ui.js');
+checkCompileSyntax('modules/export-crop-frame.js');
 checkCompileSyntax('modules/crop-dimensions-dock.js');
 checkCompileSyntax('modules/export-progress-overlay.js');
 checkCompileSyntax('modules/export-status.js');
@@ -277,5 +292,87 @@ expectSubstring('script.js', 'function getExportCapabilityMultiplier(');
 expectSubstring('script.js', 'async function parseStlItemsWithWorker(');
 expectSubstring('script.js', 'async function parseSingleStlGeometry(');
 expectSubstring('script.js', 'async function parseMultipartStlGeometries(');
+
+const originalCropRect = computeExportCropFrameRect({
+  viewportWidth: 315,
+  viewportHeight: 680,
+  targetAspect: 720 / 1280,
+  uiScale: 0.82,
+});
+const cachedCropScale = originalCropRect.sh / 680;
+const expandedCropRect = computeExportCropFrameRect({
+  viewportWidth: 768,
+  viewportHeight: 680,
+  targetAspect: 720 / 1280,
+  uiScale: 0.82,
+  cachedVerticalScale: cachedCropScale,
+});
+const tallerCropRect = computeExportCropFrameRect({
+  viewportWidth: 500,
+  viewportHeight: 1020,
+  targetAspect: 720 / 1280,
+  uiScale: 0.82,
+  cachedVerticalScale: cachedCropScale,
+});
+
+checkBehavior('Crop frame stays the same size and recenters when the viewport widens', () => {
+  assert.deepEqual(expandedCropRect, {
+    sx: 255,
+    sy: 110,
+    sw: originalCropRect.sw,
+    sh: originalCropRect.sh,
+  });
+});
+checkBehavior('Crop frame scale follows viewport height changes', () => {
+  assert.ok(Math.abs((tallerCropRect.sh / 1020) - cachedCropScale) < 0.001);
+});
+
+let appliedPreviewCameraState = null;
+const previewCam = {
+  fov: 0,
+  near: 0,
+  far: 0,
+  up: { copy() { } },
+  aspect: 1,
+  zoom: 1,
+  updateProjectionMatrix() { },
+};
+ensureAndConfigureExportPreviewCameraController({
+  previewCam,
+  sourceCamera: {
+    fov: 45,
+    near: 0.1,
+    far: 500,
+    up: {},
+    zoom: 1,
+  },
+  pxW: 720,
+  pxH: 1280,
+  exportFrameEnabled: true,
+  getOrbitFrameState: () => ({
+    target: 'live-target',
+    dist: 12,
+    elev: 0.1,
+    az: 0.4,
+  }),
+  setCameraFromOrbitState: (cam, target, dist, elev, az) => {
+    appliedPreviewCameraState = { cam, target, dist, elev, az };
+  },
+  exportCamState: {
+    exportCamDist: 8,
+    exportCamElev: 0.3,
+    exportCamZoom: 1.5,
+  },
+});
+checkBehavior('Crop preview camera reuses committed export framing', () => {
+  assert.deepEqual(appliedPreviewCameraState, {
+    cam: previewCam,
+    target: 'live-target',
+    dist: 8,
+    elev: 0.3,
+    az: 0.4,
+  });
+  assert.equal(previewCam.zoom, 1.5);
+});
 
 console.log('All smoke checks passed.');

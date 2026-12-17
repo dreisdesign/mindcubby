@@ -24,10 +24,24 @@ export function ensureAndConfigureExportPreviewCameraController({
     cam.updateProjectionMatrix();
 
     if (exportFrameEnabled) {
-        const { target, dist, elev, az } = getOrbitFrameState();
-        setCameraFromOrbitState(cam, target, dist, elev, az);
-        // Use the exported camera zoom when in crop mode to maintain consistent framing
-        cam.zoom = exportCamState?.exportCamZoom || (sourceCamera.zoom || 1);
+        const liveState = getOrbitFrameState();
+        const dist = (
+            typeof exportCamState?.exportCamDist === 'number'
+            && Number.isFinite(exportCamState.exportCamDist)
+            && exportCamState.exportCamDist > 0
+        ) ? exportCamState.exportCamDist : liveState.dist;
+        const elev = (
+            typeof exportCamState?.exportCamElev === 'number'
+            && Number.isFinite(exportCamState.exportCamElev)
+        ) ? exportCamState.exportCamElev : liveState.elev;
+        const zoom = (
+            typeof exportCamState?.exportCamZoom === 'number'
+            && Number.isFinite(exportCamState.exportCamZoom)
+            && exportCamState.exportCamZoom > 0
+        ) ? exportCamState.exportCamZoom : (sourceCamera.zoom || 1);
+
+        setCameraFromOrbitState(cam, liveState.target, dist, elev, liveState.az);
+        cam.zoom = zoom;
         cam.updateProjectionMatrix();
     } else {
         const { target, dist: liveDist, elev: liveElev, az } = getOrbitFrameState();

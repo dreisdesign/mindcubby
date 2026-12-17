@@ -2,11 +2,12 @@
 
 View and export rotating 3D STL models as animated GIF, MP4 video, or PNG snapshot — entirely in the browser. Made by [Mind Cubby](https://www.printables.com/@MindCubby_3731028/models).
 
-**Version (current workspace): 1.0.28**
+**Version (current workspace): 1.0.29**
 
 **Navigation:** The canvas action row includes a native 3×3 apps selector for Rotater, Grabber, Spooler, All Apps, and MindCubby Home.
 
-Documentation sync: 2026-12-05
+Documentation sync: 2026-12-17
+- **Crop/export framing parity**: Crop frames now keep the same viewer-relative scale and recenter when the Export workspace changes canvas width or height. Export previews reuse the committed crop camera distance, elevation, and zoom so opening Export no longer shifts the crop.
 - **Thumbnail quality progression system (latest)**: Implemented 3-stage progressive thumbnail rendering (0.4 → 0.8 → 1.2 DPR) for optimal balance of speed and quality. Thumbnails render instantly at ultra-low resolution, upgrade to mid-resolution after 300ms, then reach high-resolution after 700ms. Each stage resets on user interaction. Maintains 60 FPS with proper memory management (garbage collection healthy, no accumulating listeners).
 - **Logo branding fix**: Updated icon logos (canvas and sidebar) to use rotater.svg (circular background) instead of favicon.svg for consistent visual identity throughout UI.
 - **Performance & UI polish**: Fixed two critical memory leaks in event listener management (model part action menus and selector cards using event delegation instead of per-element listeners). Centered FPS display at top-center between undo/redo and fullscreen buttons for better UI clarity. All settings/utility buttons now visible on all screen sizes.
@@ -77,6 +78,7 @@ Current extracted modules:
 | [modules/export-panel-drag.js](modules/export-panel-drag.js) | Export panel drag and persisted positioning controller | Active |
 | [modules/export-workspace-runtime.js](modules/export-workspace-runtime.js) | Export workspace runtime wrappers for active-state/open-close flows | Active |
 | [modules/export-crop-ui.js](modules/export-crop-ui.js) | Export crop/frame button and orbit-hint UI controller | Active |
+| [modules/export-crop-frame.js](modules/export-crop-frame.js) | Export crop frame fitting, cached-scale preservation, and viewport recentering geometry | Active |
 | [modules/crop-dimensions-dock.js](modules/crop-dimensions-dock.js) | Crop dimensions dock visibility and positioning controller | Active |
 | [modules/export-progress-overlay.js](modules/export-progress-overlay.js) | Export progress overlay element show/update/hide controller | Active |
 | [modules/export-status.js](modules/export-status.js) | Export status and animation status lane controller helpers | Active |
@@ -224,7 +226,7 @@ See also: [ROADMAP.md](ROADMAP.md) and [documentation index](docs/README.md).
 
 ### Export preview overlay
 
-A dashed overlay on the viewer always shows exactly which square region will be captured. Enabling the frame toggle adds a solid dim vignette outside the crop area for a clearer preview. The **⟳ reset** button always recenters the model within this square frame.
+A dashed overlay on the viewer always shows exactly which region will be captured. The frame keeps its viewer-relative scale and recenters when opening or closing the Export workspace, so the crop composition stays unchanged. Enabling the frame toggle adds a solid dim vignette outside the crop area for a clearer preview. The **⟳ reset** button always recenters the model within this frame.
 
 ### Appearance
 

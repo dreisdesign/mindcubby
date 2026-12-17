@@ -116,6 +116,9 @@ import {
     createExportCropUiController,
 } from './modules/export-crop-ui.js';
 import {
+    computeExportCropFrameRect,
+} from './modules/export-crop-frame.js';
+import {
     createCropDimensionsDockController,
 } from './modules/crop-dimensions-dock.js';
 import {
@@ -1949,8 +1952,8 @@ let _cropBackupZoom = 1;
 let _cropBackupCameraZoom = 1;
 let _shiftPanActive = false;
 let _cropSx = 0, _cropSy = 0, _cropSw = 0, _cropSh = 0; // crop box pixel rect, updated each frame
-let _cropSxCached = 0, _cropSyCached = 0, _cropSwCached = 0, _cropShCached = 0; // cached crop frame dimensions from crop-mode entry
-let _cropFrameCached = false; // whether crop frame has been cached
+let _cropFrameVerticalScaleCached = 0;
+let _cropFrameCached = false;
 let _cropLiveSyncArmed = false; // becomes true only after user adjusts camera during crop mode
 let _hasRestoredExportFrame = false; // startup-only flag for applying persisted export framing
 let pendingViewportOrbitRestore = null;
@@ -2036,26 +2039,17 @@ function setCameraFromOrbitState(cam, target, dist, elev, az) {
 }
 
 function getCropFrameRect(w, h) {
-    const safeW = Math.max(1, w);
-    const safeH = Math.max(1, h);
     const { width: expW, height: expH } = getPreviewExportSize();
     const targetAspect = Math.max(1e-6, expW / Math.max(1, expH));
-
-    const maxW = safeW * CROP_FRAME_UI_SCALE;
-    const maxH = safeH * CROP_FRAME_UI_SCALE;
-
-    let frameW = maxW;
-    let frameH = frameW / targetAspect;
-    if (frameH > maxH) {
-        frameH = maxH;
-        frameW = frameH * targetAspect;
-    }
-
-    const sw = Math.max(2, Math.round(frameW));
-    const sh = Math.max(2, Math.round(frameH));
-    const sx = Math.floor((safeW - sw) / 2);
-    const sy = Math.floor((safeH - sh) / 2);
-    return { sx, sy, sw, sh };
+    return computeExportCropFrameRect({
+        viewportWidth: w,
+        viewportHeight: h,
+        targetAspect,
+        uiScale: CROP_FRAME_UI_SCALE,
+        cachedVerticalScale: (_cropFrameCached && exportFrameEnabled)
+            ? _cropFrameVerticalScaleCached
+            : null,
+    });
 }
 
 function getCropFrameVerticalScale() {
@@ -2063,9 +2057,19 @@ function getCropFrameVerticalScale() {
     if (!wrap) return CROP_FRAME_UI_SCALE;
     const h = wrap.clientHeight;
     if (!h) return CROP_FRAME_UI_SCALE;
-    // Use cached crop frame height if available, otherwise calculate from viewport
-    const sh = _cropFrameCached ? _cropShCached : (_cropSh > 0 ? _cropSh : getCropFrameRect(wrap.clientWidth, h).sh);
+    const { sh } = getCropFrameRect(wrap.clientWidth, h);
     return Math.max(1e-6, sh / h);
+}
+
+function invalidateCropFrameCache() {
+    _cropFrameVerticalScaleCached = 0;
+    _cropFrameCached = false;
+}
+
+function cacheCropFrameRect({ sh }, viewportHeight) {
+    if (!exportFrameEnabled || _cropFrameCached || !viewportHeight || !sh) return;
+    _cropFrameVerticalScaleCached = sh / viewportHeight;
+    _cropFrameCached = true;
 }
 
 function syncExportCameraFromViewport() {
@@ -2349,6 +2353,10 @@ function initThree() {
         scheduleOrbitInteractionCommit();
     });
     controls.addEventListener('end', () => {
+        if (exportFrameEnabled) {
+            _cropLiveSyncArmed = true;
+            syncExportCameraFromViewport();
+        }
         flushOrbitInteractionCommit();
     });
 
@@ -7030,7 +7038,7 @@ function enterCropMode(forceReframe = false) {
     _cropAppliedCameraZoomScale = false;
     if (camera) _cropBackupCameraZoom = camera.zoom || 1;
     _cropLiveSyncArmed = true;
-    _cropFrameCached = false; // reset cache flag
+    invalidateCropFrameCache();
     if (forceReframe) applyLevelAndReframeToCamera();
     if (btnCropCancelEl) btnCropCancelEl.hidden = false;
     updateCropHintUI();
@@ -7039,18 +7047,11 @@ function enterCropMode(forceReframe = false) {
     // Draw the overlay immediately (synchronously) before any preview updates
     // to prevent visual flicker when entering crop mode
     drawExportFrame();
+    if (!forceReframe && !_hasRestoredExportFrame) syncExportCameraFromViewport();
     refreshExportPreviewNow();
     // Force additional crop frame rendering on next frame to ensure overlay is stable
     requestAnimationFrame(() => {
         drawExportFrame();
-        // Cache the crop frame dimensions after first render
-        if (!_cropFrameCached && _cropSw > 0 && _cropSh > 0) {
-            _cropSxCached = _cropSx;
-            _cropSyCached = _cropSy;
-            _cropSwCached = _cropSw;
-            _cropShCached = _cropSh;
-            _cropFrameCached = true;
-        }
     });
 }
 
@@ -7113,16 +7114,7 @@ function drawExportFrame() {
     if (w === 0 || h === 0) return;
     if (fc.width !== w || fc.height !== h) { fc.width = w; fc.height = h; }
 
-    // Use cached crop frame if available, otherwise calculate fresh
-    let sx, sy, sw, sh;
-    if (_cropFrameCached && _cropSwCached > 0 && _cropShCached > 0) {
-        sx = _cropSxCached;
-        sy = _cropSyCached;
-        sw = _cropSwCached;
-        sh = _cropShCached;
-    } else {
-        ({ sx, sy, sw, sh } = getCropFrameRect(w, h));
-    }
+    const { sx, sy, sw, sh } = getCropFrameRect(w, h);
     
     // Store crop frame rect for click-outside detection (in viewport coordinates)
     if (exportFrameEnabled) {
@@ -7162,6 +7154,7 @@ function drawExportFrame() {
 
         // Position the 4 transparent click-capture divs over the dim regions
         _cropSx = sx; _cropSy = sy; _cropSw = sw; _cropSh = sh;
+        cacheCropFrameRect({ sh }, h);
         [['frameDimTop', 0, 0, w, sy],
         ['frameDimBottom', 0, sy + sh, w, h - sy - sh],
         ['frameDimLeft', 0, sy, sx, sh],
@@ -11743,13 +11736,12 @@ function syncCropModeFromSelectedExportDimensions({ forceReframe = false } = {})
         enterCropMode(forceReframe);
         return;
     }
+    invalidateCropFrameCache();
     if (forceReframe) {
         applyLevelAndReframeToCamera();
     }
-    _cropFrameCached = false;
-    _cropSwCached = 0;
-    _cropShCached = 0;
     drawExportFrame();
+    if (!forceReframe) syncExportCameraFromViewport();
 }
 
 // Mobile: start collapsed; desktop: start expanded
@@ -13912,7 +13904,7 @@ function cancelCropMode() {
     updateFrameOverlayButtonUI();
     _cropLiveSyncArmed = false;
     _cropAppliedCameraZoomScale = false;
-    _cropFrameCached = false;
+    invalidateCropFrameCache();
     clearExportFrame();
     updateRulerHUD();
     saveSettings();
@@ -13931,7 +13923,7 @@ function confirmCropMode() {
     updateFrameOverlayButtonUI();
     _cropLiveSyncArmed = false;
     _cropAppliedCameraZoomScale = false;
-    _cropFrameCached = false;
+    invalidateCropFrameCache();
     clearExportFrame();
     updateRulerHUD();
     saveSettings();
@@ -14269,7 +14261,7 @@ function _applyCropCornerDrag(clientX, clientY) {
     const best = nearestDimensionPreset(newAspect);
     if (best !== getSelectedExportDimensionsId()) {
         setSelectedExportDimensionsId(best);
-        if (exportFrameEnabled) syncExportCameraFromViewport();
+        syncCropModeFromSelectedExportDimensions({ forceReframe: false });
         syncExportSizeSelectForFormat(exportFormatEl?.value ?? 'gif');
         updateCropDimensionsDock();
         updateEstimate();
