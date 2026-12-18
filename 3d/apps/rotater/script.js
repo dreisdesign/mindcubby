@@ -1120,8 +1120,6 @@ const btnFileChipExpand = document.getElementById('btnFileChipExpand');
 const partReplaceInput = document.getElementById('partReplaceInput');
 const partAppendInput = document.getElementById('partAppendInput');
 const uploadChoiceOverlayEl = document.getElementById('uploadChoiceOverlay');
-const uploadChoiceTextEl = document.getElementById('uploadChoiceText');
-const uploadChoiceInstructionEl = document.getElementById('uploadChoiceInstruction');
 const uploadChoiceDropZoneEl = document.getElementById('uploadChoiceDropZone');
 const uploadChoiceDecisionEl = document.getElementById('uploadChoiceDecision');
 const uploadChoiceActionsRightEl = document.getElementById('uploadChoiceActionsRight');
@@ -1995,8 +1993,6 @@ const collapsedExportConfirmController = createCollapsedExportConfirmController(
 });
 const uploadActionController = createUploadActionController();
 const uploadChoiceUiController = createUploadChoiceUiController({
-    textEl: uploadChoiceTextEl,
-    instructionEl: uploadChoiceInstructionEl,
     decisionEl: uploadChoiceDecisionEl,
     actionsRightEl: uploadChoiceActionsRightEl,
     fileListWrapEl: uploadChoiceFileListWrapEl,
@@ -9818,7 +9814,6 @@ async function requestUploadFlowFromButtons() {
     if (mesh && uploadChoiceOverlayEl) {
         uploadChoiceUiController.setExistingFiles(getCurrentUploadPlateEntries());
         setUploadChoiceFiles([]);
-        syncUploadChoicePromptText();
         uploadChoiceDropZoneEl?.classList.remove('is-dragover');
         uploadChoiceOverlayEl.hidden = false;
         return;
@@ -12097,10 +12092,6 @@ function setUploadChoiceStepState(hasFiles) {
     uploadChoiceUiController.setStepState(hasFiles);
 }
 
-function syncUploadChoicePromptText() {
-    uploadChoiceUiController.syncPromptText();
-}
-
 function renderUploadChoiceFileList() {
     uploadChoiceUiController.renderFileList();
 }
@@ -12141,7 +12132,6 @@ function promptUploadChoice(files) {
         initializeUploadChoicePlate();
     }
     uploadChoiceUiController.addFiles(files);
-    syncUploadChoicePromptText();
     uploadChoiceDropZoneEl?.classList.remove('is-dragover');
     uploadChoiceOverlayEl.hidden = false;
 

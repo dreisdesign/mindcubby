@@ -69,7 +69,7 @@
             animation: none !important;
         }
     </style>
-    <script>const ROTATER_BUILD = '1.0.32';
+    <script>const ROTATER_BUILD = '1.0.33';
         const ROTATER_BUILD_DATE = 'Dec 18, 2026';
         window.ROTATER_BUILD = ROTATER_BUILD;
         const styleLinkEl = document.getElementById('rotaterStyleLink');
@@ -1337,17 +1337,11 @@
                     </button>
                 </div>
                 <div class="settings-panel-body upload-choice-body">
-                    <div class="upload-choice-copy">
-                        <p id="uploadChoiceText" class="upload-choice-text">Drop STL or ZIP files here, or click Browse.</p>
-                        <p id="uploadChoiceInstruction" class="upload-choice-instruction">Choose files to add to the
-                            plate or start a new one.</p>
-                        <p class="upload-choice-limit">STL or ZIP · 150 MB max per file</p>
-                    </div>
-                    <button id="uploadChoiceDropZone" class="upload-choice-dropzone" type="button"
-                        title="Drop STL or ZIP files here, or click to browse">
+                    <button id="uploadChoiceDropZone" class="upload-choice-dropzone" type="button">
                         <span class="upload-choice-dropzone-title">Drop STL or ZIP files here</span>
                         <span class="upload-choice-dropzone-sub">or click to <span
                                 class="upload-choice-browse-link">Browse</span></span>
+                        <span class="upload-choice-dropzone-limit">150 MB max per file</span>
                     </button>
                     <div id="uploadChoiceDecision" class="upload-choice-step upload-choice-step--decision" hidden>
                         <div id="uploadChoiceListWrap" class="upload-choice-file-list-wrap" hidden>
@@ -1407,7 +1401,7 @@
                             aria-hidden="true">BETA</span></p>
                     <div class="info-whats-new-group">
                         <div class="info-meta">
-                            <p class="info-meta-line"><span id="infoBuildVersion">Build 1.0.32</span> <span
+                            <p class="info-meta-line"><span id="infoBuildVersion">Build 1.0.33</span> <span
                                     class="info-meta-separator">•</span> <span id="infoBuildDate">Updated Dec 18, 2026</span></p>
                         </div>
                         <p class="info-description info-whats-new-text"><a

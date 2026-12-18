@@ -5,12 +5,6 @@ function normalizeIncomingFiles(fileList) {
     });
 }
 
-function getUploadIncomingLabel(files) {
-    const arr = Array.from(files || []).filter(Boolean);
-    if (!arr.length) return 'your STL or ZIP files';
-    return arr.length > 1 ? `${arr.length} files` : `"${arr[0]?.name || 'file'}"`;
-}
-
 function normalizeExistingFiles(fileList) {
     return Array.from(fileList || [])
         .map((file, index) => ({
@@ -22,8 +16,6 @@ function normalizeExistingFiles(fileList) {
 }
 
 export function createUploadChoiceUiController({
-    textEl,
-    instructionEl,
     decisionEl,
     actionsRightEl,
     fileListWrapEl,
@@ -46,23 +38,6 @@ export function createUploadChoiceUiController({
             decisionEl.hidden = existingFiles.length === 0 && incomingFiles.length === 0;
         }
         if (actionsRightEl) actionsRightEl.hidden = !hasIncomingFiles;
-    };
-
-    const syncPromptText = () => {
-        if (!textEl && !instructionEl) return;
-        if (incomingFiles.length > 0) {
-            const incomingLabel = getUploadIncomingLabel(incomingFiles);
-            if (textEl) textEl.textContent = `Choose how to load ${incomingLabel}.`;
-            if (instructionEl) instructionEl.textContent = 'Review the listed files, then add them to this plate or create a new one.';
-        } else if (existingFiles.length > 0) {
-            if (textEl) {
-                textEl.textContent = `${existingFiles.length} ${existingFiles.length === 1 ? 'file is' : 'files are'} currently on the plate.`;
-            }
-            if (instructionEl) instructionEl.textContent = 'Choose files to add, or remove a file from the list.';
-        } else {
-            if (textEl) textEl.textContent = 'Drop STL or ZIP files here, or click Browse.';
-            if (instructionEl) instructionEl.textContent = 'Choose files to add to this plate or start a new one.';
-        }
     };
 
     const renderFileList = () => {
@@ -129,7 +104,6 @@ export function createUploadChoiceUiController({
     const setFiles = (fileList) => {
         incomingFiles = normalizeIncomingFiles(fileList);
         showAllFiles = false;
-        syncPromptText();
         renderFileList();
         setStepState(incomingFiles.length > 0);
     };
@@ -138,7 +112,6 @@ export function createUploadChoiceUiController({
         existingFiles = normalizeExistingFiles(fileList);
         plateInitialized = true;
         showAllFiles = false;
-        syncPromptText();
         renderFileList();
         setStepState(incomingFiles.length > 0);
     };
@@ -146,7 +119,6 @@ export function createUploadChoiceUiController({
     const addFiles = (fileList) => {
         incomingFiles.push(...normalizeIncomingFiles(fileList));
         showAllFiles = false;
-        syncPromptText();
         renderFileList();
         setStepState(incomingFiles.length > 0);
     };
@@ -156,7 +128,6 @@ export function createUploadChoiceUiController({
         incomingFiles = [];
         plateInitialized = false;
         showAllFiles = false;
-        syncPromptText();
         renderFileList();
         setStepState(false);
     };
@@ -169,7 +140,6 @@ export function createUploadChoiceUiController({
 
     return {
         setStepState,
-        syncPromptText,
         renderFileList,
         setFiles,
         setExistingFiles,
@@ -190,7 +160,6 @@ export function createUploadChoiceUiController({
             if (!Number.isInteger(index) || index < 0 || index >= targetFiles.length) return false;
             targetFiles.splice(index, 1);
             showAllFiles = false;
-            syncPromptText();
             renderFileList();
             setStepState(incomingFiles.length > 0);
             return true;

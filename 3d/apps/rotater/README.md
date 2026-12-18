@@ -2,12 +2,12 @@
 
 View and export rotating 3D STL models as animated GIF, MP4 video, or PNG snapshot — entirely in the browser. Made by [Mind Cubby](https://www.printables.com/@MindCubby_3731028/models).
 
-**Version (current workspace): 1.0.32**
+**Version (current workspace): 1.0.33**
 
 **Navigation:** The canvas action row includes a native 3×3 apps selector for Rotater, Grabber, Spooler, All Apps, and MindCubby Home.
 
 Documentation sync: 2026-12-18
-- **Plate-aware upload flow**: The upload modal stages the current plate plus incoming files, allowing X removal before Add to Plate. Native picker cancellation or re-selection preserves the staged list, Create New Plate uses only new files, and status, instructions, and upload limits are presented as separate lines.
+- **Plate-aware upload flow**: The upload modal stages the current plate plus incoming files, allowing X removal before Add to Plate. Native picker cancellation or re-selection preserves the staged list, Create New Plate uses only new files, and the compact file limit appears inside the drop zone without redundant guidance.
 - **Multipart thumbnail synchronization**: The main model thumbnail now follows part selection even when Background Sync is pinned to a different part.
 - **Export menu cleanup**: Active dark-mode resolution labels remain readable, and the unfinished Recipe header action is no longer exposed in the production export UI.
 - **Preset selection layout**: Selected preset rings remain inside each card, preserving clear spacing at the 8px grid gap without truncating Background or Surface labels.

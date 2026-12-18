@@ -1,7 +1,7 @@
 ## [Unreleased] - 2026-12-18
 
 ### Fixed
-- **Upload plate staging fixed**: The upload modal now lists existing plate files and incoming files separately, preserves staged X removals while the native picker is open, and “Add to Plate” commits the visible plate plan instead of replacing the current model. Create New Plate continues to use only incoming files. Upload status, instructions, and file limits now use separate, clearly spaced lines.
+- **Upload plate staging fixed**: The upload modal now lists existing plate files and incoming files separately, preserves staged X removals while the native picker is open, and “Add to Plate” commits the visible plate plan instead of replacing the current model. Create New Plate continues to use only incoming files. Redundant guidance was removed, and the compact 150 MB file limit now appears inside the drop zone.
 - **Multipart model thumbnail follows selection**: Switching between model parts now refreshes the main summary thumbnail independently of Background Sync, so pinned sync sources no longer leave the previous model image visible until refresh.
 - **Export menu dark-mode selection text**: Active resolution dimensions now use the same dark text as their selected pill, so Ultra and other selected tiers remain readable on the light active background. The incomplete Recipe action was removed from the export header while retaining the developer-only POC.
 - **Preset selection spacing without label truncation**: Selection rings now stay inside preset cards, and color preset grids use an 8px gap with compact horizontal padding so adjacent options no longer visually crowd while their labels remain readable.

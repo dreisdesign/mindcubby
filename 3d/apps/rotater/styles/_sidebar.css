@@ -630,37 +630,6 @@ html.loaded .sidebar-tabs {
     padding: 20px 20px 24px;
 }
 
-.upload-choice-copy {
-    display: grid;
-    gap: 4px;
-}
-
-.upload-choice-text {
-    margin: 0;
-    color: var(--color-on-surface);
-    font-size: var(--text-md);
-    font-weight: 600;
-    line-height: 1.4;
-}
-
-.upload-choice-instruction,
-.upload-choice-limit {
-    margin: 0;
-    color: var(--color-label);
-    line-height: 1.4;
-}
-
-.upload-choice-instruction {
-    font-size: var(--text-sm);
-}
-
-.upload-choice-limit {
-    margin-top: 2px;
-    font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-
 .upload-choice-step {
     display: grid;
     gap: 8px;
@@ -712,6 +681,14 @@ html.loaded .sidebar-tabs {
 .upload-choice-dropzone-sub {
     font-size: var(--text-sm);
     color: var(--color-label);
+}
+
+.upload-choice-dropzone-limit {
+    margin-top: 1px;
+    color: var(--color-label);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.2;
 }
 
 .upload-choice-browse-link {
@@ -890,7 +867,8 @@ html.theme-dark .upload-choice-dropzone.is-dragover {
     background: rgba(56, 48, 104, 0.64);
 }
 
-html.theme-dark .upload-choice-dropzone-sub {
+html.theme-dark .upload-choice-dropzone-sub,
+html.theme-dark .upload-choice-dropzone-limit {
     color: var(--palette-blueberry-200);
 }
 

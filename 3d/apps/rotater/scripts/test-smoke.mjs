@@ -293,6 +293,7 @@ expectSubstring('script.js', "modelPartSelectorBtn?.addEventListener('contextmen
 expectSubstring('script.js', '_pendingCanvasModelContextMenu');
 expectSubstring('script.js', "closeUploadChoicePrompt('append')");
 expectSubstring('script.js', 'retainedExistingIndices');
+expectSubstring('index.html', 'class="upload-choice-dropzone-limit">150 MB max per file</span>');
 expectSubstring('script.js', 'function resetEverything()');
 expectSubstring('script.js', 'async function clearBuildPlateModels()');
 expectSubstring('script.js', 'function restoreSettings()');
