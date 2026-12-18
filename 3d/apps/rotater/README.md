@@ -2,11 +2,15 @@
 
 View and export rotating 3D STL models as animated GIF, MP4 video, or PNG snapshot — entirely in the browser. Made by [Mind Cubby](https://www.printables.com/@MindCubby_3731028/models).
 
-**Version (current workspace): 1.0.29**
+**Version (current workspace): 1.0.30**
 
 **Navigation:** The canvas action row includes a native 3×3 apps selector for Rotater, Grabber, Spooler, All Apps, and MindCubby Home.
 
-Documentation sync: 2026-12-17
+Documentation sync: 2026-12-18
+- **Export menu cleanup**: Active dark-mode resolution labels remain readable, and the unfinished Recipe header action is no longer exposed in the production export UI.
+- **Preset selection layout**: Selected preset rings remain inside each card, preserving clear spacing at the 8px grid gap without truncating Background or Surface labels.
+- **Crisp light-model thumbnails**: White/light model previews use the selected preview background at a +50 surface shade only on similarly light surfaces, preserving the original sharp image render without another 3D pass or blur filter. The preset caption is shortened from `Model Sync` to `Model`.
+- **Model action shortcuts**: Right-click the model card, thumbnail row, or 3D viewer to open the same actions exposed by the ellipsis menu at the cursor. Single-model filenames use the full card width.
 - **Crop/export framing parity**: Crop frames now keep the same viewer-relative scale and recenter when the Export workspace changes canvas width or height. Export previews reuse the committed crop camera distance, elevation, and zoom so opening Export no longer shifts the crop.
 - **Thumbnail quality progression system (latest)**: Implemented 3-stage progressive thumbnail rendering (0.4 → 0.8 → 1.2 DPR) for optimal balance of speed and quality. Thumbnails render instantly at ultra-low resolution, upgrade to mid-resolution after 300ms, then reach high-resolution after 700ms. Each stage resets on user interaction. Maintains 60 FPS with proper memory management (garbage collection healthy, no accumulating listeners).
 - **Logo branding fix**: Updated icon logos (canvas and sidebar) to use rotater.svg (circular background) instead of favicon.svg for consistent visual identity throughout UI.
@@ -76,6 +80,7 @@ Current extracted modules:
 | [modules/export-preview-update-context.js](modules/export-preview-update-context.js) | Export preview update-context builder helpers | Active |
 | [modules/export-preview-runtime.js](modules/export-preview-runtime.js) | Export preview runtime wrappers for update and refresh flows | Active |
 | [modules/export-panel-drag.js](modules/export-panel-drag.js) | Export panel drag and persisted positioning controller | Active |
+| [modules/thumbnail-mat.js](modules/thumbnail-mat.js) | Light-on-light thumbnail contrast-mat decision helper | Active |
 | [modules/export-workspace-runtime.js](modules/export-workspace-runtime.js) | Export workspace runtime wrappers for active-state/open-close flows | Active |
 | [modules/export-crop-ui.js](modules/export-crop-ui.js) | Export crop/frame button and orbit-hint UI controller | Active |
 | [modules/export-crop-frame.js](modules/export-crop-frame.js) | Export crop frame fitting, cached-scale preservation, and viewport recentering geometry | Active |

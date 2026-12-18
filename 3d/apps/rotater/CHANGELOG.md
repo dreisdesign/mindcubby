@@ -1,3 +1,11 @@
+## [Unreleased] - 2026-12-18
+
+### Fixed
+- **Export menu dark-mode selection text**: Active resolution dimensions now use the same dark text as their selected pill, so Ultra and other selected tiers remain readable on the light active background. The incomplete Recipe action was removed from the export header while retaining the developer-only POC.
+- **Preset selection spacing without label truncation**: Selection rings now stay inside preset cards, and color preset grids use an 8px gap with compact horizontal padding so adjacent options no longer visually crowd while their labels remain readable.
+- **Light-model thumbnail contrast without blur**: White and other light models now sit on the selected preview background at a +50 surface shade only when their thumbnail surface is similarly light. The original crisp image pass is preserved, and the Model Sync preset labels now read `Model` to avoid truncation.
+- **Model action access and filenames**: Right-clicking the model thumbnail/card or 3D viewer now opens the same model action menu as the ellipsis control, positioned at the cursor and clamped within the viewport. Single-model filenames span the full card width instead of being constrained to the old 96px grid column.
+
 ## [Unreleased] - 2026-12-17
 
 ### Fixed

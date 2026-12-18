@@ -19,18 +19,26 @@ export function closeModelPartActionMenus({
 export function positionModelPartActionMenu({
     menuEl,
     anchorEl,
+    anchorPoint = null,
     modelPartSelectorMenu = null,
     viewportWidth = window.innerWidth,
     viewportHeight = window.innerHeight,
 } = {}) {
-    if (!menuEl || !anchorEl) return;
+    if (!menuEl || (!anchorEl && !anchorPoint)) return;
 
-    const anchorRect = anchorEl.getBoundingClientRect();
     const sideGap = 10;
     const maxMenuW = Math.max(160, Math.min(220, viewportWidth - (sideGap * 2)));
     const menuRect = menuEl.getBoundingClientRect();
     const menuW = Math.max(160, Math.min(maxMenuW, menuRect.width || maxMenuW));
     const menuH = Math.max(120, menuRect.height || 138);
+    const anchorRect = anchorPoint
+        ? {
+            left: anchorPoint.x,
+            right: anchorPoint.x + menuW,
+            top: anchorPoint.y,
+            bottom: anchorPoint.y,
+        }
+        : anchorEl.getBoundingClientRect();
 
     const placement = computeActionMenuPlacement({
         anchorRect,
@@ -38,6 +46,7 @@ export function positionModelPartActionMenu({
         menuHeight: menuH,
         viewportWidth,
         viewportHeight,
+        gap: anchorPoint ? 0 : 8,
         sideGap,
         // Menu is portaled to document.body, so viewport bounds are always correct.
         boundaryRect: null,

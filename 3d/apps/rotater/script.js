@@ -8,6 +8,9 @@ import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 import JSZip from 'jszip';
 import * as ShadeSystem from './modules/shade-system.js';
 import {
+    shouldUseThumbnailContrastMat,
+} from './modules/thumbnail-mat.js';
+import {
     closeModelPartActionMenus as closeModelPartActionMenusModule,
     positionModelPartActionMenu as positionModelPartActionMenuModule,
 } from './modules/model-part-action-menus.js';
@@ -1472,6 +1475,7 @@ let bulkSelectedPartIndices = new Set();
 let modelPartSelectorViewMode = 'card';
 let activeModelPartActionMenuEl = null;
 let activeModelPartActionAnchorEl = null;
+let activeModelPartActionAnchorPoint = null;
 let _modelPartActionMenuOriginalParent = null;
 let modelPartSelectedActionsMenuEl = null;
 
@@ -3488,7 +3492,7 @@ function getPartActionTargetIndices(partIdx, scope = 'row') {
     return [baseIdx];
 }
 
-function openSelectedPartsActionMenu(anchorEl) {
+function openSelectedPartsActionMenu(anchorEl, anchorPoint = null) {
     if (!modelPartSelectorBtn || !anchorEl || !isMultipartModel()) return;
     const selected = getUiSelectedPartIndices();
     if (!selected.length) return;
@@ -3582,7 +3586,22 @@ function openSelectedPartsActionMenu(anchorEl) {
 
     closeModelPartActionMenus();
     modelPartSelectedActionsMenuEl.hidden = false;
-    positionModelPartActionMenu(modelPartSelectedActionsMenuEl, anchorEl);
+    positionModelPartActionMenu(modelPartSelectedActionsMenuEl, anchorEl, anchorPoint);
+}
+
+function openModelPartRowActionMenu(opt, partIdx, anchorEl, { toggle = false, anchorPoint = null } = {}) {
+    const menu = opt?.querySelector('.part-option-actions');
+    const willOpen = !!menu?.hidden;
+    closeModelPartActionMenus();
+    if (!menu || (toggle && !willOpen)) return;
+
+    modelPartSelected = partIdx;
+    bulkSelectedPartIndices.clear();
+    setBulkPartSelected(partIdx, true);
+    syncModelPartCheckboxStates();
+
+    menu.hidden = false;
+    positionModelPartActionMenu(menu, anchorEl, anchorPoint);
 }
 
 function setDisplayedFileName(name) {
@@ -4573,6 +4592,15 @@ function renderSinglePartThumbnail(canvasEl, partIdx, quality = 'high-res') {
     const savedRulerHoveredPartBoxVisible = rulerHoveredPartBoxWire?.visible;
     const thumbScope = getSyncThumbScope(canvasEl);
     const syncBgHex = thumbScope ? getEffectiveSyncThumbBackgroundHex(thumbScope, resolvedPartIdx) : null;
+    const thumbnailMatHex = syncThumbnailMatColor();
+    const thumbnailModelColor = `#${mats[resolvedPartIdx]?.color?.getHexString?.()
+        || modelPartBaseColors[resolvedPartIdx]?.replace('#', '')
+        || PALETTE.fallback.replace('#', '')}`;
+    const usesThumbnailContrastMat = shouldUseThumbnailContrastMat({
+        modelColor: thumbnailModelColor,
+        surfaceColor: syncBgHex || '#ffffff',
+    });
+    canvasEl.classList.toggle('has-thumbnail-contrast-mat', usesThumbnailContrastMat);
     const saved = mats.map((m) => ({
         mat: m,
         transparent: m?.transparent,
@@ -4650,8 +4678,11 @@ function renderSinglePartThumbnail(canvasEl, partIdx, quality = 'high-res') {
     renderer.setRenderTarget(savedTarget);
 
     ctx.clearRect(0, 0, dstW, dstH);
-    if (syncBgHex) {
+    if (syncBgHex && !usesThumbnailContrastMat) {
         ctx.fillStyle = syncBgHex;
+        ctx.fillRect(0, 0, dstW, dstH);
+    } else if (usesThumbnailContrastMat && !canvasEl.isConnected) {
+        ctx.fillStyle = thumbnailMatHex;
         ctx.fillRect(0, 0, dstW, dstH);
     }
 
@@ -4954,11 +4985,13 @@ function closeModelPartActionMenus() {
     closeModelPartActionMenusModule({ modelPartSingleMenuBtn });
     activeModelPartActionMenuEl = null;
     activeModelPartActionAnchorEl = null;
+    activeModelPartActionAnchorPoint = null;
 }
 
-function positionModelPartActionMenu(menuEl, anchorEl) {
+function positionModelPartActionMenu(menuEl, anchorEl = null, anchorPoint = null) {
     activeModelPartActionMenuEl = menuEl || null;
-    activeModelPartActionAnchorEl = anchorEl || null;
+    activeModelPartActionAnchorEl = anchorPoint ? null : (anchorEl || null);
+    activeModelPartActionAnchorPoint = anchorPoint || null;
     // Portal to body to escape any backdrop-filter/transform containing block on the floating panel.
     if (menuEl && menuEl.parentElement !== document.body) {
         _modelPartActionMenuOriginalParent = menuEl.parentElement || null;
@@ -4977,6 +5010,7 @@ function positionModelPartActionMenu(menuEl, anchorEl) {
     positionModelPartActionMenuModule({
         menuEl,
         anchorEl,
+        anchorPoint,
         modelPartSelectorMenu,
         viewportWidth: window.innerWidth,
         viewportHeight: window.innerHeight,
@@ -4986,23 +5020,26 @@ function positionModelPartActionMenu(menuEl, anchorEl) {
 function refreshModelPartActionMenuPosition() {
     const menuEl = activeModelPartActionMenuEl;
     const anchorEl = activeModelPartActionAnchorEl;
-    if (!menuEl || !anchorEl) return;
+    const anchorPoint = activeModelPartActionAnchorPoint;
+    if (!menuEl || (!anchorEl && !anchorPoint)) return;
     if (menuEl.hidden) {
         activeModelPartActionMenuEl = null;
         activeModelPartActionAnchorEl = null;
+        activeModelPartActionAnchorPoint = null;
         return;
     }
-    if (!menuEl.isConnected || !anchorEl.isConnected) {
+    if (!menuEl.isConnected || (anchorEl && !anchorEl.isConnected)) {
         closeModelPartActionMenus();
         return;
     }
-    if (modelPartSelectorMenu?.hidden && modelPartSelectorMenu?.contains(anchorEl)) {
+    if (anchorEl && modelPartSelectorMenu?.hidden && modelPartSelectorMenu?.contains(anchorEl)) {
         closeModelPartActionMenus();
         return;
     }
     positionModelPartActionMenuModule({
         menuEl,
         anchorEl,
+        anchorPoint,
         modelPartSelectorMenu,
         viewportWidth: window.innerWidth,
         viewportHeight: window.innerHeight,
@@ -5232,14 +5269,30 @@ modelPartSelectorBtn?.addEventListener('click', (ev) => {
 
 modelPartSingleMenuBtn?.addEventListener('click', (ev) => {
     ev.stopPropagation();
+    openSingleModelActionMenu(ev.currentTarget, { toggle: true });
+});
+
+function openSingleModelActionMenu(anchorEl = modelPartSingleMenuBtn, { toggle = false, anchorPoint = null } = {}) {
     const menu = modelPartSingleActions;
     if (!menu) return;
     const willOpen = !!menu.hidden;
     closeThumbSelectMenusByMode({ includeModelSelector: false });
-    if (!willOpen) return;
+    if (toggle && !willOpen) return;
     menu.hidden = false;
-    positionModelPartActionMenu(menu, ev.currentTarget);
+    positionModelPartActionMenu(menu, anchorEl || modelPartSelectorBtn, anchorPoint);
     modelPartSingleMenuBtn.setAttribute('aria-expanded', 'true');
+}
+
+modelPartSelectorBtn?.addEventListener('contextmenu', (ev) => {
+    if (!hasModelParts()) return;
+    const anchorPoint = { x: ev.clientX, y: ev.clientY };
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (isMultipartModel()) {
+        openSelectedPartsActionMenu(modelPartSelectorBtn, anchorPoint);
+    } else {
+        openSingleModelActionMenu(modelPartSingleMenuBtn, { anchorPoint });
+    }
 });
 
 modelPartAddNextBtn?.addEventListener('click', () => {
@@ -6118,9 +6171,16 @@ function syncModelPartSelectorUI(keepMenuOpen = false) {
                 }
             };
 
-            opt.querySelector('[data-part-select]')?.addEventListener('click', (ev) => {
+            const partSelectBtn = opt.querySelector('[data-part-select]');
+            partSelectBtn?.addEventListener('click', (ev) => {
                 // Don't open color picker in the floating card picker modal - just select the part
                 applyPartCardSelectionClick({ openColorPicker: false, pickerAnchorEl: ev.currentTarget });
+            });
+            partSelectBtn?.addEventListener('contextmenu', (ev) => {
+                const anchorPoint = { x: ev.clientX, y: ev.clientY };
+                ev.preventDefault();
+                ev.stopPropagation();
+                openModelPartRowActionMenu(opt, idx, partSelectBtn, { anchorPoint });
             });
 
             opt.addEventListener('click', (ev) => {
@@ -6133,20 +6193,7 @@ function syncModelPartSelectorUI(keepMenuOpen = false) {
 
             opt.querySelector('[data-part-more]')?.addEventListener('click', (ev) => {
                 ev.stopPropagation();
-                const menu = opt.querySelector('.part-option-actions');
-                const willOpen = !!menu?.hidden;
-                closeModelPartActionMenus();
-                if (!menu || !willOpen) return;
-
-                // Select the part when opening the action menu
-                // This ensures the part is active in both code and DOM before any action runs
-                modelPartSelected = idx;
-                bulkSelectedPartIndices.clear();
-                setBulkPartSelected(idx, true);
-                syncModelPartCheckboxStates();
-
-                menu.hidden = false;
-                positionModelPartActionMenu(menu, ev.currentTarget);
+                openModelPartRowActionMenu(opt, idx, ev.currentTarget, { toggle: true });
             });
 
             // Use event delegation for part option actions to avoid memory leaks
@@ -13722,12 +13769,6 @@ btnDownloadPackage?.addEventListener('click', async () => {
     }
 });
 
-// ── Recipe Card button ────────────────────────────────────────────────────────
-const btnGenerateRecipe = document.getElementById('btnGenerateRecipe');
-btnGenerateRecipe?.addEventListener('click', () => {
-    generateRecipeCardFromCurrentState();
-});
-
 // ── Help overlay ──────────────────────────────────────────────────────────────
 const helpOverlayEl = document.getElementById('helpOverlay');
 const helpPanelEl = helpOverlayEl?.querySelector('.help-panel') || null;
@@ -14114,6 +14155,13 @@ document.addEventListener('keydown', e => {
 
 canvas?.addEventListener('pointerdown', (e) => {
     if (e.button === 2) {
+        _canvasRightClickGesture = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            moved: false,
+        };
+        _pendingCanvasModelContextMenu = false;
         beginRightPanVerticalLock();
         return;
     }
@@ -14137,7 +14185,16 @@ window.addEventListener('pointerup', (e) => {
         }
         _pendingCanvasOrbitDrag = null;
     }
-    if (e.button === 2) endRightPanVerticalLock();
+    if (e.button === 2) {
+        endRightPanVerticalLock();
+        if (_pendingCanvasModelContextMenu && !_canvasRightClickGesture?.moved) {
+            openViewerModelActionMenu({
+                x: e.clientX,
+                y: e.clientY,
+            });
+        }
+        _pendingCanvasModelContextMenu = false;
+    }
 }, true);
 
 window.addEventListener('pointercancel', () => {
@@ -14148,11 +14205,41 @@ window.addEventListener('pointercancel', () => {
         _pendingCanvasOrbitDrag = null;
     }
     endRightPanVerticalLock();
+    _canvasRightClickGesture = null;
+    _pendingCanvasModelContextMenu = false;
 }, true);
 
 canvas?.addEventListener('contextmenu', (e) => {
     e.preventDefault();
+    if (!hasModelParts() || _canvasRightClickGesture?.moved) return;
+    if (e.buttons === 2 && _canvasRightClickGesture) {
+        _pendingCanvasModelContextMenu = true;
+        return;
+    }
+    openViewerModelActionMenu({
+        x: e.clientX,
+        y: e.clientY,
+    });
 });
+
+function openViewerModelActionMenu(anchorPoint = null) {
+    if (!hasModelParts()) return;
+    if (isMultipartModel()) {
+        openSelectedPartsActionMenu(modelPartSelectorBtn, anchorPoint);
+    } else {
+        openSingleModelActionMenu(modelPartSingleMenuBtn, { anchorPoint });
+    }
+}
+
+window.addEventListener('pointermove', (e) => {
+    const gesture = _canvasRightClickGesture;
+    if (!gesture || e.pointerId !== gesture.pointerId || gesture.moved) return;
+    const dx = e.clientX - gesture.startX;
+    const dy = e.clientY - gesture.startY;
+    if ((dx * dx) + (dy * dy) >= (CANVAS_ORBIT_CLICK_DRAG_THRESHOLD_PX * CANVAS_ORBIT_CLICK_DRAG_THRESHOLD_PX)) {
+        gesture.moved = true;
+    }
+}, true);
 
 canvas?.addEventListener('pointermove', (e) => {
     if (!isModelPartPreviewHoverSelectionActive()) return;
@@ -14226,6 +14313,8 @@ function dispatchSyntheticCanvasPointer(type, source) {
 // ── Crop corner drag to snap aspect ratio ─────────────────────────────────────
 let _cropCornerDrag = null; // { id, startX, startY, initW, initH } or null
 let _pendingCanvasOrbitDrag = null;
+let _canvasRightClickGesture = null;
+let _pendingCanvasModelContextMenu = false;
 
 ['TL', 'TR', 'BL', 'BR'].forEach(cid => {
     const el = document.getElementById(`cropCorner${cid}`);
@@ -15264,13 +15353,13 @@ fetch('presets.json')
 const BG_PRESETS = [
     { id: 'white', name: 'White', color: PALETTE.preset.white },
     { id: 'black', name: 'Black', color: PALETTE.preset.black },
-    { id: 'modelcolor', name: 'Model Sync', color: null }
+    { id: 'modelcolor', name: 'Model Sync', thumbLabel: 'Model', color: null }
 ];
 
 const BUILD_PLATE_PRESETS = [
     { id: 'white', name: 'White', color: PALETTE.preset.white },
     { id: 'black', name: 'Black', color: PALETTE.preset.black },
-    { id: 'modelcolor', name: 'Model Sync', color: null }
+    { id: 'modelcolor', name: 'Model Sync', thumbLabel: 'Model', color: null }
 ];
 
 function getBgPresetDefaultTone(presetId) {
@@ -15306,7 +15395,23 @@ function getManualBgTone() {
     return bgOpacitySlider ? Math.round(getSliderEffectiveValue(bgOpacitySlider)) : AUTO_BRIGHTNESS_RULES.background.shade;
 }
 
+let thumbnailMatSourceKey = '';
+let thumbnailMatValueHex = '';
+
+function syncThumbnailMatColor(baseHex = getActiveBackgroundBaseColor()) {
+    const sourceKey = `${String(baseHex || PALETTE.fallback).toLowerCase()}|${shadeBlendMode}`;
+    if (thumbnailMatSourceKey === sourceKey && thumbnailMatValueHex) {
+        return thumbnailMatValueHex;
+    }
+    const matHex = `#${computeSurfaceShadeColor(baseHex, 50).getHexString()}`;
+    thumbnailMatSourceKey = sourceKey;
+    thumbnailMatValueHex = matHex;
+    document.documentElement.style.setProperty('--thumbnail-mat-color', matHex);
+    return matHex;
+}
+
 function applyBackgroundFromBaseColor(baseHex) {
+    syncThumbnailMatColor(baseHex);
     if (!renderer) return;
     if (isDynamicBg) {
         renderer.setClearColor(computeAutoBrightnessColor(baseHex), 1);
@@ -15332,6 +15437,7 @@ function applyBgPresetDefaultTone(presetId) {
 function updateDynamicBg() {
     if (!isDynamicBg || !renderer) return;
     const baseHex = getActiveBackgroundBaseColor();
+    syncThumbnailMatColor(baseHex);
     renderer.setClearColor(computeAutoBrightnessColor(baseHex), 1);
 }
 
@@ -15617,6 +15723,7 @@ function updateBgSelection() {
     updateBgShadeSliderVisual();
     syncBgModelSyncSourceUI();
     syncModelPartSelectorUI();
+    syncThumbnailMatColor();
 }
 
 function updateBuildPlateSelection() {
@@ -16208,7 +16315,7 @@ function renderBgPresets() {
     bar.innerHTML = '';
     bar.style.display = 'grid';
     bar.style.gridTemplateColumns = 'repeat(4, 1fr)';
-    bar.style.gap = '6px';
+    bar.style.gap = '8px';
     const previewPartIdx = Math.max(0, Math.min(bgSyncPartIndex, modelPartNames.length - 1));
 
     BG_PRESETS.forEach((preset) => {
@@ -16226,7 +16333,7 @@ function renderBgPresets() {
             <button type="button" class="shading-option preset-option" title="${preset.name} background">
                 ${swatchInner}
             </button>
-            <span class="thumb-label">${preset.name}</span>
+            <span class="thumb-label">${preset.thumbLabel || preset.name}</span>
         `;
 
         const actionArea = wrap.querySelector('.shading-option');
@@ -16315,7 +16422,7 @@ function renderBuildPlatePresets() {
     bar.innerHTML = '';
     bar.style.display = 'grid';
     bar.style.gridTemplateColumns = 'repeat(4, 1fr)';
-    bar.style.gap = '6px';
+    bar.style.gap = '8px';
     const previewPartIdx = Math.max(0, Math.min(buildPlateSyncPartIndex, modelPartNames.length - 1));
 
     BUILD_PLATE_PRESETS.forEach((preset) => {
@@ -16333,7 +16440,7 @@ function renderBuildPlatePresets() {
             <button type="button" class="shading-option preset-option" title="${preset.name} surface color">
                 ${swatchInner}
             </button>
-            <span class="thumb-label">${preset.name}</span>
+            <span class="thumb-label">${preset.thumbLabel || preset.name}</span>
         `;
 
         const actionArea = wrap.querySelector('.shading-option');

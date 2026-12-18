@@ -8,7 +8,7 @@ Goal: split large runtime logic in script.js into stable modules with clear boun
 ## Current Status
 
 - Status: in progress
-- Completed slices: 65
+- Completed slices: 66
 - Current strategy: behavior-preserving extraction first, then internal cleanup in each module
 
 ## Completed Slices
@@ -402,6 +402,12 @@ Goal: split large runtime logic in script.js into stable modules with clear boun
 - script.js and export preview rendering now share stable crop geometry across workspace layout changes
 - Shipped in commit: pending
 
+66. Thumbnail contrast mat extraction
+- Module: [modules/thumbnail-mat.js](../../modules/thumbnail-mat.js)
+- Scope: light-on-light luminance checks for adaptive thumbnail mat usage
+- script.js keeps the original crisp thumbnail render and delegates only the mat decision
+- Shipped in commit: pending
+
 ## Module Index (C1 Workstream)
 
 | Module | Responsibility | Status | Introduced |
@@ -452,6 +458,7 @@ Goal: split large runtime logic in script.js into stable modules with clear boun
 | [modules/export-preview-update-context.js](../../modules/export-preview-update-context.js) | Export preview update-context builder helpers | Active | pending |
 | [modules/export-preview-runtime.js](../../modules/export-preview-runtime.js) | Export preview runtime wrappers for update and refresh flows | Active | pending |
 | [modules/export-panel-drag.js](../../modules/export-panel-drag.js) | Export panel drag and persisted positioning controller | Active | pending |
+| [modules/thumbnail-mat.js](../../modules/thumbnail-mat.js) | Light-on-light thumbnail contrast-mat decision helper | Active | pending |
 | [modules/export-workspace-runtime.js](../../modules/export-workspace-runtime.js) | Export workspace runtime wrappers for active-state/open-close flows | Active | pending |
 | [modules/export-crop-ui.js](../../modules/export-crop-ui.js) | Export crop/frame button and orbit-hint UI controller | Active | pending |
 | [modules/export-crop-frame.js](../../modules/export-crop-frame.js) | Export crop fit math with cached-scale preservation and viewport recentering | Active | pending |

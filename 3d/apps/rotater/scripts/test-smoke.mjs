@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { computeExportCropFrameRect } from '../modules/export-crop-frame.js';
 import { ensureAndConfigureExportPreviewCameraController } from '../modules/export-preview-camera.js';
+import { shouldUseThumbnailContrastMat } from '../modules/thumbnail-mat.js';
 
 const ROOT = process.cwd();
 
@@ -131,6 +132,7 @@ assertFile('modules/export-preview-state-commit.js');
 assertFile('modules/export-preview-update-context.js');
 assertFile('modules/export-preview-runtime.js');
 assertFile('modules/export-panel-drag.js');
+assertFile('modules/thumbnail-mat.js');
 assertFile('modules/export-workspace-runtime.js');
 assertFile('modules/export-crop-ui.js');
 assertFile('modules/export-crop-frame.js');
@@ -196,6 +198,7 @@ checkNodeSyntax('modules/export-preview-state-commit.js');
 checkNodeSyntax('modules/export-preview-update-context.js');
 checkNodeSyntax('modules/export-preview-runtime.js');
 checkNodeSyntax('modules/export-panel-drag.js');
+checkNodeSyntax('modules/thumbnail-mat.js');
 checkNodeSyntax('modules/export-workspace-runtime.js');
 checkNodeSyntax('modules/export-crop-ui.js');
 checkNodeSyntax('modules/export-crop-frame.js');
@@ -257,6 +260,7 @@ checkCompileSyntax('modules/export-preview-state-commit.js');
 checkCompileSyntax('modules/export-preview-update-context.js');
 checkCompileSyntax('modules/export-preview-runtime.js');
 checkCompileSyntax('modules/export-panel-drag.js');
+checkCompileSyntax('modules/thumbnail-mat.js');
 checkCompileSyntax('modules/export-workspace-runtime.js');
 checkCompileSyntax('modules/export-crop-ui.js');
 checkCompileSyntax('modules/export-crop-frame.js');
@@ -280,6 +284,11 @@ expectSubstring('index.html', 'id="btnClearBuildPlate"');
 expectSubstring('index.html', 'id="btnLoadBenchy"');
 expectSubstring('index.html', 'id="exportFormat"');
 expectSubstring('index.html', 'data-copy-link-label');
+expectSubstring('styles/_sidebar.css', 'html.theme-dark .export-format-tab--size.is-active .export-size-dimensions');
+expectSubstring('styles/_export-panel.css', '.thumb-select-btn.is-static .thumb-select-text');
+expectSubstring('styles/_export-panel.css', 'var(--thumbnail-mat-color, #bbb8da)');
+expectSubstring('script.js', "modelPartSelectorBtn?.addEventListener('contextmenu'");
+expectSubstring('script.js', '_pendingCanvasModelContextMenu');
 expectSubstring('script.js', 'function resetEverything()');
 expectSubstring('script.js', 'async function clearBuildPlateModels()');
 expectSubstring('script.js', 'function restoreSettings()');
@@ -292,6 +301,13 @@ expectSubstring('script.js', 'function getExportCapabilityMultiplier(');
 expectSubstring('script.js', 'async function parseStlItemsWithWorker(');
 expectSubstring('script.js', 'async function parseSingleStlGeometry(');
 expectSubstring('script.js', 'async function parseMultipartStlGeometries(');
+
+checkBehavior('Incomplete Recipe action is absent from the export menu', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+  assert.equal(html.includes('id="btnGenerateRecipe"'), false);
+  assert.equal(script.includes("document.getElementById('btnGenerateRecipe')"), false);
+});
 
 const originalCropRect = computeExportCropFrameRect({
   viewportWidth: 315,
@@ -373,6 +389,27 @@ checkBehavior('Crop preview camera reuses committed export framing', () => {
     az: 0.4,
   });
   assert.equal(previewCam.zoom, 1.5);
+});
+
+checkBehavior('Light-on-light thumbnails use the adaptive contrast mat', () => {
+  assert.equal(shouldUseThumbnailContrastMat({
+    modelColor: '#cacdd3',
+    surfaceColor: '#ffffff',
+  }), true);
+  assert.equal(shouldUseThumbnailContrastMat({
+    modelColor: '#ffffff',
+    surfaceColor: '#f6f5ff',
+  }), true);
+});
+checkBehavior('Contrasting thumbnail surfaces keep the original rendering', () => {
+  assert.equal(shouldUseThumbnailContrastMat({
+    modelColor: '#cacdd3',
+    surfaceColor: '#1f1a47',
+  }), false);
+  assert.equal(shouldUseThumbnailContrastMat({
+    modelColor: '#0a0a0a',
+    surfaceColor: '#ffffff',
+  }), false);
 });
 
 console.log('All smoke checks passed.');

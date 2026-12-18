@@ -1048,8 +1048,20 @@ html.dpad-hidden .canvas-overlay-br {
 }
 
 .thumb-select-btn.is-static {
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     cursor: default;
+}
+
+.thumb-select-btn.is-static .thumb-select-text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 700;
+    text-align: left;
 }
 
 .thumb-select-btn.is-static:hover {
@@ -1071,6 +1083,10 @@ html.dpad-hidden .canvas-overlay-br {
     grid-row: 1;
     justify-self: center;
     margin-bottom: 12px;
+}
+
+.js-part-thumb-preview.has-thumbnail-contrast-mat {
+    background: var(--thumbnail-mat-color, #bbb8da);
 }
 
 .thumb-select-btn.is-multipart-summary .thumb-select-canvas {
@@ -2400,6 +2416,11 @@ html.theme-dark #modelPartSelectorMenu.model-selector-view--grid .thumb-select-o
 html.theme-dark .thumb-select-canvas,
 html.theme-dark .thumb-select-option-canvas {
     border-color: rgba(179, 168, 247, 0.3);
+    background: transparent;
+}
+
+html.theme-dark .thumb-select-canvas.has-thumbnail-contrast-mat,
+html.theme-dark .thumb-select-option-canvas.has-thumbnail-contrast-mat {
     background: transparent;
 }
 
