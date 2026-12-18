@@ -158,3 +158,17 @@ export function shouldCloseFloatingModelSelectorOnSingleClickController({
     );
     return !clickedInteractive;
 }
+
+export function queueModelPartSelectionThumbnailRefreshController({
+    selectedIndices = [],
+    queueModelPartThumbsRender = null,
+} = {}) {
+    const targets = Array.isArray(selectedIndices)
+        ? selectedIndices.filter((index) => Number.isInteger(index) && index >= 0)
+        : [];
+    const refreshTargets = targets.length > 0 ? targets : null;
+    if (typeof queueModelPartThumbsRender === 'function') {
+        queueModelPartThumbsRender(refreshTargets);
+    }
+    return refreshTargets;
+}

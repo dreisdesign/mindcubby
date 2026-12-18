@@ -625,16 +625,40 @@ html.loaded .sidebar-tabs {
     -webkit-backdrop-filter: blur(14px);
 }
 
-.upload-choice-body {
-    gap: 14px;
+.settings-panel-body.upload-choice-body {
+    gap: 16px;
     padding: 20px 20px 24px;
+}
+
+.upload-choice-copy {
+    display: grid;
+    gap: 4px;
 }
 
 .upload-choice-text {
     margin: 0;
+    color: var(--color-on-surface);
+    font-size: var(--text-md);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.upload-choice-instruction,
+.upload-choice-limit {
+    margin: 0;
     color: var(--color-label);
+    line-height: 1.4;
+}
+
+.upload-choice-instruction {
     font-size: var(--text-sm);
-    line-height: 1.45;
+}
+
+.upload-choice-limit {
+    margin-top: 2px;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
 }
 
 .upload-choice-step {
@@ -724,6 +748,18 @@ html.loaded .sidebar-tabs {
     padding: 6px 8px;
 }
 
+.upload-choice-file-item.is-existing {
+    background: color-mix(in srgb, var(--palette-blueberry-100) 58%, #fff 42%);
+}
+
+.upload-choice-file-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
 .upload-choice-file-index {
     font-size: 10px;
     font-weight: 800;
@@ -738,6 +774,15 @@ html.loaded .sidebar-tabs {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.upload-choice-file-source {
+    flex-shrink: 0;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-label);
 }
 
 .upload-choice-file-remove {
@@ -861,6 +906,14 @@ html.theme-dark .upload-choice-file-list-wrap {
 html.theme-dark .upload-choice-file-item {
     border-color: rgba(179, 168, 247, 0.4);
     background: rgba(56, 48, 104, 0.38);
+}
+
+html.theme-dark .upload-choice-file-item.is-existing {
+    background: rgba(74, 64, 140, 0.48);
+}
+
+html.theme-dark .upload-choice-file-source {
+    color: var(--palette-blueberry-200);
 }
 
 html.theme-dark .upload-choice-file-remove {

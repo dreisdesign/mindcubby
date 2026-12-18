@@ -8,7 +8,7 @@ Goal: split large runtime logic in script.js into stable modules with clear boun
 ## Current Status
 
 - Status: in progress
-- Completed slices: 66
+- Completed slices: 68
 - Current strategy: behavior-preserving extraction first, then internal cleanup in each module
 
 ## Completed Slices
@@ -408,6 +408,18 @@ Goal: split large runtime logic in script.js into stable modules with clear boun
 - script.js keeps the original crisp thumbnail render and delegates only the mat decision
 - Shipped in commit: pending
 
+67. Multipart thumbnail selection refresh extraction
+- Module: [modules/model-picker-controller.js](../../modules/model-picker-controller.js)
+- Scope: selection-to-thumbnail refresh target normalization independent of Background Sync
+- script.js queues the active multipart summary refresh through the existing controller boundary
+- Shipped in commit: pending
+
+68. Upload plate-plan staging
+- Module: [modules/upload-choice-ui.js](../../modules/upload-choice-ui.js), [modules/upload-action-controller.js](../../modules/upload-action-controller.js)
+- Scope: existing/incoming plate entry state, staged removals, and structured prompt results
+- script.js commits retained existing sources plus incoming files without coupling UI state to the live plate
+- Shipped in commit: pending
+
 ## Module Index (C1 Workstream)
 
 | Module | Responsibility | Status | Introduced |
@@ -416,7 +428,7 @@ Goal: split large runtime logic in script.js into stable modules with clear boun
 | [modules/model-part-action-menus.js](../../modules/model-part-action-menus.js) | Close and place model-part action menus | Active | 4e12bc4 |
 | [modules/orbit-frame-state.js](../../modules/orbit-frame-state.js) | Orbit frame-state reads and camera-from-orbit transform helpers | Active | 4e885ed |
 | [modules/viewport-performance.js](../../modules/viewport-performance.js) | Adaptive viewport quality and pixel-ratio helpers | Active | 14ed52b |
-| [modules/model-picker-controller.js](../../modules/model-picker-controller.js) | Controller helpers for selector/sync menu open-close behavior | Active | 816338d |
+| [modules/model-picker-controller.js](../../modules/model-picker-controller.js) | Selector/sync menu behavior and selection-driven thumbnail refresh helpers | Active | 816338d |
 | [modules/model-picker-floating.js](../../modules/model-picker-floating.js) | Floating picker card positioning, persisted placement restore, and drag lifecycle helpers | Active | a3f92b3 |
 | [modules/model-edit-commit.js](../../modules/model-edit-commit.js) | Deferred commit queues and RAF preview scheduling helpers for model edit flows | Active | pending |
 | [modules/settings-url-sync.js](../../modules/settings-url-sync.js) | Debounced URL settings sync controller for save/flush timing behavior | Active | pending |

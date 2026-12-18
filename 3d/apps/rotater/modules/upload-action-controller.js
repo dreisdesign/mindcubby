@@ -34,7 +34,14 @@ export function createUploadActionController() {
         },
         resolvePrompt(result = 'cancel') {
             if (!promptResolver) return;
-            const resolved = VALID_PROMPT_RESULTS.has(result) ? result : 'cancel';
+            const action = typeof result === 'string' ? result : result?.action;
+            if (!VALID_PROMPT_RESULTS.has(action)) {
+                const resolve = promptResolver;
+                promptResolver = null;
+                resolve('cancel');
+                return;
+            }
+            const resolved = typeof result === 'string' ? result : { ...result, action };
             const resolve = promptResolver;
             promptResolver = null;
             resolve(resolved);

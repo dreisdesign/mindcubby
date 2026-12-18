@@ -2,11 +2,13 @@
 
 View and export rotating 3D STL models as animated GIF, MP4 video, or PNG snapshot — entirely in the browser. Made by [Mind Cubby](https://www.printables.com/@MindCubby_3731028/models).
 
-**Version (current workspace): 1.0.30**
+**Version (current workspace): 1.0.32**
 
 **Navigation:** The canvas action row includes a native 3×3 apps selector for Rotater, Grabber, Spooler, All Apps, and MindCubby Home.
 
 Documentation sync: 2026-12-18
+- **Plate-aware upload flow**: The upload modal stages the current plate plus incoming files, allowing X removal before Add to Plate. Native picker cancellation or re-selection preserves the staged list, Create New Plate uses only new files, and status, instructions, and upload limits are presented as separate lines.
+- **Multipart thumbnail synchronization**: The main model thumbnail now follows part selection even when Background Sync is pinned to a different part.
 - **Export menu cleanup**: Active dark-mode resolution labels remain readable, and the unfinished Recipe header action is no longer exposed in the production export UI.
 - **Preset selection layout**: Selected preset rings remain inside each card, preserving clear spacing at the 8px grid gap without truncating Background or Surface labels.
 - **Crisp light-model thumbnails**: White/light model previews use the selected preview background at a +50 surface shade only on similarly light surfaces, preserving the original sharp image render without another 3D pass or blur filter. The preset caption is shortened from `Model Sync` to `Model`.
@@ -38,7 +40,7 @@ Current extracted modules:
 | [modules/model-part-action-menus.js](modules/model-part-action-menus.js) | Model-part action menu close/reset and placement behavior | Active |
 | [modules/orbit-frame-state.js](modules/orbit-frame-state.js) | Orbit frame-state helpers and camera orbit transform math | Active |
 | [modules/viewport-performance.js](modules/viewport-performance.js) | Adaptive viewport quality and pixel-ratio helpers | Active |
-| [modules/model-picker-controller.js](modules/model-picker-controller.js) | Controller helpers for selector/sync menu open-close behavior | Active |
+| [modules/model-picker-controller.js](modules/model-picker-controller.js) | Controller helpers for selector/sync menu behavior and selection-driven thumbnail refresh | Active |
 | [modules/model-picker-floating.js](modules/model-picker-floating.js) | Floating model picker card positioning, persistence, and drag lifecycle helpers | Active |
 | [modules/model-edit-commit.js](modules/model-edit-commit.js) | Deferred commit queues and requestAnimationFrame preview scheduling for model edit flows | Active |
 | [modules/settings-url-sync.js](modules/settings-url-sync.js) | Debounced URL settings sync controller for save/flush timing behavior | Active |

@@ -33,6 +33,7 @@ import {
     openSyncSourceMenuController,
     closeThumbSelectMenusByModeController,
     shouldCloseFloatingModelSelectorOnSingleClickController,
+    queueModelPartSelectionThumbnailRefreshController,
 } from './modules/model-picker-controller.js';
 import {
     isModelPartFloatingCardOpenController,
@@ -1120,6 +1121,7 @@ const partReplaceInput = document.getElementById('partReplaceInput');
 const partAppendInput = document.getElementById('partAppendInput');
 const uploadChoiceOverlayEl = document.getElementById('uploadChoiceOverlay');
 const uploadChoiceTextEl = document.getElementById('uploadChoiceText');
+const uploadChoiceInstructionEl = document.getElementById('uploadChoiceInstruction');
 const uploadChoiceDropZoneEl = document.getElementById('uploadChoiceDropZone');
 const uploadChoiceDecisionEl = document.getElementById('uploadChoiceDecision');
 const uploadChoiceActionsRightEl = document.getElementById('uploadChoiceActionsRight');
@@ -1994,6 +1996,7 @@ const collapsedExportConfirmController = createCollapsedExportConfirmController(
 const uploadActionController = createUploadActionController();
 const uploadChoiceUiController = createUploadChoiceUiController({
     textEl: uploadChoiceTextEl,
+    instructionEl: uploadChoiceInstructionEl,
     decisionEl: uploadChoiceDecisionEl,
     actionsRightEl: uploadChoiceActionsRightEl,
     fileListWrapEl: uploadChoiceFileListWrapEl,
@@ -3132,6 +3135,10 @@ function syncActivePartFromUiSelection() {
         modelPartSelected = selected[0];
         syncBgSyncSourceWithActiveSelection();
     }
+    queueModelPartSelectionThumbnailRefreshController({
+        selectedIndices: selected,
+        queueModelPartThumbsRender,
+    });
 }
 
 function syncBgSyncSourceWithActiveSelection({ persist = false } = {}) {
@@ -9809,8 +9816,9 @@ async function requestUploadFlowFromButtons() {
     }
 
     if (mesh && uploadChoiceOverlayEl) {
+        uploadChoiceUiController.setExistingFiles(getCurrentUploadPlateEntries());
         setUploadChoiceFiles([]);
-        if (uploadChoiceTextEl) uploadChoiceTextEl.textContent = 'Drop STL or ZIP files here, or click Browse. (Max: 150 MB ZIP or individual STL files)';
+        syncUploadChoicePromptText();
         uploadChoiceDropZoneEl?.classList.remove('is-dragover');
         uploadChoiceOverlayEl.hidden = false;
         return;
@@ -9839,28 +9847,42 @@ async function handlePickedUploadFiles(fileList, requestedActionOverride = null)
     }
 
     for (const zipFile of zipFiles) {
+        if (uploadChoiceOverlayEl && !uploadChoiceOverlayEl.hidden) {
+            closeUploadChoicePrompt('cancel');
+        }
         await importRotaterPackage(zipFile);
     }
 }
 
 async function handleFiles(fileList, requestedActionOverride = null) {
     dismissStartupSplash();
-    const files = Array.from(fileList || []).filter(f => f?.name?.toLowerCase?.().endsWith('.stl'));
+    let files = Array.from(fileList || []).filter(f => f?.name?.toLowerCase?.().endsWith('.stl'));
     if (!files.length) return;
     validateIncomingStlFileBatch(files, 'Upload');
 
     const skipPromptForDefaultBenchy = isDefaultBenchyOnlyPlate();
 
     let requestedAction = normalizeUploadAction(requestedActionOverride, 'newplate');
+    let retainedExistingIndices = null;
 
     if (mesh && !requestedActionOverride) {
         if (skipPromptForDefaultBenchy) {
             requestedAction = 'newplate';
         } else {
-            requestedAction = await promptUploadChoice(files);
+            const promptResult = await promptUploadChoice(files);
+            if (typeof promptResult === 'object' && promptResult) {
+                requestedAction = normalizeUploadAction(promptResult.action, null);
+                files = Array.from(promptResult.incomingFiles || []).filter((file) => /\.stl$/i.test(file?.name || ''));
+                retainedExistingIndices = Array.isArray(promptResult.retainedExistingIndices)
+                    ? promptResult.retainedExistingIndices.slice()
+                    : null;
+            } else {
+                requestedAction = promptResult;
+            }
             if (requestedAction !== 'replace' && requestedAction !== 'append' && requestedAction !== 'newplate') {
                 return;
             }
+            if (!files.length) return;
         }
     }
 
@@ -9870,7 +9892,7 @@ async function handleFiles(fileList, requestedActionOverride = null) {
 
     if (mesh && requestedAction === 'append') {
         try {
-            await appendSTLPartsToCurrentModel(files);
+            await appendSTLPartsToCurrentModel(files, { retainedExistingIndices });
         } catch (err) {
             setStatus('Error: ' + (err?.message || 'Failed to add model(s) to plate.'));
             console.error(err);
@@ -9946,7 +9968,7 @@ async function handleFiles(fileList, requestedActionOverride = null) {
     }
 }
 
-async function appendSTLPartsToCurrentModel(fileList) {
+async function appendSTLPartsToCurrentModel(fileList, { retainedExistingIndices = null } = {}) {
     const files = Array.from(fileList || []).filter((f) => f?.name?.toLowerCase?.().endsWith('.stl'));
     if (!files.length) return;
     validateIncomingStlFileBatch(files, 'Append');
@@ -9972,32 +9994,41 @@ async function appendSTLPartsToCurrentModel(fileList) {
     let existingColors = [];
     let existingSettings = [];
 
+    const existingCount = modelPartNames.length;
+    const retainAllExisting = retainedExistingIndices === null;
+    const retainedExistingSet = retainAllExisting
+        ? new Set(Array.from({ length: existingCount }, (_, index) => index))
+        : new Set(retainedExistingIndices.filter((index) => Number.isInteger(index) && index >= 0 && index < existingCount));
+    const retainedIndices = Array.from(retainedExistingSet).sort((a, b) => a - b);
+
     if (isMultipartModel()) {
-        if (!modelPartFiles || modelPartFiles.length !== modelPartNames.length) {
+        if (retainedIndices.length && (!modelPartFiles || modelPartFiles.length !== modelPartNames.length)) {
             throw new Error('Current multipart source files are unavailable for append. Re-import the package and try again.');
         }
-        existingFiles = modelPartFiles.map((part) => ({ name: part.name, buffer: part.buffer }));
-        existingNames = [...modelPartNames];
-        existingColors = modelPartNames.map((_, idx) => {
+        existingFiles = retainedIndices.map((idx) => ({ name: modelPartFiles[idx].name, buffer: modelPartFiles[idx].buffer }));
+        existingNames = retainedIndices.map((idx) => modelPartNames[idx]);
+        existingColors = retainedIndices.map((idx) => {
             const s = getPartSettings(idx);
             return s.color || modelPartBaseColors[idx] || colorPick.value;
         });
-        existingSettings = modelPartNames.map((_, idx) => {
+        existingSettings = retainedIndices.map((idx, retainedIdx) => {
             const s = getPartSettings(idx);
-            const c = existingColors[idx] || colorPick.value;
+            const c = existingColors[retainedIdx] || colorPick.value;
             return { ...createPartSettings(c), ...s, color: c };
         });
     } else {
-        const singleName = modelPartNames[0] || `${currentFileName || 'model'}.stl`;
-        if (!currentModelBuffer) {
-            throw new Error('Current model source is unavailable for append. Reload this model and try again.');
+        if (retainedIndices.includes(0)) {
+            const singleName = modelPartNames[0] || `${currentFileName || 'model'}.stl`;
+            if (!currentModelBuffer) {
+                throw new Error('Current model source is unavailable for append. Reload this model and try again.');
+            }
+            const s = getPartSettings(0);
+            const c = s.color || modelPartBaseColors[0] || colorPick.value;
+            existingFiles = [{ name: singleName, buffer: currentModelBuffer }];
+            existingNames = [singleName];
+            existingColors = [c];
+            existingSettings = [{ ...createPartSettings(c), ...s, color: c }];
         }
-        const s = getPartSettings(0);
-        const c = s.color || modelPartBaseColors[0] || colorPick.value;
-        existingFiles = [{ name: singleName, buffer: currentModelBuffer }];
-        existingNames = [singleName];
-        existingColors = [c];
-        existingSettings = [{ ...createPartSettings(c), ...s, color: c }];
     }
 
     const nextFiles = [
@@ -10016,20 +10047,45 @@ async function appendSTLPartsToCurrentModel(fileList) {
 
     const displayName = getMultipartDisplayName(nextNames);
 
-    await saveFilesToIDB(nextFiles.map((part, idx) => ({
-        name: part.name,
-        buffer: part.buffer,
-        color: nextColors[idx] || colorPick.value,
-        settings: nextSettings[idx] || createPartSettings(nextColors[idx] || colorPick.value),
-    })), displayName);
-
-    modelPartFiles = nextFiles;
-    ensureModelPartDisplayOrder();
-    pendingModelPartDisplayOrder = [...modelPartDisplayOrder, ...incoming.map((_, idx) => existingNames.length + idx)];
-    pendingModelPartSelected = Math.max(0, nextFiles.length - incoming.length);
     setDisplayedFileName(displayName);
     currentFileName = buildMultipartFileBase(nextNames);
-    await loadMultipartSTLBuffers(nextFiles.map((part) => part.buffer), nextNames, nextColors, nextSettings);
+    if (nextFiles.length === 1) {
+        await saveFileToIDB(nextFiles[0].name, nextFiles[0].buffer);
+        modelPartFiles = null;
+        pendingModelPartDisplayOrder = [0];
+        pendingModelPartSelected = 0;
+        await loadSTLBuffer(nextFiles[0].buffer, nextFiles[0].name);
+        const retainedColor = nextColors[0] || colorPick.value;
+        const retainedSettings = {
+            ...createPartSettings(retainedColor),
+            ...(nextSettings[0] || {}),
+            color: retainedColor,
+        };
+        modelPartBaseColors = [retainedColor];
+        modelPartSettings = [retainedSettings];
+        colorPick.value = retainedColor;
+        if (mesh) rebuildMeshMaterialsForCurrentShading();
+        syncUIFromSelectedPart();
+    } else {
+        await saveFilesToIDB(nextFiles.map((part, idx) => ({
+            name: part.name,
+            buffer: part.buffer,
+            color: nextColors[idx] || colorPick.value,
+            settings: nextSettings[idx] || createPartSettings(nextColors[idx] || colorPick.value),
+        })), displayName);
+        modelPartFiles = nextFiles;
+        ensureModelPartDisplayOrder();
+        const oldToNewIndex = new Map(retainedIndices.map((oldIndex, newIndex) => [oldIndex, newIndex]));
+        const retainedDisplayOrder = modelPartDisplayOrder
+            .filter((oldIndex) => oldToNewIndex.has(oldIndex))
+            .map((oldIndex) => oldToNewIndex.get(oldIndex));
+        pendingModelPartDisplayOrder = [
+            ...retainedDisplayOrder,
+            ...incoming.map((_, idx) => existingNames.length + idx),
+        ];
+        pendingModelPartSelected = Math.max(0, nextFiles.length - incoming.length);
+        await loadMultipartSTLBuffers(nextFiles.map((part) => part.buffer), nextNames, nextColors, nextSettings);
+    }
     // Adding to the build plate should always land in a predictable level view.
     await new Promise((resolve) => {
         requestAnimationFrame(() => {
@@ -12053,18 +12109,38 @@ function setUploadChoiceFiles(fileList) {
     uploadChoiceUiController.setFiles(fileList);
 }
 
+function getCurrentUploadPlateEntries() {
+    return modelPartNames.map((name, existingIndex) => ({
+        name: name || `Model ${existingIndex + 1}`,
+        existingIndex,
+    }));
+}
+
+function initializeUploadChoicePlate() {
+    uploadChoiceUiController.setExistingFiles(getCurrentUploadPlateEntries());
+    uploadChoiceUiController.setFiles([]);
+}
+
 function closeUploadChoicePrompt(action = 'cancel') {
+    const platePlan = uploadChoiceUiController.getPlatePlan();
     if (uploadChoiceOverlayEl) uploadChoiceOverlayEl.hidden = true;
     uploadChoiceDropZoneEl?.classList.remove('is-dragover');
-    setUploadChoiceFiles([]);
-    uploadActionController.resolvePrompt(action);
+    uploadChoiceUiController.clearFiles();
+    uploadActionController.resolvePrompt(
+        action === 'cancel'
+            ? 'cancel'
+            : { action, ...platePlan }
+    );
 }
 
 function promptUploadChoice(files) {
     if (!mesh) return Promise.resolve('newplate');
     if (!uploadChoiceOverlayEl) return Promise.resolve(uploadDefaultAction || 'newplate');
 
-    setUploadChoiceFiles(files);
+    if (uploadChoiceOverlayEl.hidden || !uploadChoiceUiController.hasPlateState()) {
+        initializeUploadChoicePlate();
+    }
+    uploadChoiceUiController.addFiles(files);
     syncUploadChoicePromptText();
     uploadChoiceDropZoneEl?.classList.remove('is-dragover');
     uploadChoiceOverlayEl.hidden = false;
@@ -13483,7 +13559,7 @@ exportCollapsedConfirmOverlayEl?.addEventListener('click', (e) => {
 
 btnUploadChoiceClose?.addEventListener('click', () => closeUploadChoicePrompt('cancel'));
 btnUploadChoiceCancel?.addEventListener('click', () => closeUploadChoicePrompt('cancel'));
-btnUploadChoiceReplace?.addEventListener('click', () => closeUploadChoicePrompt('replace'));
+btnUploadChoiceReplace?.addEventListener('click', () => closeUploadChoicePrompt('append'));
 btnUploadChoiceNewPlate?.addEventListener('click', () => closeUploadChoicePrompt('newplate'));
 btnUploadChoiceShowMore?.addEventListener('click', () => {
     uploadChoiceUiController.toggleShowAll();
@@ -13493,11 +13569,10 @@ uploadChoiceFileListEl?.addEventListener('click', (ev) => {
     const btn = ev.target?.closest?.('[data-remove-file-index]');
     if (!btn) return;
     const idx = parseInt(btn.dataset.removeFileIndex, 10);
-    uploadChoiceUiController.removeFileAtIndex(idx);
+    uploadChoiceUiController.removeFileAtIndex(idx, btn.dataset.removeFileSource || 'incoming');
 });
 
 async function handleUploadChoiceDroppedFiles(fileList) {
-    closeUploadChoicePrompt('cancel');
     uploadActionController.clearPendingAction();
     try {
         await handlePickedUploadFiles(fileList, null);
@@ -13515,7 +13590,6 @@ if (uploadChoiceDropZoneEl) {
     };
 
     uploadChoiceDropZoneEl.addEventListener('click', () => {
-        closeUploadChoicePrompt('cancel');
         uploadActionController.clearPendingAction();
         openUploadFilePicker(null);
     });

@@ -6,6 +6,8 @@ import { execFileSync } from 'node:child_process';
 import { computeExportCropFrameRect } from '../modules/export-crop-frame.js';
 import { ensureAndConfigureExportPreviewCameraController } from '../modules/export-preview-camera.js';
 import { shouldUseThumbnailContrastMat } from '../modules/thumbnail-mat.js';
+import { queueModelPartSelectionThumbnailRefreshController } from '../modules/model-picker-controller.js';
+import { createUploadActionController } from '../modules/upload-action-controller.js';
 
 const ROOT = process.cwd();
 
@@ -289,6 +291,8 @@ expectSubstring('styles/_export-panel.css', '.thumb-select-btn.is-static .thumb-
 expectSubstring('styles/_export-panel.css', 'var(--thumbnail-mat-color, #bbb8da)');
 expectSubstring('script.js', "modelPartSelectorBtn?.addEventListener('contextmenu'");
 expectSubstring('script.js', '_pendingCanvasModelContextMenu');
+expectSubstring('script.js', "closeUploadChoicePrompt('append')");
+expectSubstring('script.js', 'retainedExistingIndices');
 expectSubstring('script.js', 'function resetEverything()');
 expectSubstring('script.js', 'async function clearBuildPlateModels()');
 expectSubstring('script.js', 'function restoreSettings()');
@@ -410,6 +414,41 @@ checkBehavior('Contrasting thumbnail surfaces keep the original rendering', () =
     modelColor: '#0a0a0a',
     surfaceColor: '#ffffff',
   }), false);
+});
+
+checkBehavior('Model selection refreshes its summary thumbnail without Background Sync', () => {
+  let queuedTargets = 'not-called';
+  const targets = queueModelPartSelectionThumbnailRefreshController({
+    selectedIndices: [1],
+    queueModelPartThumbsRender: (nextTargets) => {
+      queuedTargets = nextTargets;
+    },
+  });
+  assert.deepEqual(targets, [1]);
+  assert.deepEqual(queuedTargets, [1]);
+
+  const allTargets = queueModelPartSelectionThumbnailRefreshController({
+    selectedIndices: [],
+    queueModelPartThumbsRender: (nextTargets) => {
+      queuedTargets = nextTargets;
+    },
+  });
+  assert.equal(allTargets, null);
+  assert.equal(queuedTargets, null);
+});
+
+const uploadActionController = createUploadActionController();
+const appendPrompt = uploadActionController.beginPrompt();
+uploadActionController.resolvePrompt({
+  action: 'append',
+  incomingFiles: [{ name: 'new.stl' }],
+  retainedExistingIndices: [1],
+});
+const appendPlan = await appendPrompt;
+checkBehavior('Upload append keeps the staged plate plan', () => {
+  assert.equal(appendPlan.action, 'append');
+  assert.deepEqual(appendPlan.incomingFiles, [{ name: 'new.stl' }]);
+  assert.deepEqual(appendPlan.retainedExistingIndices, [1]);
 });
 
 console.log('All smoke checks passed.');
